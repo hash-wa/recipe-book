@@ -1,0 +1,107 @@
+// Development only: open http://localhost:5173/?stub to try the app with no backend.
+// Fakes the sign-in, the book, recipes (in memory, reset on reload), photo links and
+// the structure-recipe function. Never part of the production build (see main.ts).
+import { SUPABASE_URL } from '../lib/data';
+import { legacyFingerprint, toLegacy, type StructuredRecipe } from '../lib/model';
+
+const UID = '00000000-0000-4000-8000-000000000001';
+const now = () => new Date().toISOString();
+const ing = (amount: number | null, unit: string | null, item: string, prep: string | null = null, alt: string | null = null) =>
+  ({ amount, amount_max: null, unit, item, prep, alt });
+const step = (title: string, text: string, ingredients: ReturnType<typeof ing>[], extra: Record<string, unknown> = {}) =>
+  ({ title, text, ingredients, equipment: [], oven: null, active_minutes: null, wait_minutes: null, wait_unattended: false, after: [], ...extra });
+
+const MUFFINS: StructuredRecipe = {
+  v: 2, title: 'Blueberry Muffins', yield_amount: 12, yield_unit: 'muffins', notes: 'Keeps 2 days in a tin.', to_confirm: [],
+  steps: [
+    step('Preheat', 'Heat the oven and line the tin.', [], { equipment: ['muffin tin'], oven: { temp: 375, unit: 'F' }, active_minutes: 1, wait_minutes: 15, wait_unattended: true }),
+    step('Dry ingredients', 'Whisk together.', [ing(2, 'cups', 'white flour', null, '233 g'), ing(2, 'tsp', 'baking powder'), ing(0.5, 'tsp', 'salt')], { equipment: ['medium bowl'], active_minutes: 2 }),
+    step('Wet ingredients', 'Whisk until smooth.', [ing(2, null, 'large eggs'), ing(1, 'cup', 'milk'), ing(0.5, 'cup', 'butter', 'melted'), ing(0.5, 'cup', 'sugar')], { equipment: ['large bowl'], active_minutes: 3 }),
+    step('Combine', 'Pour the wet into the dry and fold until just mixed, then fold in the blueberries.', [ing(1, 'cup', 'blueberries')], { equipment: ['medium bowl'], active_minutes: 2, after: [2, 3] }),
+    step('Bake', 'Spoon into the tin, sprinkle with the sugar and bake until golden.', [ing(0.5, 'cup', 'sugar')], { equipment: ['muffin tin'], oven: { temp: 375, unit: 'F' }, active_minutes: 2, wait_minutes: 20, wait_unattended: true, after: [1, 4] })
+  ]
+};
+
+type Row = Record<string, unknown> & { id: string; updated_at: string; deleted_at: string | null };
+const legacyM = toLegacy(MUFFINS);
+const rows: Row[] = [
+  { id: 'r-muffins', book_id: 'b1', title: MUFFINS.title, source_url: 'https://example.com/muffins', source_links: ['https://example.com/muffins', 'https://www.youtube.com/watch?v=muffins'], image_url: null, image_path: null, tags: ['baking', 'breakfast'],
+    ...legacyM, structured: MUFFINS, structured_src: legacyFingerprint(MUFFINS.title, legacyM.ingredients, legacyM.steps), created_at: '2026-01-01T00:00:00Z', updated_at: '2026-01-01T00:00:00Z', deleted_at: null },
+  { id: 'r-pancakes', book_id: 'b1', title: 'Weekend Pancakes', source_url: null, source_links: null, image_url: null, image_path: null, tags: ['breakfast'],
+    ingredients: ['1 1/2 cups flour', '3 1/2 tsp baking powder', '1 tbsp sugar', '1 1/4 cups milk', '1 egg', '3 tbsp butter, melted'],
+    steps: ['Whisk the flour, baking powder and sugar.', 'Make a well, pour in the milk, egg and butter; mix smooth.', 'Cook ¼ cup at a time on a hot griddle until bubbly, then flip.'],
+    structured: null, structured_src: null, created_at: '2026-01-02T00:00:00Z', updated_at: '2026-01-02T00:00:00Z', deleted_at: null },
+  { id: 'r-pasta', book_id: 'b1', title: 'Tomato Pasta', source_url: null, source_links: null, image_url: null, image_path: null, tags: ['dinner'],
+    ingredients: ['400 g spaghetti', '2 cloves garlic, sliced', '1 can tomatoes', 'salt'], steps: ['Boil salted water.', 'Cook the pasta.', 'Fry garlic, add tomatoes, simmer 10 min.', 'Toss together.'],
+    structured: null, structured_src: null, created_at: '2026-01-03T00:00:00Z', updated_at: '2026-01-03T00:00:00Z', deleted_at: null }
+];
+
+function converted(title: string, text: string): StructuredRecipe {
+  const lines = text.split('\n').map(l => l.replace(/^[-\d.\s]+/, '').trim()).filter(l => l && !/^(#|ingredients|steps)/i.test(l));
+  return {
+    v: 2, title, yield_amount: 4, yield_unit: 'servings', notes: null,
+    to_confirm: ['Stub conversion: the steps are placeholders, not a real AI result.'],
+    steps: [
+      step('Get ready', lines[0] ?? 'Gather everything.', [ing(1, 'cup', 'flour'), ing(1, 'tsp', 'salt')], { equipment: ['large bowl'], active_minutes: 3 }),
+      step('Cook', lines.slice(1).join(' ') || 'Cook it.', [ing(2, 'tbsp', 'butter')], { equipment: ['frying pan'], active_minutes: 10, wait_minutes: 5, after: [1] })
+    ]
+  };
+}
+
+const json = (x: unknown, status = 200) => new Response(JSON.stringify(x), { status, headers: { 'content-type': 'application/json' } });
+const delay = (ms: number) => new Promise(r => setTimeout(r, ms));
+
+export function install() {
+  const ref = new URL(SUPABASE_URL).hostname.split('.')[0];
+  const exp = Math.floor(Date.now() / 1000) + 3600 * 24;
+  const user = { id: UID, aud: 'authenticated', role: 'authenticated', email: 'cook@example.test', app_metadata: { provider: 'google' }, user_metadata: {}, created_at: '2026-01-01T00:00:00Z' };
+  localStorage.setItem(`sb-${ref}-auth-token`, JSON.stringify({ access_token: 'stub', refresh_token: 'stub', token_type: 'bearer', expires_in: 86400, expires_at: exp, user }));
+
+  const real = window.fetch.bind(window);
+  window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
+    const req = new Request(input, init);
+    const url = new URL(req.url);
+    if (!req.url.startsWith(SUPABASE_URL)) return real(input, init);
+    const p = url.searchParams;
+    const eq = (k: string) => p.get(k)?.replace(/^eq\./, '');
+    const body = req.method === 'GET' || req.method === 'HEAD' ? null : await req.text();
+    await delay(150);
+
+    if (url.pathname === '/auth/v1/user') return json(user);
+    if (url.pathname === '/auth/v1/logout') { localStorage.clear(); return new Response(null, { status: 204 }); }
+    if (url.pathname === '/rest/v1/books') return json([{ id: 'b1', name: 'Test Kitchen', owner_id: UID }]);
+    if (url.pathname.startsWith('/storage/v1/object/sign/')) return json([]);
+    if (url.pathname === '/rest/v1/recipes') {
+      const live = rows.filter(r => !r.deleted_at);
+      if (req.method === 'GET') {
+        const id = eq('id');
+        const found = id ? rows.filter(r => r.id === id) : live;
+        return (req.headers.get('accept') ?? '').includes('vnd.pgrst.object') ? json(found[0] ?? null) : json(found);
+      }
+      if (req.method === 'POST') {
+        const r = { ...JSON.parse(body!), id: `r-${Math.random().toString(36).slice(2, 8)}`, image_url: null, image_path: null, created_at: now(), updated_at: now(), deleted_at: null };
+        rows.push(r);
+        return json([{ id: r.id }], 201);
+      }
+      if (req.method === 'PATCH') {
+        const r = rows.find(x => x.id === eq('id') && !x.deleted_at);
+        if (!r || (p.has('updated_at') && r.updated_at !== eq('updated_at'))) return json([]);
+        Object.assign(r, JSON.parse(body!), { updated_at: now() });
+        return json([{ id: r.id }]);
+      }
+    }
+    if (url.pathname === '/functions/v1/structure-recipe') {
+      const b = JSON.parse(body!);
+      await delay(2500);
+      const src: string = b.text ?? b.url ?? 'Photo recipe';
+      if (/fail/i.test(src)) return json({ error: 'No recipe was found in that. Try pasting just the recipe.' }, 422);
+      if (b.kind === 'url' || /muffin/i.test(src)) return json({ recipe: { ...MUFFINS, to_confirm: ['"1 cup sugar, divided" was split into ½ cup for the batter and ½ cup for the topping.'] }, warnings: [] });
+      const title = src.match(/^# (.+)$/m)?.[1] ?? (b.kind === 'photo' ? 'Recipe from a photo' : 'Pasted recipe');
+      return json({ recipe: converted(title, src), warnings: [] });
+    }
+    return json({ message: `stub: no route for ${req.method} ${url.pathname}` }, 404);
+  };
+  // Simulates another person saving: window.stubTouch('r-muffins')
+  Object.assign(window, { stubTouch: (id: string) => { const r = rows.find(x => x.id === id); if (r) r.updated_at = now(); }, stubRows: rows });
+  console.info('[stub] Fake backend on: data is in memory and resets on reload.');
+}

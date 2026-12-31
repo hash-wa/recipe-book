@@ -1,0 +1,155 @@
+// Talking to Supabase: the book, its recipes, saving, photos and AI conversion.
+import { createClient, FunctionsHttpError, type User } from '@supabase/supabase-js';
+import { legacyFingerprint, toLegacy, validateRecipe, type StructuredRecipe } from './model';
+
+// From Supabase → Project Settings → API. The publishable key is meant to be public:
+// row-level security (supabase/schema.sql) guards the data.
+export const SUPABASE_URL = 'https://mdfcgrddjfoolgookkep.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_Ix7KzeRPUO6oHOaoC7z4_g_BGxRcZp_';
+const PHOTO_BUCKET = 'recipe-photos';
+const PHOTO_LINK_TTL = 7 * 24 * 3600;
+
+export const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
+/** The old single-page app: the repo root on GitHub Pages, port 8000 in development */
+export const CLASSIC_URL = import.meta.env.DEV ? 'http://localhost:8000/' : '../';
+
+export type Role = 'owner' | 'editor' | 'viewer';
+export interface Book { id: string; name: string; owner_id: string }
+export interface RecipeRow {
+  id: string;
+  title: string;
+  source_url: string | null;
+  source_links: string[] | null;
+  image_url: string | null;
+  image_path: string | null;
+  ingredients: string[];
+  steps: string[];
+  tags: string[];
+  structured: StructuredRecipe | null;
+  structured_src: string | null;
+  created_at: string;
+  updated_at: string;
+}
+const COLS = 'id,title,source_url,source_links,image_url,image_path,ingredients,steps,tags,structured,structured_src,created_at,updated_at';
+
+export class NeedsSchemaUpdate extends Error {}
+
+export async function signIn() {
+  const { error } = await sb.auth.signInWithOAuth({
+    provider: 'google',
+    options: { redirectTo: location.origin + location.pathname, queryParams: { prompt: 'select_account' } }
+  });
+  if (error) throw error;
+}
+
+export async function openBook(user: User): Promise<{ book: Book; role: Role } | null> {
+  const { data, error } = await sb.from('books').select('id,name,owner_id').order('created_at');
+  if (error) throw error;
+  const book = (data as Book[]).find(b => b.owner_id === user.id) ?? (data as Book[])[0];
+  if (!book) return null;
+  if (book.owner_id === user.id) return { book, role: 'owner' };
+  const { data: role, error: rErr } = await sb.rpc('book_role', { b: book.id });
+  if (rErr) throw rErr;
+  return { book, role: role as Role };
+}
+
+export async function createBook(): Promise<void> {
+  const { error } = await sb.from('books').insert({ name: 'My Recipe Book' });
+  if (error) throw error;
+}
+
+export async function loadRecipes(bookId: string): Promise<RecipeRow[]> {
+  const { data, error } = await sb.from('recipes').select(COLS).eq('book_id', bookId).is('deleted_at', null).order('created_at');
+  if (error) {
+    if (/structured|source_links/.test(error.message)) throw new NeedsSchemaUpdate(error.message);
+    throw error;
+  }
+  // A structured version saved by an older or broken client is ignored rather than trusted
+  return (data as RecipeRow[]).map(r => {
+    if (!r.structured) return r;
+    const v = validateRecipe(r.structured);
+    return { ...r, structured: v.ok ? v.recipe : null };
+  });
+}
+
+export async function photoLinks(rows: RecipeRow[]): Promise<Map<string, string>> {
+  const links = new Map<string, string>();
+  for (const r of rows) if (!r.image_path && r.image_url) links.set(r.id, r.image_url);
+  const paths = rows.filter(r => r.image_path).map(r => r.image_path!);
+  if (paths.length) {
+    const { data } = await sb.storage.from(PHOTO_BUCKET).createSignedUrls(paths, PHOTO_LINK_TTL);
+    const byPath = new Map((data ?? []).filter(d => d.signedUrl).map(d => [d.path, d.signedUrl]));
+    for (const r of rows) if (r.image_path && byPath.has(r.image_path)) links.set(r.id, byPath.get(r.image_path)!);
+  }
+  return links;
+}
+
+export interface Draft { recipe: StructuredRecipe; tags: string[]; links: string[] }
+export class EditConflict extends Error {}
+
+/** Saves the structured recipe and the plain-text version the old app reads.
+ *  When `base` is given, refuses (EditConflict) if someone else saved the recipe since it was opened. */
+export async function saveRecipe(bookId: string, d: Draft, id: string | null, base: string | null): Promise<string> {
+  const legacy = toLegacy(d.recipe);
+  const row = {
+    title: d.recipe.title, ...legacy, tags: d.tags, source_url: d.links[0] ?? null, source_links: d.links,
+    structured: d.recipe, structured_src: legacyFingerprint(d.recipe.title, legacy.ingredients, legacy.steps)
+  };
+  if (id === null) {
+    const { data, error } = await sb.from('recipes').insert({ ...row, book_id: bookId }).select('id');
+    if (error) throw error;
+    if (!data?.length) throw new Error('You can’t add recipes to this book.');
+    return data[0]!.id as string;
+  }
+  let q = sb.from('recipes').update(row).eq('id', id).is('deleted_at', null);
+  if (base) q = q.eq('updated_at', base);
+  const { data, error } = await q.select('id');
+  if (error) throw error;
+  if (!data?.length) {
+    const { data: now } = await sb.from('recipes').select('updated_at,deleted_at').eq('id', id).maybeSingle();
+    if (now && !now.deleted_at && now.updated_at !== base) throw new EditConflict('Someone else changed this recipe while you were editing.');
+    throw new Error(now?.deleted_at ? 'This recipe was moved to the trash.' : 'You can’t change recipes in this book.');
+  }
+  return id;
+}
+
+/** Batch conversion: stores the structured version next to the original text, which is left as it is */
+export async function attachStructured(r: RecipeRow, recipe: StructuredRecipe): Promise<void> {
+  const { data, error } = await sb.from('recipes')
+    .update({ structured: recipe, structured_src: legacyFingerprint(r.title, r.ingredients, r.steps) })
+    .eq('id', r.id).eq('updated_at', r.updated_at).select('id');
+  if (error) throw error;
+  if (!data?.length) throw new EditConflict('Changed while converting; skipped.');
+}
+
+// ── AI conversion (supabase/functions/structure-recipe) ──────────────────────
+export type Source =
+  | { kind: 'url'; url: string }
+  | { kind: 'text' | 'convert'; text: string }
+  | { kind: 'photo'; image: { media_type: string; data: string } };
+
+export async function structureRecipe(bookId: string, src: Source): Promise<{ recipe: StructuredRecipe; warnings: string[] }> {
+  const { data, error } = await sb.functions.invoke('structure-recipe', { body: { book_id: bookId, ...src } });
+  if (error) {
+    if (error instanceof FunctionsHttpError) {
+      const body = await (error.context as Response).json().catch(() => null) as { error?: string } | null;
+      throw new Error(body?.error ?? `Conversion failed (${(error.context as Response).status}).`);
+    }
+    throw new Error('Couldn’t reach the conversion service. Check your connection, or that the function is deployed.');
+  }
+  const v = validateRecipe((data as { recipe?: unknown })?.recipe);
+  if (!v.ok) throw new Error('The conversion came back unusable. Try again.');
+  return { recipe: v.recipe, warnings: [...((data as { warnings?: string[] }).warnings ?? []), ...v.warnings] };
+}
+
+/** Shrinks a photo to at most 1600 px on the long side, as JPEG base64 */
+export async function photoForConversion(file: File): Promise<{ media_type: string; data: string }> {
+  const img = await createImageBitmap(file);
+  const scale = Math.min(1, 1600 / Math.max(img.width, img.height));
+  const c = document.createElement('canvas');
+  c.width = Math.round(img.width * scale);
+  c.height = Math.round(img.height * scale);
+  c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height);
+  const url = c.toDataURL('image/jpeg', 0.85);
+  return { media_type: 'image/jpeg', data: url.slice(url.indexOf(',') + 1) };
+}

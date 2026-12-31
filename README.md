@@ -54,6 +54,114 @@ python -m http.server 8000
 
 Then open http://localhost:8000/ (and make sure that URL is in Supabase's Redirect URLs).
 
+## Updating the database
+
+`supabase/schema.sql` is safe to run again: it only adds what's missing and refreshes the access rules.
+After pulling a change that touches it, open **SQL Editor → New query**, paste the whole file and click **Run**.
+
+## Cooking mode and time estimates
+
+Open a recipe and tap **Start cooking**. The app reads the recipe text with simple keyword rules
+(no AI, nothing leaves the browser) and estimates:
+
+- **Hands-on vs waiting time** per step. Stated times are used ("8-10 minutes" counts as 9); otherwise it guesses
+  from the wording ("preheat" about 15 min, "bring to a boil" about 10 min, other steps by length).
+  Guesses are marked *est.* Preheating runs in the background, so it isn't added to the total.
+- **Equipment:** bowls, pots, pans, baking sheets and dishes. "A bowl" or "another bowl" counts as new and
+  "the bowl" doesn't. Also the oven temperature and appliances.
+- **Hints**, such as preheating at the start or putting the water on first, and which ingredients need prep.
+
+Each step shows its ingredients **inside the sentence, with full amounts**, as tick-boxes:
+"In a medium bowl, mix ☐ 2 cups (233 g) white flour, ☐ 2 tsp baking powder and ☐ ½ tsp salt." Tick each one as it goes
+in. When a step's ingredients are all ticked, the Next button lights up, and **Finish** warns about any you skipped.
+
+**Cooking plan.** The app suggests which ingredients go into each step by matching names in the text. Editors can open
+**📝 Cooking plan** on a recipe to check it once:
+- add or remove ingredients;
+- set how much goes in each step, for split amounts like "1 cup sugar, divided";
+- give steps titles ("Dry ingredients").
+
+The screen lists any ingredient not used in a step yet. The plan is saved with the recipe (`recipes.cook_plan`) and shared
+with everyone in the book. If the recipe is edited later, the plan keeps what still matches, fills in the new parts from
+the suggestion, and is marked out of date until reviewed again. Without a reviewed plan, cooking mode uses the
+suggestion and marks guessed ingredients with ⚠.
+
+During a waiting step, **While you wait** lists the ingredients still to prep and the next hands-on steps.
+After **Finish**, you see actual vs estimated time per step, saved to the `cook_logs` table (each person sees only
+their own). These records are the data the later scheduling and optimizing features will use.
+
+## The new app (preview): `app/`
+
+A rebuild aimed at making cooking fast. Each recipe is a list of **steps that own their
+ingredients** (amount, unit, item, preparation), plus the bowls and tools, oven temperature,
+hands-on and waiting time, and which earlier steps each one needs. The ingredient list is built
+from the steps, so nothing can be left out. Adding a recipe from a link, pasted text or a photo
+sends it to Claude, which splits it into steps for you to check before saving.
+
+It uses the same Supabase project, sign-in and book as the classic app, and both stay in sync.
+When the new app saves a recipe, it also writes the plain ingredient and step text the classic
+app reads. If a recipe is later edited in the classic app, the new app marks it
+**Edited in the classic app** and offers to redo its steps. **Convert my recipes** converts
+the existing recipes in one go and leaves their original text unchanged. Sharing, trash and
+photo uploads are still done in the classic app for now.
+
+| Path | What it is |
+| --- | --- |
+| `app/` | Vite + Svelte 5 + TypeScript. `npm run dev`, `npm test`, `npm run check`, `npm run build` |
+| `supabase/functions/_shared/recipe-schema.ts` | The recipe format, its JSON Schema (sent to Claude) and its validator, shared by the app and the function |
+| `supabase/functions/structure-recipe/` | Edge Function: checks the sign-in and the book role, fetches the link, calls Claude, validates the result |
+
+### Setting it up
+
+1. **Database.** Run `supabase/schema.sql` again. It adds `recipes.structured`, `recipes.structured_src`
+   and the `ai_imports` table, which enforces a per-person daily limit on conversions.
+2. **Anthropic API key.** Create a key in the [Claude Console](https://platform.claude.com/) (API usage
+   is billed to that Console organization). In Supabase, open **Edge Functions → Secrets** and add
+   `ANTHROPIC_API_KEY`. The key lives only in Supabase and never reaches the browser.
+   Optional secrets: `AI_DAILY_LIMIT` (default 60 conversions per person per 24 hours) and
+   `PUBLISHABLE_KEY` (set it to the publishable key only if the project's legacy anon key is turned off).
+3. **Deploy the function** (needs Node; the Supabase CLI runs through `npx`):
+
+   ```
+   npx supabase login
+   npx supabase functions deploy structure-recipe --project-ref mdfcgrddjfoolgookkep --no-verify-jwt
+   ```
+
+   `--no-verify-jwt` is intended: the function checks the sign-in itself, so it works with the
+   new API keys and answers the browser's CORS preflight.
+4. **Redirect URLs.** In **Authentication → URL Configuration**, add
+   `https://hash-wa.github.io/recipe-book/next/` and `http://localhost:5173/`.
+5. **Publishing.** `.github/workflows/pages.yml` publishes the classic app at `/recipe-book/` and the
+   new one at `/recipe-book/next/`. Switch **Settings → Pages → Source** to **GitHub Actions** to use it.
+
+The function uses Claude Opus 5.6 (`claude-opus-5-6`), which requires your Console organization to
+allow 30-day data retention. To use another model, add a `MODEL` secret next to `ANTHROPIC_API_KEY`:
+`claude-opus-5-5` under zero data retention, or `claude-haiku-5-5` to cut the cost to a fraction of a
+cent per recipe (less careful with messy pages). It also turns on Anthropic's
+server-side fallback, so a request the model declines is retried on a fallback model.
+
+**Free alternative: "Use my Claude.ai chat".** On *Add a recipe* and on a recipe's *Convert to steps*
+box, this copies a ready-made prompt (the same instructions the function uses, from
+`supabase/functions/_shared/recipe-prompt.ts`) and opens claude.ai. Paste it into your own chat, send,
+then paste Claude's answer back; the app checks it and shows it for review. It needs neither the
+function nor API credits, so it works before steps 2-3 above. For a photo, attach it in Claude.
+
+### Developing
+
+```
+cd app
+npm install
+npm run dev
+```
+
+Open http://localhost:5173/ to use the real backend, or http://localhost:5173/?stub to try
+everything against a fake in-memory backend (no sign-in, no AI calls; resets on reload).
+The function's tests stub Supabase and Anthropic:
+
+```
+npx deno test --allow-env supabase/functions/structure-recipe/
+```
+
 ## Maintenance
 
 - **Upgrading supabase-js.** `index.html` loads a pinned version with an integrity hash, so a CDN
@@ -73,4 +181,12 @@ Then open http://localhost:8000/ (and make sure that URL is in Supabase's Redire
 - Deleting a recipe moves it to the trash (`deleted_at` is set) and you get an **Undo** button.
   Nothing is permanently removed by the app. To restore or purge, use Supabase's **Table Editor** on `recipes`.
 - Backups: **Database → Backups** in Supabase, or export the `recipes` table as CSV from the Table Editor.
+- Photos are stored in the private Supabase Storage bucket `recipe-photos`, at `<book id>/<random>.jpg`.
+  Before uploading, the app resizes each photo on the device (at most 1600 px on the longest side, JPEG)
+  and drops its metadata, including GPS location. The page shows photos through signed links that
+  expire after 7 days and are renewed automatically. Only people with access to the book can view them;
+  owners and editors can upload or replace them.
+- Replacing or removing a photo deletes the old file. A recipe in the trash keeps its photo so it can be
+  restored, and **Delete forever** removes the photo too. The free plan includes 1 GB of storage,
+  roughly 5,000+ photos at this size.
 - Importing from a URL uses public CORS proxies, which can see the recipe URL you fetch.

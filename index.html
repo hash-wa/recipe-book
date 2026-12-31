@@ -185,6 +185,162 @@ select{padding:0.55rem 1.8rem 0.55rem 0.75rem;border:1.5px solid var(--tan);bord
 .scrape-status.success{display:block;background:#E8F5E8;color:var(--success);}
 .scrape-status.error{display:block;background:#FDF0F0;color:var(--danger);}
 
+/* ── COOKING MODE ── */
+#cook-overlay{z-index:1200;padding:0;background:var(--cream);backdrop-filter:none;overflow:hidden;}
+.cook{width:100%;height:100%;display:flex;flex-direction:column;background:var(--cream);animation:slideUp 0.22s ease;}
+.cook-top{display:flex;align-items:center;gap:0.75rem;padding:0.85rem 1.25rem;background:var(--dark-brown);color:var(--cream);flex-wrap:wrap;}
+.cook-top h2{font-family:'Playfair Display',serif;font-size:1.25rem;font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.cook-wake{font-size:0.75rem;color:#A89880;white-space:nowrap;}
+.cook-close{position:static;flex-shrink:0;}
+.cook-timers{display:flex;gap:0.4rem;flex-wrap:wrap;}
+.cook-timer{display:flex;align-items:center;gap:0.4rem;padding:0.3rem 0.4rem 0.3rem 0.7rem;border-radius:100px;background:rgba(255,255,255,0.12);font-size:0.85rem;font-variant-numeric:tabular-nums;}
+.cook-timer button{background:rgba(255,255,255,0.18);border:none;color:inherit;border-radius:100px;padding:0.15rem 0.55rem;font-size:0.75rem;cursor:pointer;font-family:inherit;}
+.cook-timer.done{background:var(--accent);animation:pulse 1s ease-in-out infinite;}
+@keyframes pulse{50%{opacity:0.55}}
+.cook-tabs{display:none;}
+.cook-body{flex:1;display:grid;grid-template-columns:minmax(260px,1fr) 2fr;min-height:0;}
+.cook-ing,.cook-steps{overflow-y:auto;padding:1.25rem 1.5rem 2rem;min-height:0;}
+.cook-ing{border-right:1px solid var(--tan);background:var(--warm-white);}
+.cook-ing-head{display:flex;align-items:center;justify-content:space-between;gap:0.5rem;margin-bottom:0.75rem;}
+.cook-ing-head h3{font-size:0.75rem;font-weight:500;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);}
+.cook-ing-count{font-size:0.78rem;color:var(--muted);}
+.cook-ing-item{display:flex;align-items:flex-start;gap:0.65rem;padding:0.55rem 0;font-size:1.05rem;line-height:1.45;cursor:pointer;border-bottom:1px solid var(--tag-bg);}
+.cook-ing-item input{width:1.25rem;height:1.25rem;margin-top:0.15rem;accent-color:var(--accent);flex-shrink:0;cursor:pointer;}
+.cook-ing-item:has(input:checked) span{color:var(--muted);text-decoration:line-through;}
+.cook-ing .section-header{margin-top:1rem;}
+.cook-step-list{list-style:none;display:flex;flex-direction:column;gap:0.35rem;max-width:760px;margin:0 auto;padding-bottom:40vh;}
+.cook-section{font-family:'Playfair Display',serif;font-style:italic;color:var(--brown);font-size:1.05rem;margin:1.1rem 0 0.2rem;}
+.cook-step{display:flex;gap:1rem;padding:0.9rem 1rem;border-radius:12px;cursor:pointer;color:var(--muted);font-size:1.05rem;line-height:1.55;transition:background 0.15s,color 0.15s;}
+.cook-step:hover{background:var(--warm-white);}
+.cook-step-num{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--tan);display:flex;align-items:center;justify-content:center;font-size:0.85rem;flex-shrink:0;margin-top:0.1rem;}
+.cook-step.done .cook-step-num{background:var(--tan);border-color:var(--tan);color:var(--brown);}
+.cook-step.current{background:white;color:var(--dark-brown);font-size:clamp(1.25rem,2.6vw,1.65rem);line-height:1.5;box-shadow:var(--card-shadow);border:1px solid var(--tan);}
+.cook-step.current .cook-step-num{background:var(--accent);border-color:var(--accent);color:white;width:36px;height:36px;font-size:1rem;}
+.cook-timer-btn{display:inline-flex;align-items:center;gap:0.2rem;padding:0 0.45rem;margin:0 0.1rem;border-radius:6px;border:1.5px solid var(--accent);background:var(--accent-light);color:var(--accent-hover);font:inherit;font-weight:500;cursor:pointer;line-height:1.35;}
+.cook-timer-btn:hover{background:var(--accent);color:white;}
+.cook-empty{color:var(--muted);font-style:italic;padding:1rem 0;}
+.cook-nav{display:flex;align-items:center;gap:0.75rem;padding:0.85rem 1.25rem calc(0.85rem + env(safe-area-inset-bottom));border-top:1px solid var(--tan);background:white;}
+.cook-nav .btn{padding:0.85rem 1.4rem;font-size:1rem;}
+.cook-nav #cook-next{margin-left:auto;}
+.cook-progress{font-size:0.88rem;color:var(--muted);}
+.cook-nav .btn:disabled{opacity:0.4;cursor:default;}
+.plan-modal{max-width:760px;}
+.plan-intro{font-size:0.88rem;color:var(--brown);line-height:1.5;margin-bottom:1rem;}
+.plan-unused{padding:0.7rem 0.9rem;border-radius:10px;font-size:0.85rem;margin-bottom:1rem;line-height:1.6;}
+.plan-unused.warn{background:#FFF4D6;border:1px dashed #D9B24C;color:#5A4200;}
+.plan-unused.ok{background:#E8F0E4;color:#2F5A2A;}
+.plan-unused .plan-pill{display:inline-block;margin:0.1rem 0.25rem 0.1rem 0;padding:0.05rem 0.55rem;border-radius:100px;background:white;border:1px solid #E8D48A;}
+.plan-edit-steps{list-style:none;display:flex;flex-direction:column;gap:0.9rem;padding:0;}
+.plan-step{border:1px solid var(--tan);border-radius:12px;padding:0.85rem 1rem;background:var(--warm-white);}
+.plan-step.changed{border-color:#D9B24C;}
+.plan-step-head{display:flex;align-items:center;gap:0.6rem;}
+.plan-step-num{flex-shrink:0;width:1.7rem;height:1.7rem;border-radius:50%;background:var(--accent);color:white;display:flex;align-items:center;justify-content:center;font-size:0.8rem;font-weight:500;}
+.plan-title-input{flex:1;min-width:0;padding:0.4rem 0.6rem;border:1.5px solid var(--tan);border-radius:8px;font:inherit;font-size:0.9rem;font-weight:500;color:var(--dark-brown);background:white;}
+.plan-title-input:focus,.plan-amount:focus,.plan-add:focus{outline:none;border-color:var(--accent);}
+.plan-step-section{font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);margin:0.5rem 0 0;}
+.plan-step-text{font-size:0.9rem;color:var(--brown);line-height:1.55;margin:0.45rem 0 0.6rem;}
+.plan-uses{display:flex;flex-direction:column;gap:0.35rem;margin-bottom:0.5rem;}
+.plan-use{display:flex;align-items:center;gap:0.5rem;background:white;border:1px solid var(--tan);border-radius:8px;padding:0.3rem 0.35rem 0.3rem 0.65rem;font-size:0.86rem;}
+.plan-use.flagged{border:1px dashed #D9B24C;background:#FFFBEF;}
+.plan-use-name{flex:1;min-width:0;}
+.plan-use-note{display:block;font-size:0.72rem;color:#8A6A10;}
+.plan-amount{width:6.5rem;padding:0.3rem 0.5rem;border:1.5px solid var(--tan);border-radius:6px;font:inherit;font-size:0.82rem;}
+.plan-use-remove{border:none;background:none;color:var(--muted);font-size:0.95rem;cursor:pointer;padding:0.25rem 0.45rem;border-radius:6px;}
+.plan-use-remove:hover{background:var(--tag-bg);color:var(--danger);}
+.plan-add{padding:0.35rem 0.5rem;border:1.5px dashed var(--tan);border-radius:8px;font:inherit;font-size:0.82rem;color:var(--muted);background:white;max-width:100%;}
+.plan-footer{display:flex;align-items:center;gap:0.6rem;padding:0.9rem 1.5rem;border-top:1px solid var(--tan);background:white;position:sticky;bottom:0;}
+.plan-footer-gap{flex:1;}
+.plan-status{font-size:0.8rem;margin-top:0.45rem;}
+.plan-status.ok{color:var(--success);}
+.plan-status.todo{color:var(--muted);}
+.plan-status.stale{color:#8A6A10;}
+.plan-status button{border:none;background:none;color:var(--accent);font:inherit;text-decoration:underline;cursor:pointer;padding:0;}
+@media(max-width:600px){.plan-use{flex-wrap:wrap;}.plan-amount{width:5.5rem;}.plan-footer{padding:0.75rem 1rem;flex-wrap:wrap;}}
+.cook-step-body{flex:1;min-width:0;}
+.cook-step-ings{display:flex;flex-wrap:wrap;align-items:center;gap:0.35rem;margin-top:0.5rem;}
+.cook-use-also{font-size:0.75rem;color:var(--muted);margin-right:0.1rem;}
+.cook-step-title{font-size:0.72rem;font-weight:500;text-transform:uppercase;letter-spacing:0.08em;color:var(--accent);margin-bottom:0.2rem;}
+.cook-step.current .cook-step-title{font-size:0.8rem;}
+.cook-step-text{line-height:1.9;}
+.cook-step-text .cook-use{vertical-align:baseline;margin:0 0.1rem;}
+.cook-step.all-added .cook-step-meta::before{content:'✓ all added · ';color:var(--success);font-weight:500;}
+#cook-next.ready{box-shadow:0 0 0 3px var(--accent-light),0 0 0 5px var(--accent);}
+.cook-use{display:inline-flex;align-items:center;gap:0.35rem;padding:0.2rem 0.6rem 0.2rem 0.4rem;border-radius:100px;background:var(--tag-bg);font-size:0.8rem;line-height:1.35;color:var(--brown);cursor:pointer;}
+.cook-use input{accent-color:var(--accent);width:0.95rem;height:0.95rem;cursor:pointer;}
+.cook-use:has(input:checked){background:#E8F0E4;color:var(--muted);}
+.cook-use:has(input:checked) span{text-decoration:line-through;}
+.cook-use.flagged{background:#FFF4D6;border:1px dashed #D9B24C;color:#6B4E00;}
+.cook-step.current .cook-use{font-size:0.95rem;padding:0.35rem 0.8rem 0.35rem 0.55rem;background:var(--warm-white);border:1px solid var(--tan);}
+.cook-step.current .cook-use.flagged{background:#FFF4D6;border:1px dashed #D9B24C;}
+.cook-step.current .cook-use:has(input:checked){background:#E8F0E4;}
+.cook-step.current .cook-use input{width:1.1rem;height:1.1rem;}
+.cook-ing-steps{display:block;font-size:0.72rem;color:var(--muted);margin-top:0.1rem;}
+.cook-ing-item:has(input:checked) .cook-ing-steps{text-decoration:none;}
+.cook-missing{display:flex;align-items:center;justify-content:space-between;gap:0.75rem;flex-wrap:wrap;padding:0.75rem 1.25rem;background:#FFF4D6;border-top:1px solid #E8D48A;color:#5A4200;font-size:0.9rem;}
+.cook-missing-actions{display:flex;gap:0.5rem;}
+.cook.finished .cook-missing{display:none;}
+.cook-step-meta{font-size:0.78rem;color:var(--muted);margin-top:0.3rem;}
+.cook-step.current .cook-step-meta{font-size:0.85rem;}
+.cook-plan{margin-bottom:0.75rem;}
+.plan{background:var(--warm-white);border:1px solid var(--tan);border-radius:12px;padding:0.85rem 1rem;display:flex;flex-direction:column;gap:0.55rem;font-size:0.88rem;color:var(--brown);}
+.plan-times strong{font-size:1rem;color:var(--dark-brown);}
+.plan-split{display:block;color:var(--muted);font-size:0.82rem;margin-top:0.15rem;}
+.plan-est{font-size:0.7rem;padding:0.05rem 0.35rem;border-radius:4px;background:var(--tag-bg);color:var(--muted);vertical-align:middle;}
+.plan-equip{display:flex;flex-wrap:wrap;gap:0.35rem;}
+.plan-chip{font-size:0.78rem;padding:0.2rem 0.6rem;border-radius:100px;background:white;border:1px solid var(--tan);}
+.plan-hints{margin:0;padding-left:1.1rem;color:var(--brown);font-size:0.83rem;line-height:1.5;}
+.plan-last{font-size:0.8rem;color:var(--muted);}
+.plan-last:empty{display:none;}
+.cook-wait{list-style:none;margin:0.2rem 0 0.6rem 3rem;padding:0.85rem 1rem;border-radius:12px;background:var(--accent-light);border:1px dashed var(--accent);display:flex;flex-direction:column;gap:0.35rem;}
+.cook-wait-title{font-weight:500;color:var(--accent-hover);}
+.cook-wait-sub{font-size:0.75rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);margin-top:0.35rem;}
+.cook-wait .cook-ing-item:has(input:checked) span{color:var(--muted);text-decoration:line-through;}
+.cook-wait .cook-ing-item{font-size:0.95rem;padding:0.3rem 0;border-bottom:none;}
+.cook-wait-step{text-align:left;background:white;border:1px solid var(--tan);border-radius:8px;padding:0.5rem 0.7rem;font:inherit;font-size:0.88rem;color:var(--brown);cursor:pointer;}
+.cook-wait-step:hover{border-color:var(--accent);color:var(--accent);}
+.cook-summary{flex:1;overflow-y:auto;padding:1.5rem 1.25rem 2rem;}
+.cook:not(.finished) .cook-summary,.cook.finished .cook-body,.cook.finished .cook-nav,.cook.finished .cook-tabs{display:none;}
+.cook-summary-inner{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:0.85rem;align-items:flex-start;}
+.cook-summary h3{font-family:'Playfair Display',serif;font-size:1.6rem;color:var(--dark-brown);}
+.cook-summary-total{font-size:1.05rem;}
+.cook-summary-table{width:100%;border-collapse:collapse;font-size:0.88rem;font-variant-numeric:tabular-nums;}
+.cook-summary-table th{text-align:left;font-weight:500;color:var(--muted);font-size:0.75rem;text-transform:uppercase;letter-spacing:0.06em;padding:0.4rem 0.5rem;border-bottom:1px solid var(--tan);}
+.cook-summary-table td{padding:0.5rem;border-bottom:1px solid var(--tag-bg);vertical-align:top;}
+.cook-summary-table td:nth-child(n+3){white-space:nowrap;}
+.delta{font-size:0.8rem;}
+.delta.over{color:var(--danger);}
+.delta.under{color:var(--success);}
+@media(max-width:800px){.cook-wait{margin-left:0;}.cook-summary-table td:first-child{max-width:40vw;}}
+body:has(#cook-overlay.open) #toast{bottom:calc(5.5rem + env(safe-area-inset-bottom));}
+@media(max-width:800px){
+  .cook-tabs{display:flex;background:var(--warm-white);border-bottom:1px solid var(--tan);}
+  .cook-tabs button{flex:1;padding:0.75rem;border:none;background:none;font-family:'DM Sans',sans-serif;font-size:0.95rem;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;}
+  .cook-tabs button[aria-selected="true"]{color:var(--dark-brown);border-bottom-color:var(--accent);font-weight:500;}
+  .cook-body{grid-template-columns:1fr;}
+  .cook-ing{border-right:none;}
+  .cook-body[data-tab="steps"] .cook-ing,.cook-body[data-tab="ing"] .cook-steps{display:none;}
+  .cook-ing,.cook-steps{padding:1rem 1rem 2rem;}
+  .cook-step{padding:0.8rem 0.75rem;gap:0.75rem;}
+  .cook-top{padding:0.7rem 0.9rem;}
+  .cook-top h2{font-size:1.05rem;}
+  .cook-nav{padding:0.7rem 0.9rem calc(0.7rem + env(safe-area-inset-bottom));}
+  .cook-nav .btn{padding:0.8rem 1.1rem;}
+  .cook-wake{display:none;}
+}
+
+/* ── PHOTO FIELD ── */
+.photo-field{display:flex;gap:0.85rem;align-items:flex-start;}
+.photo-preview{width:120px;aspect-ratio:3/2;border-radius:8px;background:var(--tan) center/cover no-repeat;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:1.6rem;overflow:hidden;}
+.photo-preview.has-image{font-size:0;}
+.photo-actions{flex:1;display:flex;flex-direction:column;gap:0.45rem;min-width:0;}
+.photo-buttons{display:flex;gap:0.5rem;flex-wrap:wrap;}
+.form-group .photo-upload-btn{display:inline-block;text-transform:none;letter-spacing:0;font-size:0.8rem;color:var(--brown);}
+.form-group .photo-upload-btn:hover{color:var(--accent);}
+.photo-upload-btn.busy{opacity:0.6;pointer-events:none;}
+.visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;}
+.photo-buttons:has(#f-photo:focus-visible) .photo-upload-btn{outline:2px solid var(--accent);outline-offset:2px;}
+@media(max-width:600px){.photo-field{flex-direction:column;}.photo-preview{width:100%;}}
+
 /* ── MANAGE MODAL ── */
 #manage-overlay{z-index:1100;}
 .sub-h{font-size:0.75rem;font-weight:500;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);margin-bottom:0.65rem;padding-bottom:0.45rem;border-bottom:1px solid var(--tan);}
@@ -311,6 +467,61 @@ select{padding:0.55rem 1.8rem 0.55rem 0.75rem;border:1.5px solid var(--tan);bord
   </div>
 </div>
 
+<!-- COOKING PLAN REVIEW -->
+<div class="modal-overlay" id="plan-overlay">
+  <div class="modal plan-modal" role="dialog" aria-modal="true" aria-labelledby="plan-title">
+    <button class="modal-close" id="plan-close" aria-label="Close">✕</button>
+    <div class="modal-body">
+      <h2 class="modal-title" id="plan-title">Cooking plan</h2>
+      <p class="plan-intro" id="plan-intro"></p>
+      <div class="plan-unused" id="plan-unused" aria-live="polite"></div>
+      <ol class="plan-edit-steps" id="plan-steps"></ol>
+    </div>
+    <div class="plan-footer">
+      <button class="btn btn-secondary btn-sm" id="plan-reset">Reset to suggestion</button>
+      <span class="plan-footer-gap"></span>
+      <button class="btn btn-secondary" id="plan-cancel">Cancel</button>
+      <button class="btn btn-primary" id="plan-save">Save plan</button>
+    </div>
+  </div>
+</div>
+
+<!-- COOKING MODE -->
+<div class="modal-overlay" id="cook-overlay">
+  <div class="cook" role="dialog" aria-modal="true" aria-labelledby="cook-title">
+    <div class="cook-top">
+      <h2 id="cook-title"></h2>
+      <div class="cook-timers" id="cook-timers" aria-live="polite"></div>
+      <span class="cook-wake" id="cook-wake"></span>
+      <button class="modal-close cook-close" id="cook-close" aria-label="Exit cooking mode">✕</button>
+    </div>
+    <div class="cook-tabs" role="tablist" aria-label="Cooking view">
+      <button role="tab" id="cook-tab-ing" aria-controls="cook-ing" aria-selected="false">Ingredients</button>
+      <button role="tab" id="cook-tab-steps" aria-controls="cook-steps" aria-selected="true">Steps</button>
+    </div>
+    <div class="cook-body" id="cook-body" data-tab="steps">
+      <section class="cook-ing" id="cook-ing" aria-label="Ingredients checklist">
+        <div class="cook-ing-head">
+          <h3>Ingredients</h3>
+          <span class="cook-ing-count" id="cook-ing-count"></span>
+          <button class="btn btn-secondary btn-sm" id="cook-reset">Reset</button>
+        </div>
+        <div id="cook-ing-list"></div>
+      </section>
+      <section class="cook-steps" id="cook-steps" aria-label="Steps">
+        <ol class="cook-step-list" id="cook-step-list"></ol>
+      </section>
+    </div>
+    <section class="cook-summary" id="cook-summary" aria-live="polite"></section>
+    <div class="cook-missing hidden" id="cook-missing" role="alert"></div>
+    <div class="cook-nav">
+      <button class="btn btn-secondary" id="cook-prev">← Back</button>
+      <span class="cook-progress" id="cook-progress" aria-live="polite"></span>
+      <button class="btn btn-primary" id="cook-next">Next →</button>
+    </div>
+  </div>
+</div>
+
 <!-- EDIT / ADD FORM MODAL -->
 <div class="modal-overlay" id="form-overlay">
   <div class="modal" id="form-modal" role="dialog" aria-modal="true" aria-labelledby="form-title">
@@ -342,14 +553,23 @@ select{padding:0.55rem 1.8rem 0.55rem 0.75rem;border:1.5px solid var(--tan);bord
           <input type="text" id="f-name" placeholder="e.g. Lemon Garlic Pasta">
         </div>
       </div>
-      <div class="form-row">
-        <div class="form-group">
-          <label>Source URL</label>
-          <input type="url" id="f-source" placeholder="https://…">
-        </div>
-        <div class="form-group">
-          <label>Image URL</label>
-          <input type="url" id="f-image" placeholder="https://…">
+      <div class="form-group">
+        <label for="f-source">Source URL</label>
+        <input type="url" id="f-source" placeholder="https://…">
+      </div>
+      <div class="form-group">
+        <label>Photo</label>
+        <div class="photo-field">
+          <div class="photo-preview" id="photo-preview" aria-hidden="true">🍽️</div>
+          <div class="photo-actions">
+            <div class="photo-buttons">
+              <label class="btn btn-secondary btn-sm photo-upload-btn" for="f-photo" id="photo-upload-label">Upload photo</label>
+              <input type="file" id="f-photo" accept="image/*" class="visually-hidden">
+              <button type="button" class="btn btn-danger btn-sm hidden" id="photo-remove-btn">Remove</button>
+            </div>
+            <input type="url" id="f-image" placeholder="…or paste an image link (https://…)" aria-label="Image link">
+            <small id="photo-note">Photos are resized on your device before uploading and only people with access to this book can see them.</small>
+          </div>
         </div>
       </div>
       <div class="form-group">
@@ -448,7 +668,8 @@ let sortMode    = 'newest';
 let editingId   = null;     // null = adding new
 let editingBase = null;     // updated_at of the recipe when the form was opened
 
-const RECIPE_COLS = 'id,title,source_url,image_url,tags,ingredients,steps,created_at,updated_at';
+let RECIPE_COLS = 'id,title,source_url,image_url,image_path,tags,ingredients,steps,cook_plan,created_at,updated_at';
+let PLAN_COL = true;        // false until schema.sql has added recipes.cook_plan
 
 const $ = id => document.getElementById(id);
 const canEdit = () => ROLE === 'owner' || ROLE === 'editor';
@@ -466,9 +687,12 @@ function fromRow(r) {
     title: r.title,
     source: r.source_url || '',
     image: r.image_url || '',
+    imagePath: r.image_path || null,
+    photo: '',            // signed link to the uploaded photo, filled in by attachPhotos
     tags: r.tags || [],
     ingredients: r.ingredients || [],
     steps: r.steps || [],
+    cookPlan: r.cook_plan || null,
     createdAt: r.created_at,
     updatedAt: r.updated_at
   };
@@ -519,6 +743,7 @@ $('signin-btn').addEventListener('click', async () => {
 
 $('signout-btn').addEventListener('click', async () => {
   await sb.auth.signOut();
+  localStorage.removeItem(PHOTO_CACHE_KEY);
   showSignIn();
 });
 
@@ -574,13 +799,21 @@ async function fetchRecipes() {
   btn.classList.add('spinning');
   if (!RECIPES.length) loadingScreen();
   try {
-    const { data, error } = await sb.from('recipes')
+    const query = () => sb.from('recipes')
       .select(RECIPE_COLS)
       .eq('book_id', BOOK.id)
       .is('deleted_at', null)
       .order('created_at', { ascending: true });
+    let { data, error } = await query();
+    if (error && PLAN_COL && /cook_plan/.test(error.message)) {
+      // Database not updated yet: work without saved cooking plans
+      PLAN_COL = false;
+      RECIPE_COLS = RECIPE_COLS.replace(',cook_plan', '');
+      ({ data, error } = await query());
+    }
     if (error) throw error;
     RECIPES = data.map(fromRow);
+    await attachPhotos(RECIPES);
     updateHeader();
     buildTagFilters();
     render();
@@ -882,7 +1115,7 @@ function render() {
     return;
   }
   setGrid(list.map(r => {
-    const img = safeUrl(r.image);
+    const img = coverUrl(r);
     const src = safeUrl(r.source);
     const imgHTML = img ? `<img class="card-img" src="${esc(img)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '';
     const ph = `<div class="card-img-placeholder" style="${img ? 'display:none' : ''}">🍽️</div>`;
@@ -927,7 +1160,7 @@ $('grid').addEventListener('keydown', e => {
 function openViewModal(r) {
   if (!r) return;
   const src = safeUrl(r.source);
-  const img = safeUrl(r.image);
+  const img = coverUrl(r);
   const srcHTML = src ? `<a href="${esc(src)}" target="_blank" rel="noopener noreferrer">View original ↗</a>` : '<span>Personal recipe</span>';
 
   let ingHTML = '';
@@ -939,14 +1172,14 @@ function openViewModal(r) {
     sec = { header: null, items: [] };
   };
   r.ingredients.forEach(line => {
-    if (line.endsWith(':') && line.length < 60 && !/^\d/.test(line)) { flush(); sec.header = line.replace(/:$/, ''); }
+    if (isIngHeader(line)) { flush(); sec.header = line.replace(/:$/, ''); }
     else sec.items.push(line);
   });
   flush();
 
   let stepNum = 0;
   const stepsHTML = r.steps.map(s => {
-    if (s.endsWith(':') && s.length < 60 && !/^[a-z]/.test(s)) return `<p class="section-header">${esc(s.replace(/:$/, ''))}</p>`;
+    if (isStepHeader(s)) return `<p class="section-header">${esc(s.replace(/:$/, ''))}</p>`;
     stepNum++;
     return `<div class="step-item"><div class="step-num">${stepNum}</div><div>${esc(s)}</div></div>`;
   }).join('');
@@ -955,24 +1188,1021 @@ function openViewModal(r) {
     ? `<img class="modal-img" src="${esc(img)}" alt="" referrerpolicy="no-referrer">`
     : `<div class="modal-img-placeholder">🍽️</div>`;
   const editBtn = canEdit() ? `<button class="btn btn-secondary btn-sm" id="view-edit-btn">✏️ Edit</button>` : '';
+  const cookBtn = (r.steps.length || r.ingredients.length) ? `<button class="btn btn-primary btn-sm" id="view-cook-btn">🍳 Start cooking</button>` : '';
+  const analysis = r.steps.length ? analyzeRecipe(r) : null;
+  const planBtn = analysis?.steps.length && canEdit() ? `<button class="btn btn-secondary btn-sm" id="view-plan-btn">📝 Cooking plan</button>` : '';
 
   $('view-content').innerHTML = `
     ${imgHTML}
     <div class="modal-body">
       <div class="modal-tags">${tagsHTML(r.tags)}</div>
       <h2 class="modal-title" id="view-title">${esc(r.title)}</h2>
-      <div class="modal-meta">${srcHTML}${editBtn}</div>
+      <div class="modal-meta">${srcHTML}${cookBtn}${planBtn}${editBtn}</div>
+      ${analysis?.steps.length ? `<div class="modal-section">${planSummaryHTML(analysis, false, !!r.cookPlan && !resolvePlan(r, analysis).stale)}${planStatusHTML(r, analysis)}</div>` : ''}
       ${ingHTML ? `<div class="modal-section"><h3>Ingredients</h3>${ingHTML}</div>` : ''}
       ${stepsHTML ? `<div class="modal-section"><h3>Instructions</h3><div class="steps-list">${stepsHTML}</div></div>` : ''}
     </div>`;
 
   $('view-content').querySelector('.modal-img')?.addEventListener('error', e => { e.target.style.display = 'none'; });
   $('view-edit-btn')?.addEventListener('click', () => { closeViewModal(); openEditForm(r.id); });
+  $('view-cook-btn')?.addEventListener('click', () => openCooking(r));
+  $('view-plan-btn')?.addEventListener('click', () => openPlanEditor(r));
+  $('view-content').querySelector('[data-review]')?.addEventListener('click', () => openPlanEditor(r));
 
   openModal('view-overlay');
 }
 
 function closeViewModal() { closeModal('view-overlay'); }
+
+// ── COOKING PLAN REVIEW ───────────────────────────────────────────────────────
+function planStatusHTML(r, analysis) {
+  const p = resolvePlan(r, analysis);
+  const review = canEdit() ? ' <button type="button" data-review>Review it</button>' : '';
+  if (p.reviewed && !p.stale) {
+    const when = p.reviewedAt ? ` on ${new Date(p.reviewedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}` : '';
+    return `<p class="plan-status ok">✓ Cooking plan reviewed${esc(when)}</p>`;
+  }
+  if (p.reviewed) return `<p class="plan-status stale">⚠ The recipe changed after its cooking plan was reviewed.${review}</p>`;
+  return `<p class="plan-status todo">Cooking plan suggested by the app, not reviewed yet.${review}</p>`;
+}
+
+let planEdit = null;       // { r, steps (as from resolvePlan), dirty }
+
+function openPlanEditor(r) {
+  if (!PLAN_COL) {
+    showToast('Saving cooking plans needs a database update: re-run supabase/schema.sql in Supabase.', 'warning');
+    return;
+  }
+  const p = resolvePlan(r);
+  planEdit = { r, steps: p.steps, dirty: false };
+  $('plan-title').textContent = `Cooking plan · ${r.title}`;
+  $('plan-intro').innerHTML = p.reviewed
+    ? (p.stale ? '⚠ The recipe changed after this plan was reviewed. Steps or ingredients that are new are filled in from the app\'s suggestion and outlined.'
+               : 'This plan was reviewed. Change anything below and save.')
+    : 'The app guessed which ingredients go into each step. Check each step, fix what\'s wrong, and save. ' +
+      'Cooking mode then shows the ingredients inside the steps, ready to tick off as you add them.';
+  renderPlanEditor();
+  openModal('plan-overlay', $('plan-steps').querySelector('input'));
+}
+
+function renderPlanEditor() {
+  const { r, steps } = planEdit;
+  const ingText = i => r.ingredients[i];
+  const unused = unusedIngredients(r, steps);
+  const box = $('plan-unused');
+  box.className = 'plan-unused ' + (unused.length ? 'warn' : 'ok');
+  box.innerHTML = unused.length
+    ? `⚠ <strong>Not used in any step yet:</strong> ${unused.map(i => `<span class="plan-pill">${esc(ingText(i))}</span>`).join('')}`
+    : '✓ Every ingredient is used in a step.';
+  // Ingredients in more than one step: each step should say how much
+  const stepsOf = i => steps.map((st, s) => st.uses.some(u => u.i === i) ? s : -1).filter(s => s >= 0);
+
+  let section = null;
+  $('plan-steps').innerHTML = steps.map((st, s) => {
+    const sec = st.section && st.section !== section ? `<p class="plan-step-section">${esc(st.section)}</p>` : '';
+    section = st.section;
+    const uses = st.uses.map((u, k) => {
+      const others = stepsOf(u.i).filter(x => x !== s);
+      const note = u.flagged ? 'Guessed: no step names it'
+        : others.length && !u.amount ? `Also in step ${others.map(x => x + 1).join(', ')}: set how much goes in here` : '';
+      return `<div class="plan-use${u.flagged ? ' flagged' : ''}">
+        <span class="plan-use-name">${esc(ingText(u.i))}${note ? `<span class="plan-use-note">${esc(note)}</span>` : ''}</span>
+        <input class="plan-amount" data-s="${s}" data-k="${k}" value="${esc(u.amount)}" placeholder="${others.length ? 'how much?' : 'all'}"
+          aria-label="Amount of ${esc(ingText(u.i))} used in step ${s + 1}">
+        <button type="button" class="plan-use-remove" data-s="${s}" data-k="${k}" aria-label="Remove ${esc(ingText(u.i))} from step ${s + 1}">✕</button>
+      </div>`;
+    }).join('');
+    const options = r.ingredients.map((l, i) => isIngHeader(l) || st.uses.some(u => u.i === i) ? null : { i, l, unused: unused.includes(i) }).filter(Boolean);
+    const opt = o => `<option value="${o.i}">${esc(o.l)}</option>`;
+    const add = options.length ? `<select class="plan-add" data-s="${s}" aria-label="Add an ingredient to step ${s + 1}">
+        <option value="">+ Add ingredient…</option>
+        ${options.some(o => o.unused) ? `<optgroup label="Not used yet">${options.filter(o => o.unused).map(opt).join('')}</optgroup>` : ''}
+        ${options.some(o => !o.unused) ? `<optgroup label="Used in another step">${options.filter(o => !o.unused).map(opt).join('')}</optgroup>` : ''}
+      </select>` : '';
+    return `${sec}<li class="plan-step${st.uses.some(u => u.flagged) ? ' changed' : ''}">
+      <div class="plan-step-head"><span class="plan-step-num">${s + 1}</span>
+        <input class="plan-title-input" data-s="${s}" value="${esc(st.title)}" placeholder="Step title (optional), e.g. Dry ingredients" aria-label="Title for step ${s + 1}"></div>
+      <p class="plan-step-text">${esc(st.text)}</p>
+      <div class="plan-uses">${uses || '<span class="muted" style="font-size:0.82rem">No ingredients in this step.</span>'}</div>
+      ${add}
+    </li>`;
+  }).join('');
+}
+
+$('plan-steps').addEventListener('input', e => {
+  const s = +e.target.dataset.s;
+  if (e.target.matches('.plan-title-input')) planEdit.steps[s].title = e.target.value;
+  else if (e.target.matches('.plan-amount')) planEdit.steps[s].uses[+e.target.dataset.k].amount = e.target.value;
+  else return;
+  planEdit.dirty = true;
+});
+// Re-render after leaving an amount, so the "how much?" notes update without stealing focus while typing
+$('plan-steps').addEventListener('change', e => {
+  if (e.target.matches('.plan-amount')) { renderPlanEditor(); return; }
+  if (!e.target.matches('.plan-add') || e.target.value === '') return;
+  const s = +e.target.dataset.s;
+  const st = planEdit.steps[s];
+  st.uses.push({ i: +e.target.value, amount: '', flagged: false });
+  st.uses.sort((a, b) => a.i - b.i);
+  planEdit.dirty = true;
+  renderPlanEditor();
+  $('plan-steps').querySelector(`.plan-add[data-s="${s}"]`)?.focus();
+});
+$('plan-steps').addEventListener('click', e => {
+  const btn = e.target.closest('.plan-use-remove');
+  if (!btn) return;
+  const s = +btn.dataset.s;
+  planEdit.steps[s].uses.splice(+btn.dataset.k, 1);
+  planEdit.dirty = true;
+  renderPlanEditor();
+  ($('plan-steps').querySelector(`.plan-use-remove[data-s="${s}"]`) || $('plan-steps').querySelector(`.plan-add[data-s="${s}"]`))?.focus();
+});
+$('plan-reset').addEventListener('click', () => {
+  const p = resolvePlan({ ...planEdit.r, cookPlan: null });
+  planEdit.steps = p.steps;
+  planEdit.dirty = true;
+  renderPlanEditor();
+  showToast('Back to the app\'s suggestion. Save to keep it.', 'success');
+});
+
+function closePlanEditor() {
+  if (planEdit?.dirty && !confirm('Discard your changes to the cooking plan?')) return;
+  planEdit = null;
+  closeModal('plan-overlay');
+}
+$('plan-close').addEventListener('click', closePlanEditor);
+$('plan-cancel').addEventListener('click', closePlanEditor);
+
+$('plan-save').addEventListener('click', async () => {
+  const { r, steps } = planEdit;
+  const btn = $('plan-save');
+  btn.disabled = true;
+  btn.textContent = 'Saving…';
+  try {
+    const { data, error } = await sb.from('recipes')
+      .update({ cook_plan: planToSave(r, steps) })
+      .eq('id', r.id).is('deleted_at', null).eq('updated_at', r.updatedAt)
+      .select(RECIPE_COLS);
+    if (error) {
+      if (/cook_plan/.test(error.message)) throw new Error('Saving cooking plans needs a database update: re-run supabase/schema.sql in Supabase.');
+      throw error;
+    }
+    if (!data?.length) {
+      showToast('Someone changed this recipe while you were reviewing it. Reload it and review the plan again.', 'warning');
+      planEdit.dirty = false;
+      closePlanEditor();
+      closeViewModal();
+      await fetchRecipes();
+      return;
+    }
+    const updated = { ...fromRow(data[0]), photo: r.photo };
+    const i = RECIPES.findIndex(x => x.id === r.id);
+    if (i >= 0) RECIPES[i] = updated;
+    planEdit.dirty = false;
+    closePlanEditor();
+    if ($('view-overlay').classList.contains('open')) openViewModal(updated);
+    showToast('Cooking plan saved ✓', 'success');
+  } catch (e) {
+    showToast(e.message, 'error');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Save plan';
+  }
+});
+
+// ── RECIPE ANALYSIS ───────────────────────────────────────────────────────────
+// Phase 1 of the cooking optimizer: keyword rules over the recipe text. For each
+// step it estimates hands-on ("active") vs waiting ("passive") minutes, and for
+// the recipe the equipment used, which ingredients need prep, and simple hints.
+// Rough by design: times you record in cooking mode will refine it later.
+const DURATION_RE = /(\d+(?:[.,]\d+)?)(?:\s*(?:-|–|to)\s*(\d+(?:[.,]\d+)?))?\s*(hours?|hrs?|minutes?|mins?|seconds?|secs?)\b/gi;
+const PASSIVE_RE = /\b(?:bake[ds]?|baking|roast(?:s|ed|ing)?|simmer(?:s|ed|ing)?|boil(?:s|ed|ing)?|braise[ds]?|braising|stew(?:s|ed|ing)?|rest(?:s|ed|ing)?(?!\s+of)|chill(?:s|ed|ing)?|refrigerat\w*|marinat\w*|rise|rising|proof(?:s|ed|ing)?|prove|cool(?:s|ed|ing)?|freez\w*|soak(?:s|ed|ing)?|steep(?:s|ed|ing)?|preheat\w*|occasionally|set aside|sit|stand(?!\s+mixer)|cook(?:s|ing)?\s+(?:the\s+)?(?:pasta|spaghetti|noodles|rice|beans|lentils|potatoes|quinoa|eggs))\b/i;
+const ACTIVE_RE = /\b(?:chop|dice|slice|mince|grate|zest|peel|whisk|stir|knead|fold|mix|beat|saut[ée]|fry|fries|frying|sear|flip|toss|roll|shape|spread|pour|combine|blend|pur[ée]e|mash|season|serve|plate|drizzle|garnish|cut|trim|coat|dredge|squeeze|crack|layer|arrange|assemble|scrape|whip)/i;   // word starts; no end boundary since \b fails after é
+const ACTIVE_FORCE_RE = /\b(?:constantly|continuously|without stopping|vigorously)\b/i;
+const PREHEAT_RE = /\bpreheat/i;
+const BOIL_WATER_RE = /\b(?:bring|heat)\b[^.]*\bto (?:a|the) (?:rolling )?boil\b|\bboil (?:the )?water\b/i;
+const PREP_WORD_RE = /\b(?:chopped|diced|minced|sliced|grated|zested|juiced|peeled|crushed|julienned|cubed|shredded|trimmed|halved|quartered|deseeded|seeded|cored|pitted|beaten|softened|melted|toasted|sifted)\b/i;
+const OVEN_TEMP_RE = /\b(\d{3})\s*(?:°|º|degrees?)?\s*(f|c|fahrenheit|celsius)\b|\b(\d{3})\s*(?:°|º|degrees)/gi;
+const APPLIANCES = [
+  ['blender', /\bblend(?:er)?\b/i], ['food processor', /\bfood processor\b/i], ['stand mixer', /\bstand mixer\b/i],
+  ['hand mixer', /\b(?:hand|electric) mixer\b/i], ['microwave', /\bmicrowave/i], ['air fryer', /\bair fryer\b/i],
+  ['slow cooker', /\bslow cooker\b/i], ['pressure cooker', /\b(?:pressure cooker|instant pot)\b/i], ['grill', /\bgrill(?!\s+pan)\b/i]
+];
+// Containers, most specific first: each match is blanked out before the next kind is counted
+const EQUIPMENT = [
+  { icon: '🍪', one: 'baking sheet', many: 'baking sheets', re: /\b(?:baking|cookie) (?:sheet|tray)s?\b|\bsheet pans?\b|\broasting (?:pan|tin|tray)s?\b/g },
+  { icon: '🥧', one: 'baking dish', many: 'baking dishes', re: /\b(?:baking|casserole|gratin|pie) (?:dish|dishes|plate)\b|\b(?:loaf|cake|tart|springform|bundt|muffin) (?:pan|tin)s?\b/g },
+  { icon: '🍲', one: 'pot', many: 'pots', re: /\b(?:stock ?)?pots?\b|\bsaucepans?\b|\bdutch ovens?\b/g },
+  { icon: '🍳', one: 'pan', many: 'pans', re: /\b(?:frying |saut[ée] |grill |non-?stick )?pans?\b|\bskillets?\b|\bwoks?\b|\bgriddles?\b/g },
+  { icon: '🥣', one: 'bowl', many: 'bowls', re: /\bbowls?\b/g }
+];
+const NEW_WORDS = new Set(['a', 'an', 'another', 'second', 'third', 'separate', 'clean', 'new', 'one', '1']);
+const SAME_WORDS = new Set(['the', 'that', 'this', 'same', 'your', 'its', 'prepared', 'reserved', 'remaining']);
+const COUNT_WORDS = { two: 2, three: 3, four: 4, 2: 2, 3: 3, 4: 4 };
+
+const parseNum = n => parseFloat(String(n).replace(',', '.'));
+const unitMinutes = u => /^h/i.test(u) ? 60 : /^m/i.test(u) ? 1 : 1 / 60;
+const wordEstimate = text => Math.min(6, Math.max(1, Math.round(text.split(/\s+/).length / 10)));
+
+function analyzeStep(text) {
+  const stepMode = ACTIVE_FORCE_RE.test(text) ? 'active' : PASSIVE_RE.test(text) ? 'passive' : 'active';
+  const clauses = text.split(/(?<=[.;!?])\s+|,\s*|\s+(?:and\s+)?then\s+/i).filter(Boolean);
+  let active = 0, passive = 0, explicit = false, mode = null;
+  for (const cl of clauses) {
+    // A clause with its own keyword sets the mode; "…, 20 minutes" inherits it
+    if (ACTIVE_FORCE_RE.test(cl)) mode = 'active';
+    else if (PASSIVE_RE.test(cl)) mode = 'passive';
+    else if (ACTIVE_RE.test(cl)) mode = 'active';
+    for (const m of cl.matchAll(DURATION_RE)) {
+      const lo = parseNum(m[1]), hi = m[2] ? parseNum(m[2]) : lo;
+      const minutes = ((lo + hi) / 2) * unitMinutes(m[3]);
+      if ((mode || stepMode) === 'passive') passive += minutes; else active += minutes;
+      explicit = true;
+    }
+  }
+  if (!explicit) {
+    if (PREHEAT_RE.test(text))         { passive = 15; active = 0.5; }
+    else if (BOIL_WATER_RE.test(text)) { passive = 10; active = 1; }
+    else active = wordEstimate(text);
+  } else if (!active && passive) {
+    active = Math.min(2, wordEstimate(text));       // setting it up before the wait
+  }
+  const kind = !passive ? 'active' : passive >= 2 * active ? 'passive' : 'mixed';
+  // Preheating needs no watching: the oven heats while you carry on with later steps
+  const background = kind === 'passive' && PREHEAT_RE.test(text);
+  return { text, active, passive, kind, background, estimated: !explicit };
+}
+
+function countEquipment(stepsText) {
+  let t = stepsText.toLowerCase();
+  const found = [];
+  for (const eq of EQUIPMENT) {
+    let count = 0, mentioned = false;
+    t = t.replace(eq.re, (match, ...args) => {
+      const offset = args[args.length - 2], whole = args[args.length - 1];
+      mentioned = true;
+      // Look back up to 3 words: "a large bowl" is a new one, "the bowl" is not
+      const before = whole.slice(Math.max(0, offset - 40), offset).trim().split(/\s+/).slice(-3).reverse();
+      for (const raw of before) {
+        const w = raw.replace(/[^\w]/g, '');
+        if (SAME_WORDS.has(w)) break;
+        if (NEW_WORDS.has(w)) { count += 1; break; }
+        if (COUNT_WORDS[w]) { count += COUNT_WORDS[w]; break; }
+        if (/[.;:!?]$/.test(raw)) break;
+      }
+      return ' '.repeat(match.length);
+    });
+    if (!count && mentioned) count = 1;
+    if (count) found.push({ icon: eq.icon, label: count > 1 ? `${count} ${eq.many}` : `1 ${eq.one}` });
+  }
+  return found;
+}
+
+// Which ingredients each step uses. An ingredient line is reduced to its key words
+// ("3 tbsp olive oil" → olive, oil) and looked for in each step, ignoring plurals.
+// When two ingredients share a word ("olive oil" / "sesame oil"), the one with more
+// words in the step wins. Ingredients no step names are placed so none get missed:
+// the first step of the matching section, a step saying "the remaining ingredients",
+// or else the last step (garnish, seasoning), and flagged.
+const UNIT_RE = /\b(?:cups?|c|tablespoons?|tbsps?|tbs|teaspoons?|tsps?|grams?|g|kilograms?|kg|millilit(?:er|re)s?|ml|lit(?:er|re)s?|l|ounces?|oz|pounds?|lbs?|pinch(?:es)?|dash(?:es)?|handfuls?|bunch(?:es)?|cloves?|cans?|tins?|jars?|packages?|packets?|sticks?|slices?|pieces?|sprigs?|stalks?|heads?|knobs?|drops?|quarts?|pints?|inch(?:es)?|cm|mm)\b/g;
+const ING_STOP = new Set(('of and or the for with fresh freshly large small medium big finely roughly coarsely thinly thickly ' +
+  'chopped diced minced sliced grated zested juiced peeled crushed ground whole extra virgin about plus more taste optional ' +
+  'divided room temperature cold warm hot packed heaped heaping level good quality into cut pieces some few cubed shredded ' +
+  'halved quartered trimmed softened melted toasted sifted beaten rinsed drained deseeded seeded cored pitted julienned ' +
+  'needed garnish serving such store bought homemade').split(' '));
+const CATCH_ALL_RE = /\b(?:(?:remaining|other|all (?:of )?the|rest of the) ingredients|everything)\b/i;
+const stem = w => w.length > 4 && w.endsWith('es') && !w.endsWith('ses') ? w.slice(0, -2) : w.length > 3 && w.endsWith('s') && !w.endsWith('ss') ? w.slice(0, -1) : w;
+
+function ingredientKeys(line) {
+  const t = line.toLowerCase()
+    .replace(/\([^)]*\)/g, ' ')
+    .split(',')[0]                                   // "4 cloves garlic, sliced" → keep the name part
+    .replace(/[\d½¼¾⅓⅔⅛⅜⅝⅞\/.\-–]+/g, ' ')
+    .replace(UNIT_RE, ' ');
+  return [...new Set((t.match(/[a-zà-ÿ]+/g) || []).filter(w => w.length >= 3 && !ING_STOP.has(w)).map(stem))];
+}
+
+function stepMentions(stepText, keys) {
+  const words = (stepText.toLowerCase().match(/[a-zà-ÿ]+/g) || []).map(stem);
+  return keys.filter(k => words.some(w => w === k || (k.length >= 4 && w.startsWith(k))));
+}
+
+function matchIngredients(ingredients, steps) {
+  const ingKeys = ingredients.map(line => isIngHeader(line) ? null : ingredientKeys(line));
+  const ingSection = [];
+  let sec = null;
+  ingredients.forEach((line, i) => { if (isIngHeader(line)) sec = line.replace(/:$/, '').toLowerCase(); ingSection[i] = sec; });
+
+  const stepIngs = steps.map(st => {
+    const hits = ingKeys.map((keys, i) => keys && keys.length ? { i, found: stepMentions(st.text, keys) } : null)
+      .filter(h => h && h.found.length);
+    // Drop an ingredient when another one shares the matched word and matches more of its words
+    return hits.filter(h => !hits.some(o => o !== h && o.found.length > h.found.length && h.found.every(k => o.found.includes(k))))
+      .map(h => ({ i: h.i, flagged: false }));
+  });
+
+  const used = new Set(stepIngs.flat().map(x => x.i));
+  const unmatched = ingKeys.map((k, i) => k && !used.has(i) ? i : -1).filter(i => i >= 0);
+  const catchAll = steps.findIndex(st => CATCH_ALL_RE.test(st.text));
+  for (const i of unmatched) {
+    const secName = ingSection[i];
+    let target = secName ? steps.findIndex(st => st.section && (st.section.toLowerCase().includes(secName) || secName.includes(st.section.toLowerCase()))) : -1;
+    if (target < 0) target = catchAll;
+    if (target < 0) target = steps.length - 1;       // unnamed extras are usually finishing touches
+    if (steps[target]) stepIngs[target].push({ i, flagged: true });
+  }
+  for (const list of stepIngs) list.sort((a, b) => a.i - b.i);
+
+  const ingSteps = ingredients.map(() => []);
+  stepIngs.forEach((list, s) => list.forEach(x => ingSteps[x.i].push(s)));
+  return { stepIngs, ingSteps, unmatched };
+}
+
+function analyzeRecipe(r) {
+  const steps = [];
+  let section = null;
+  for (const line of r.steps) {
+    if (isStepHeader(line)) { section = line.replace(/:$/, ''); continue; }
+    steps.push({ ...analyzeStep(line), section });
+  }
+  const prep = r.ingredients.map((line, i) => (!isIngHeader(line) && PREP_WORD_RE.test(line)) ? i : -1).filter(i => i >= 0);
+  const stepsText = steps.map(s => s.text).join('\n');
+
+  const equipment = countEquipment(stepsText);
+  if (prep.length || /\b(?:chop|dice|slice|mince|cut)\w*\b/i.test(stepsText)) equipment.push({ icon: '🔪', label: 'cutting board' });
+  const temps = [...new Set([...stepsText.matchAll(OVEN_TEMP_RE)].map(m => {
+    const deg = m[1] || m[3], unit = (m[2] || '')[0];
+    return unit ? `${deg} °${unit.toUpperCase()}` : `${deg}°`;
+  }))];
+  if (temps.length || /\b(?:oven|preheat|bake|roast)\w*\b/i.test(stepsText.replace(/dutch ovens?/gi, ''))) {
+    equipment.push({ icon: '🔥', label: temps.length ? `oven ${temps.join(' / ')}` : 'oven' });
+  }
+  for (const [name, re] of APPLIANCES) if (re.test(stepsText)) equipment.push({ icon: '⚙️', label: name });
+
+  // Background waits (preheating) overlap later steps, so they're kept out of the total
+  const totals = steps.reduce((t, s) => ({
+    active: t.active + s.active,
+    passive: t.passive + (s.background ? 0 : s.passive),
+    background: t.background + (s.background ? s.passive : 0)
+  }), { active: 0, passive: 0, background: 0 });
+
+  const hints = [];
+  const preheatAt = steps.findIndex(s => PREHEAT_RE.test(s.text));
+  if (preheatAt > 0 && steps.slice(0, preheatAt).some(s => s.kind !== 'passive')) {
+    hints.push(`Preheat the oven at the very start, not at step ${preheatAt + 1}: it takes about 15 min and heats up while you prep.`);
+  }
+  const boilAt = steps.findIndex(s => BOIL_WATER_RE.test(s.text));
+  if (boilAt > 0 && steps.slice(0, boilAt).some(s => s.kind !== 'passive')) {
+    hints.push(`Put the water on first, not at step ${boilAt + 1}: it takes about 10 min to boil.`);
+  }
+  if (prep.length) {
+    const n = prep.length === 1 ? '1 ingredient needs' : `${prep.length} ingredients need`;
+    hints.push(totals.passive >= 3
+      ? `${n} prep (chopping, zesting…). Do it during the waits: cooking mode lists it then.`
+      : `${n} prep (chopping, zesting…). Get it done before you start.`);
+  }
+  const { stepIngs, ingSteps, unmatched } = matchIngredients(r.ingredients, steps);
+  if (unmatched.length && steps.length) {
+    const names = unmatched.map(i => r.ingredients[i]).join('; ');
+    hints.push(`Not named in any step: ${names}. It's listed on the step where it most likely goes, marked ⚠.`);
+  }
+  return { steps, prep, equipment, totals, hints, stepIngs, ingSteps, unmatched };
+}
+
+const approxMin = min => min < 1 ? '<1 min' : '~' + fmtMin(min);
+
+function fmtMin(min) {
+  if (min < 1) return '<1 min';
+  const m = Math.round(min);
+  return m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}` : `${m} min`;
+}
+
+// ── COOKING PLAN ──
+// Which ingredients go into each step (and how much), with optional step titles.
+// The app suggests one from matchIngredients; the Cooking plan screen lets an
+// editor fix it, and the reviewed version is saved in recipes.cook_plan as
+//   { v: 1, reviewed_at, ings: [ingredient lines], steps: [{ text, title, uses: [{ ing, amount }] }] }
+// Steps and ingredients are stored by their text, so edits to the recipe are noticed:
+// anything new or changed falls back to the suggestion and the plan is marked out of date.
+const DRY_WORDS = new Set(['flour', 'sugar', 'powder', 'soda', 'salt', 'cocoa', 'cornstarch', 'starch', 'cinnamon', 'yeast',
+  'oat', 'cornmeal', 'semolina', 'nutmeg', 'spice', 'almond', 'meal', 'bran', 'cardamom', 'clove', 'allspice']);
+const WET_WORDS = new Set(['egg', 'milk', 'buttermilk', 'butter', 'oil', 'water', 'vanilla', 'extract', 'cream', 'yogurt',
+  'honey', 'syrup', 'juice', 'molasse', 'yolk', 'white', 'coffee', 'vinegar']);
+
+function suggestTitle(uses, ingredients) {
+  if (uses.length < 2) return '';
+  // Most of the step's ingredients (⅔) of one kind: wet steps often include the sugar
+  const kinds = uses.map(u => ingredientKeys(ingredients[u.i]));
+  const share = set => kinds.filter(k => k.some(w => set.has(w))).length / kinds.length;
+  const dry = share(DRY_WORDS), wet = share(WET_WORDS);
+  if (dry >= 2 / 3 && dry > wet) return 'Dry ingredients';
+  if (wet >= 2 / 3 && wet > dry) return 'Wet ingredients';
+  return '';
+}
+
+function suggestPlan(r, analysis) {
+  return analysis.steps.map((st, s) => {
+    const uses = analysis.stepIngs[s].map(x => ({ i: x.i, amount: '', flagged: x.flagged }));
+    return { text: st.text, section: st.section, title: suggestTitle(uses, r.ingredients), uses };
+  });
+}
+
+// → { steps: [{ text, section, title, uses: [{ i, amount, flagged }] }], reviewed, stale, reviewedAt }
+function resolvePlan(r, analysis = analyzeRecipe(r)) {
+  const auto = suggestPlan(r, analysis);
+  const saved = r.cookPlan;
+  if (!saved?.steps?.length) return { steps: auto, reviewed: false, stale: false };
+  const ingIdx = new Map();
+  r.ingredients.forEach((l, i) => { if (!isIngHeader(l) && !ingIdx.has(l)) ingIdx.set(l, i); });
+  let stale = false;
+  const taken = new Set();
+  const steps = auto.map((a, s) => {
+    // Match saved steps by text so inserting or reordering steps keeps the rest
+    const k = saved.steps.findIndex((sv, j) => !taken.has(j) && sv.text === a.text);
+    if (k < 0) { stale = true; return a; }
+    taken.add(k);
+    const sv = saved.steps[k];
+    const uses = [];
+    for (const u of sv.uses || []) {
+      const i = ingIdx.get(u.ing);
+      if (i == null) { stale = true; continue; }        // ingredient renamed or removed
+      uses.push({ i, amount: u.amount || '', flagged: false });
+    }
+    return { text: a.text, section: a.section, title: sv.title || '', uses };
+  });
+  if (taken.size !== saved.steps.length) stale = true;   // a step was removed
+  // Ingredients added since the review go where the suggestion puts them
+  const known = new Set(saved.ings || []);
+  ingIdx.forEach((i, line) => {
+    if (known.has(line) || steps.some(st => st.uses.some(u => u.i === i))) return;
+    stale = true;
+    const s = auto.findIndex(a => a.uses.some(u => u.i === i));
+    if (s >= 0) steps[s].uses.push({ i, amount: '', flagged: true });
+  });
+  for (const st of steps) st.uses.sort((a, b) => a.i - b.i);
+  return { steps, reviewed: true, stale, reviewedAt: saved.reviewed_at };
+}
+
+function planToSave(r, steps) {
+  return {
+    v: 1,
+    reviewed_at: new Date().toISOString(),
+    ings: r.ingredients.filter(l => !isIngHeader(l)),
+    steps: steps.map(st => ({
+      text: st.text,
+      title: st.title.trim(),
+      uses: st.uses.map(u => ({ ing: r.ingredients[u.i], amount: u.amount.trim() }))
+    }))
+  };
+}
+
+const unusedIngredients = (r, steps) => r.ingredients
+  .map((l, i) => !isIngHeader(l) && !steps.some(st => st.uses.some(u => u.i === i)) ? i : -1).filter(i => i >= 0);
+
+// "2 cups (233 g) white flour, sifted" → "white flour, sifted"
+const ING_LEAD_RE = new RegExp(String.raw`^(?:[\d½¼¾⅓⅔⅛⅜⅝⅞]+(?:[\s.,\/\-–]+[\d½¼¾⅓⅔⅛⅜⅝⅞]+)*\s*)?(?:\([^)]*\)\s*)?(?:` +
+  UNIT_RE.source.slice(2, -2) + String.raw`\b)?\.?\s*(?:\([^)]*\)\s*)?(?:of\s+)?`, 'i');
+const ingName = line => line.replace(ING_LEAD_RE, '').replace(/,?\s*\(?\b(?:divided|separated|plus more|to taste)\b\)?.*$/i, '').trim() || line;
+
+// Where a step mentions an ingredient: the longest run of its key words,
+// widened to take in a "the" before it, and, when the step has its own amount, a
+// share like "half the" or "the rest of the" (the chip shows the amount). → { start, end } or null
+const SHARE_LEAD_RE = /\b(?:(?:half|a third|a quarter|two thirds|the rest|rest|remainder|all|some|a little|a bit)\s+of\s+(?:the|your)|(?:half|all)\s+(?:the|your)|(?:the\s+)?remaining|(?:the|your))\s+$/i;
+function findMention(text, keys, share = false) {
+  if (!keys.length) return null;
+  const words = [...text.matchAll(/[a-zà-ÿ]+/gi)].map(m => ({ w: stem(m[0].toLowerCase()), start: m.index, end: m.index + m[0].length }));
+  const hit = w => keys.some(k => w === k || (k.length >= 4 && w.startsWith(k)));
+  let best = null;
+  for (let a = 0; a < words.length; a++) {
+    let b = a;
+    while (b < words.length && hit(words[b].w) && (b === a || /^\s+$/.test(text.slice(words[b - 1].end, words[b].start)))) b++;
+    if (b > a && (!best || b - a > best.n)) best = { n: b - a, start: words[a].start, end: words[b - 1].end };
+  }
+  if (!best) return null;
+  const lead = text.slice(0, best.start).match(share ? SHARE_LEAD_RE : /\b(?:the|your)\s+$/i);
+  return { start: lead ? best.start - lead[0].length : best.start, end: best.end };
+}
+
+// Splits a step into text, timer and ingredient pieces, in order:
+// [{ type: 'text', text } | { type: 'timer', text, seconds } | { type: 'ing', text, u }], plus extra: uses not mentioned
+function stepPieces(text, uses, ingredients) {
+  const spans = [];
+  for (const m of text.matchAll(DURATION_RE)) {
+    const sec = durationSeconds(m[1], m[3]);
+    if (sec && sec <= 24 * 3600) spans.push({ start: m.index, end: m.index + m[0].length, type: 'timer', seconds: sec });
+  }
+  const extra = [];
+  for (const u of uses) {
+    const at = findMention(text, ingredientKeys(ingredients[u.i]), !!u.amount);
+    if (at && !spans.some(sp => at.start < sp.end && sp.start < at.end)) spans.push({ ...at, type: 'ing', u });
+    else extra.push(u);
+  }
+  spans.sort((a, b) => a.start - b.start);
+  const pieces = [];
+  let last = 0;
+  for (const sp of spans) {
+    if (sp.start > last) pieces.push({ type: 'text', text: text.slice(last, sp.start) });
+    pieces.push({ ...sp, text: text.slice(sp.start, sp.end) });
+    last = sp.end;
+  }
+  if (last < text.length) pieces.push({ type: 'text', text: text.slice(last) });
+  return { pieces, extra };
+}
+
+function durationSeconds(num, unit) {
+  const n = parseFloat(num.replace(',', '.'));
+  const u = unit.toLowerCase();
+  return Math.round(n * (u.startsWith('h') ? 3600 : u.startsWith('m') ? 60 : 1));
+}
+
+// ── COOKING MODE ──────────────────────────────────────────────────────────────
+// Full-screen view: ingredient checklist, one highlighted step at a time,
+// tap-to-start timers found in the step text, and the screen kept awake.
+// Progress (current step, ticked ingredients, time per step) is kept per recipe
+// for a day. Finishing shows actual vs estimated times and saves them to cook_logs.
+const isIngHeader  = line => line.endsWith(':') && line.length < 60 && !/^\d/.test(line);
+const isStepHeader = line => line.endsWith(':') && line.length < 60 && !/^[a-z]/.test(line);
+const COOK_STATE_TTL = 24 * 3600 * 1000;
+const narrowCook = () => matchMedia('(max-width: 800px)').matches;
+// The Ingredients/Steps tabs only exist on narrow screens
+const onIngTab = () => narrowCook() && $('cook-body').dataset.tab === 'ing';
+// cook: { r, plan, steps (from analyzeRecipe), ings: [{ text, header }], step, checked: Set,
+//         times: seconds per step, gather: seconds on the Ingredients tab, startedAt, enteredAt, finished }
+let cook = null;
+
+const cookKey = id => `rb_cook_${id}`;
+function loadCookState(id) {
+  try {
+    const st = JSON.parse(localStorage.getItem(cookKey(id)) || 'null');
+    return st && Date.now() - st.at < COOK_STATE_TTL ? st : null;
+  } catch { return null; }
+}
+function saveCookState() {
+  if (!cook || cook.finished) return;
+  try {
+    localStorage.setItem(cookKey(cook.r.id), JSON.stringify({
+      step: cook.step, checked: [...cook.checked], used: [...cook.used], times: cook.times, gather: cook.gather,
+      startedAt: cook.startedAt, at: Date.now()
+    }));
+  } catch {}
+}
+
+// Adds the time since the last call to whatever is on screen: the current step,
+// or "gathering" while the phone's Ingredients tab is open. Gaps over 3 h are capped.
+function bankTime() {
+  if (!cook?.enteredAt) return;
+  const now = Date.now();
+  const sec = Math.min((now - cook.enteredAt) / 1000, 3 * 3600);
+  if (onIngTab() || !cook.steps.length) cook.gather += sec; else cook.times[cook.step] += sec;
+  cook.enteredAt = now;
+}
+
+function openCooking(r) {
+  const plan = analyzeRecipe(r);
+  const steps = plan.steps;
+  const ings = r.ingredients.map(line => isIngHeader(line)
+    ? { text: line.replace(/:$/, ''), header: true }
+    : { text: line, header: false });
+  const saved = loadCookState(r.id);
+  const cplan = resolvePlan(r, plan);
+  const ingSteps = r.ingredients.map((_, i) => cplan.steps.map((st, s) => st.uses.some(u => u.i === i) ? s : -1).filter(s => s >= 0));
+  cook = {
+    r, plan, cplan, ingSteps, steps, ings,
+    step: Math.min(saved?.step ?? 0, Math.max(steps.length - 1, 0)),
+    checked: new Set(saved?.checked || []),
+    used: new Set(saved?.used || []),        // "step:ingredient" ticked as added in that step
+    times: saved?.times?.length === steps.length ? saved.times : steps.map(() => 0),
+    gather: saved?.gather || 0,
+    startedAt: saved?.startedAt || new Date().toISOString(),
+    enteredAt: null,
+    finished: false
+  };
+  document.querySelector('#cook-overlay .cook').classList.remove('finished');
+  $('cook-title').textContent = r.title;
+  renderCookIngredients();
+  renderCookSteps();
+  // Fresh start on a phone: begin by gathering ingredients
+  const fresh = !saved || (saved.step === 0 && !saved.checked.length);
+  setCookTab(fresh && ings.some(i => !i.header) ? 'ing' : 'steps', false);
+  openModal('cook-overlay', $('cook-next'));
+  goToStep(cook.step, false);
+  cook.enteredAt = Date.now();
+  keepScreenOn();
+  loadLastCook(r.id);
+}
+
+function closeCooking() {
+  if (cook) {
+    bankTime();
+    cook.enteredAt = null;
+    if (cook.finished) localStorage.removeItem(cookKey(cook.r.id)); else saveCookState();
+  }
+  releaseScreen();
+  closeModal('cook-overlay');
+  cook = null;
+}
+
+function setCookTab(tab, focus = true) {
+  bankTime();                                 // charge time so far to the tab being left
+  $('cook-body').dataset.tab = tab;
+  $('cook-tab-ing').setAttribute('aria-selected', String(tab === 'ing'));
+  $('cook-tab-steps').setAttribute('aria-selected', String(tab === 'steps'));
+  updateCookNav();
+  if (tab === 'steps' && cook) scrollCurrentStep(false);
+  if (focus) $(tab === 'ing' ? 'cook-tab-ing' : 'cook-tab-steps').focus();
+}
+
+// Ingredients checklist
+function renderCookIngredients() {
+  const list = $('cook-ing-list');
+  if (!cook.ings.length) { list.innerHTML = '<p class="cook-empty">No ingredients listed.</p>'; updateIngCount(); return; }
+  list.innerHTML = cook.ings.map((ing, i) => ing.header
+    ? `<p class="section-header">${esc(ing.text)}</p>`
+    : `<label class="cook-ing-item"><input type="checkbox" data-i="${i}"${cook.checked.has(i) ? ' checked' : ''}><span>${esc(ing.text)}` +
+      `${ingStepsLabel(i)}</span></label>`
+  ).join('');
+  updateIngCount();
+}
+function ingStepsLabel(i) {
+  const list = cook.ingSteps[i] || [];
+  if (!list.length) return '';
+  return `<small class="cook-ing-steps">→ step${list.length > 1 ? 's' : ''} ${list.map(n => n + 1).join(', ')}</small>`;
+}
+function updateIngCount() {
+  const total = cook.ings.filter(i => !i.header).length;
+  $('cook-ing-count').textContent = total ? `${cook.checked.size} of ${total} ready` : '';
+  $('cook-reset').classList.toggle('hidden', !cook.checked.size && cook.step === 0);
+}
+$('cook-ing-list').addEventListener('change', e => {
+  const i = +e.target.dataset.i;
+  if (e.target.checked) cook.checked.add(i); else cook.checked.delete(i);
+  updateIngCount();
+  renderWaitPanel();
+  saveCookState();
+});
+$('cook-reset').addEventListener('click', () => {
+  cook.checked.clear();
+  cook.used.clear();
+  cook.times = cook.steps.map(() => 0);
+  cook.gather = 0;
+  cook.startedAt = new Date().toISOString();
+  cook.enteredAt = null;                      // so the jump to step 1 isn't timed
+  renderCookIngredients();
+  goToStep(0);
+  cook.enteredAt = Date.now();
+  showToast('Started over', 'success');
+});
+
+// Steps
+function fmtDuration(sec) {
+  const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
+  return [h && `${h} hr`, m && `${m} min`, s && !h && `${s} sec`].filter(Boolean).join(' ');
+}
+// The step as written, with durations ("10 minutes", "1-2 hours") as timer buttons
+// (a range starts at its lower end) and each ingredient as a tick-box chip with its
+// full amount, in the sentence where the step mentions it, or after the sentence if it doesn't.
+function stepHTML(s) {
+  const st = cook.cplan.steps[s];
+  const { pieces, extra } = stepPieces(st.text, st.uses, cook.r.ingredients);
+  const chip = u => {
+    const key = `${s}:${u.i}`;
+    const line = cook.r.ingredients[u.i];
+    const label = u.amount ? `${u.amount} ${ingName(line)}` : line;
+    const title = u.flagged ? ' title="No step names this ingredient: check where it goes"' : '';
+    return `<label class="cook-use${u.flagged ? ' flagged' : ''}"${title}><input type="checkbox" data-use="${key}"${cook.used.has(key) ? ' checked' : ''}>` +
+      `<span>${u.flagged ? '⚠ ' : ''}${esc(label)}</span></label>`;
+  };
+  const body = pieces.map(p => p.type === 'timer'
+    ? `<button type="button" class="cook-timer-btn" data-seconds="${p.seconds}" aria-label="Start a ${esc(fmtDuration(p.seconds))} timer">⏱ ${esc(p.text)}</button>`
+    : p.type === 'ing' ? chip(p.u) : esc(p.text)).join('');
+  const more = extra.length ? `<div class="cook-step-ings"><span class="cook-use-also">${pieces.some(p => p.type === 'ing') ? 'Also' : 'Uses'}:</span>${extra.map(chip).join('')}</div>` : '';
+  return `${st.title ? `<div class="cook-step-title">${esc(st.title)}</div>` : ''}<div class="cook-step-text">${body}</div>${more}`;
+}
+
+// True when every ingredient chip of the step is ticked (and it has some)
+function stepAllAdded(s) {
+  const uses = cook.cplan.steps[s]?.uses || [];
+  return uses.length > 0 && uses.every(u => cook.used.has(`${s}:${u.i}`));
+}
+function markStepAdded(s) {
+  const li = $('cook-step-list').querySelector(`.cook-step[data-i="${s}"]`);
+  li?.classList.toggle('all-added', stepAllAdded(s));
+  if (s === cook.step) $('cook-next').classList.toggle('ready', stepAllAdded(s));
+}
+
+function renderCookSteps() {
+  const list = $('cook-step-list');
+  if (!cook.steps.length) { list.innerHTML = '<li class="cook-empty">No steps listed.</li>'; return; }
+  const cp = cook.cplan;
+  const note = !cp.reviewed ? '<p class="plan-status todo">Ingredients placed by the app\'s suggestion. Review the cooking plan from the recipe page to make it exact.</p>'
+    : cp.stale ? '<p class="plan-status stale">⚠ The recipe changed after its cooking plan was reviewed; new parts are the app\'s suggestion.</p>' : '';
+  let html = `<li class="cook-plan">${planSummaryHTML(cook.plan, true, cp.reviewed && !cp.stale)}${note}</li>`, section = null;
+  cook.steps.forEach((st, i) => {
+    if (st.section && st.section !== section) html += `<li class="cook-section" aria-hidden="true">${esc(st.section)}</li>`;
+    section = st.section;
+    html += `<li class="cook-step${stepAllAdded(i) ? ' all-added' : ''}" data-i="${i}"><div class="cook-step-num">${i + 1}</div>
+      <div class="cook-step-body">${stepHTML(i)}<div class="cook-step-meta">${stepBadge(st)}</div></div></li>`;
+  });
+  list.innerHTML = html;
+}
+
+function stepBadge(st) {
+  const est = st.estimated ? ' (est.)' : '';
+  if (st.background) return `🔥 runs in the background (${approxMin(st.passive)})${est}: carry on`;
+  if (st.kind === 'active') return `🙌 hands-on ${approxMin(st.active)}${est}`;
+  if (st.kind === 'passive') return `⏳ waiting ${approxMin(st.passive)}${est}`;
+  return `🙌 ${approxMin(st.active)} hands-on · ⏳ ${approxMin(st.passive)} waiting${est}`;
+}
+
+// Time and equipment overview, shown in the recipe view and at the top of cooking mode
+// reviewed: a reviewed cooking plan places every ingredient, so the "not named" hint is dropped
+function planSummaryHTML(plan, inCooking = false, reviewed = false) {
+  if (!plan.steps.length) return '';
+  const t = plan.totals;
+  const est = plan.steps.some(s => s.estimated)
+    ? ' <span class="plan-est" title="Some times are estimated from the recipe text">est.</span>' : '';
+  const equip = plan.equipment.map(e => `<span class="plan-chip">${e.icon} ${esc(e.label)}</span>`).join('');
+  const hints = plan.hints.filter(h => !(reviewed && h.startsWith('Not named'))).map(h => `<li>${esc(h)}</li>`).join('');
+  return `<div class="plan">
+    <div class="plan-times"><strong>≈ ${fmtMin(t.active + t.passive)}</strong>${est} in the written order
+      <span class="plan-split">🙌 ${fmtMin(t.active)} hands-on · ⏳ ${fmtMin(t.passive)} waiting${t.background ? ` · 🔥 ${fmtMin(t.background)} preheating in the background` : ''}</span></div>
+    ${equip ? `<div class="plan-equip">${equip}</div>` : ''}
+    ${hints ? `<ul class="plan-hints">${hints}</ul>` : ''}
+    ${inCooking ? '<div class="plan-last" id="cook-last"></div>' : ''}
+  </div>`;
+}
+
+const shorten = (text, n) => text.length > n ? text.slice(0, n - 1).trimEnd() + '…' : text;
+
+// During a step with waiting time: ingredients still to prep, and the next
+// hands-on steps you might get ahead on.
+function renderWaitPanel() {
+  const list = $('cook-step-list');
+  list.querySelector('.cook-wait')?.remove();
+  const st = cook?.steps[cook.step];
+  if (!st || st.kind === 'active' || st.background || st.passive < 3) return;
+  const prep = cook.plan.prep.filter(i => !cook.checked.has(i));
+  const upcoming = cook.steps.map((s, i) => ({ s, i })).filter(x => x.i > cook.step && x.s.kind !== 'passive').slice(0, 2);
+  if (!prep.length && !upcoming.length) return;
+  const li = document.createElement('li');
+  li.className = 'cook-wait';
+  li.innerHTML = `<div class="cook-wait-title">⏳ While you wait (${approxMin(st.passive)})</div>` +
+    (prep.length ? `<div class="cook-wait-sub">Prep these ingredients</div>` +
+      prep.map(i => `<label class="cook-ing-item"><input type="checkbox" data-i="${i}"><span>${esc(cook.ings[i].text)}</span></label>`).join('') : '') +
+    (upcoming.length ? `<div class="cook-wait-sub">Or get ahead on, if it doesn't need this step</div>` +
+      upcoming.map(x => `<button type="button" class="cook-wait-step" data-goto="${x.i}">Step ${x.i + 1}: ${esc(shorten(x.s.text, 90))}</button>`).join('') : '');
+  list.querySelector('.cook-step.current')?.after(li);
+}
+
+function goToStep(i, smooth = true) {
+  if (!cook) return;
+  bankTime();
+  $('cook-missing').classList.add('hidden');
+  cook.step = Math.max(0, Math.min(i, cook.steps.length - 1));
+  $('cook-step-list').querySelectorAll('.cook-step').forEach(li => {
+    const n = +li.dataset.i;
+    li.classList.toggle('current', n === cook.step);
+    li.classList.toggle('done', n < cook.step);
+    if (n === cook.step) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
+  });
+  updateCookNav();
+  updateIngCount();
+  renderWaitPanel();
+  scrollCurrentStep(smooth);
+  saveCookState();
+}
+function scrollCurrentStep(smooth) {
+  const cur = $('cook-step-list').querySelector('.cook-step.current');
+  if (cur) requestAnimationFrame(() => cur.scrollIntoView({ block: 'center', behavior: smooth ? 'smooth' : 'auto' }));
+}
+
+function updateCookNav() {
+  if (!cook) return;
+  const ingTab = onIngTab();
+  const n = cook.steps.length;
+  const last = n === 0 || cook.step === n - 1;
+  $('cook-prev').disabled = ingTab || cook.step === 0;
+  $('cook-next').textContent = ingTab ? 'Go to steps →' : last ? 'Finish ✓' : 'Next →';
+  $('cook-next').classList.toggle('ready', !ingTab && stepAllAdded(cook.step));
+  $('cook-progress').textContent = n ? `Step ${cook.step + 1} of ${n}` : '';
+}
+
+function cookNext() {
+  if (onIngTab()) { setCookTab('steps', false); return; }
+  if (!cook.steps.length || cook.step === cook.steps.length - 1) {
+    if (!warnMissing()) finishCooking();
+    return;
+  }
+  goToStep(cook.step + 1);
+}
+
+// If you've been ticking ingredients off in the steps, check none were skipped before finishing
+function missingIngredients() {
+  const added = new Set([...cook.used].map(k => +k.split(':')[1]));
+  return cook.ings.map((g, i) => !g.header && cook.ingSteps[i]?.length && !added.has(i) ? i : -1).filter(i => i >= 0);
+}
+function warnMissing() {
+  if (!cook.used.size || cook.missingConfirmed) return false;
+  const missing = missingIngredients();
+  if (!missing.length) return false;
+  const first = cook.ingSteps[missing[0]][0];
+  const box = $('cook-missing');
+  box.innerHTML = `<div><strong>Not ticked in any step:</strong> ${missing.map(i => esc(cook.ings[i].text)).join('; ')}</div>
+    <div class="cook-missing-actions">
+      <button class="btn btn-secondary btn-sm" id="cook-missing-go">Go to step ${first + 1}</button>
+      <button class="btn btn-primary btn-sm" id="cook-missing-finish">Finish anyway</button>
+    </div>`;
+  box.classList.remove('hidden');
+  $('cook-missing-go').addEventListener('click', () => goToStep(first));
+  $('cook-missing-finish').addEventListener('click', () => { cook.missingConfirmed = true; finishCooking(); });
+  $('cook-missing-go').focus();
+  return true;
+}
+function cookPrev() { if (cook.step > 0) goToStep(cook.step - 1); }
+
+function finishCooking() {
+  bankTime();
+  cook.enteredAt = null;
+  cook.finished = true;
+  localStorage.removeItem(cookKey(cook.r.id));
+  releaseScreen();
+  showCookSummary();
+  saveCookLog(cook);
+}
+
+// Actual vs estimated time per step, shown after Finish
+function showCookSummary() {
+  const c = cook;
+  const actual = c.times.reduce((a, b) => a + b, 0) + c.gather;
+  const estimate = (c.plan.totals.active + c.plan.totals.passive) * 60;
+  const delta = (act, est) => {
+    if (est == null) return '';
+    const d = Math.round((act - est) / 60);
+    return d === 0 ? '<span class="delta">±0</span>' : `<span class="delta ${d > 0 ? 'over' : 'under'}">${d > 0 ? '+' : '−'}${Math.abs(d)} min</span>`;
+  };
+  const rows = [];
+  if (c.gather >= 30) rows.push(`<tr><td>Gathering ingredients</td><td></td><td>—</td><td>${fmtClock(c.gather * 1000)}</td><td></td></tr>`);
+  c.steps.forEach((st, i) => {
+    // A background step only needs its hands-on part; the wait happens during later steps
+    const est = (st.active + (st.background ? 0 : st.passive)) * 60;
+    const icon = st.background ? '🔥' : st.kind === 'active' ? '🙌' : st.kind === 'passive' ? '⏳' : '🙌⏳';
+    rows.push(`<tr><td>${i + 1}. ${esc(shorten(st.text, 60))}</td><td>${icon}</td>
+      <td>${approxMin(est / 60)}${st.estimated ? '*' : ''}</td><td>${fmtClock(c.times[i] * 1000)}</td><td>${delta(c.times[i], est)}</td></tr>`);
+  });
+  $('cook-summary').innerHTML = `
+    <div class="cook-summary-inner">
+      <h3>Enjoy your meal! 🍽️</h3>
+      <p class="cook-summary-total">You took <strong>${fmtClock(actual * 1000)}</strong> · estimate ${approxMin(estimate / 60)} ${delta(actual, estimate)}</p>
+      <table class="cook-summary-table">
+        <thead><tr><th>Step</th><th></th><th>Estimate</th><th>Actual</th><th></th></tr></thead>
+        <tbody>${rows.join('')}</tbody>
+      </table>
+      <p class="muted">* estimated from the wording of the step. Times are measured while the step is on screen; 🔥 background steps count only their hands-on part.</p>
+      <p class="muted" id="cook-log-status">Saving…</p>
+      <button class="btn btn-primary" id="cook-summary-close">Close</button>
+    </div>`;
+  document.querySelector('#cook-overlay .cook').classList.add('finished');
+  $('cook-summary-close').addEventListener('click', closeCooking);
+  $('cook-summary-close').focus();
+}
+
+async function saveCookLog(c) {
+  const status = () => $('cook-log-status');
+  const { error } = await sb.from('cook_logs').insert({
+    recipe_id: c.r.id,
+    started_at: c.startedAt,
+    total_seconds: Math.round(c.times.reduce((a, b) => a + b, 0) + c.gather),
+    gather_seconds: Math.round(c.gather),
+    estimated_seconds: Math.round((c.plan.totals.active + c.plan.totals.passive) * 60),
+    steps: c.steps.map((st, i) => ({
+      i, text: st.text.slice(0, 200), kind: st.kind, background: st.background, estimated: st.estimated,
+      est_active_seconds: Math.round(st.active * 60), est_passive_seconds: Math.round(st.passive * 60),
+      seconds: Math.round(c.times[i])
+    }))
+  });
+  if (status()) status().textContent = error ? `Times not saved: ${error.message}` : 'Times saved to your cooking history.';
+}
+
+async function loadLastCook(id) {
+  const { data, error } = await sb.from('cook_logs')
+    .select('total_seconds,finished_at').eq('recipe_id', id)
+    .order('finished_at', { ascending: false }).limit(1);
+  if (error || !data?.length || cook?.r.id !== id || !$('cook-last')) return;
+  const when = new Date(data[0].finished_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  $('cook-last').textContent = `Last time you took ${fmtClock(data[0].total_seconds * 1000)} (${when}).`;
+}
+
+$('cook-step-list').addEventListener('click', e => {
+  const jump = e.target.closest('[data-goto]');
+  if (jump) { goToStep(+jump.dataset.goto); return; }
+  const timerBtn = e.target.closest('.cook-timer-btn');
+  if (timerBtn) {
+    const sec = +timerBtn.dataset.seconds;
+    startTimer(fmtDuration(sec), sec);
+    const li = timerBtn.closest('.cook-step');
+    if (li && +li.dataset.i !== cook.step) goToStep(+li.dataset.i);
+    return;
+  }
+  const li = e.target.closest('.cook-step');
+  if (li) goToStep(+li.dataset.i);
+});
+// Ticking prep inside the While-you-wait panel updates the main checklist too
+$('cook-step-list').addEventListener('change', e => {
+  if (e.target.matches('input[data-use]')) {
+    const key = e.target.dataset.use;
+    if (e.target.checked) cook.used.add(key); else cook.used.delete(key);
+    markStepAdded(+key.split(':')[0]);
+    saveCookState();
+    return;
+  }
+  if (!e.target.matches('input[type="checkbox"][data-i]')) return;
+  const i = +e.target.dataset.i;
+  if (e.target.checked) cook.checked.add(i); else cook.checked.delete(i);
+  renderCookIngredients();
+  saveCookState();
+});
+$('cook-next').addEventListener('click', cookNext);
+$('cook-prev').addEventListener('click', cookPrev);
+$('cook-close').addEventListener('click', closeCooking);
+$('cook-tab-ing').addEventListener('click', () => setCookTab('ing'));
+$('cook-tab-steps').addEventListener('click', () => setCookTab('steps'));
+matchMedia('(max-width: 800px)').addEventListener('change', updateCookNav);
+
+// Keep the screen on while cooking (Screen Wake Lock API, where supported)
+let wakeLock = null;
+async function keepScreenOn() {
+  const label = $('cook-wake');
+  if (!('wakeLock' in navigator)) { label.textContent = ''; return; }
+  try {
+    wakeLock = await navigator.wakeLock.request('screen');
+    label.textContent = '☀ Screen stays on';
+    wakeLock.addEventListener('release', () => { wakeLock = null; });
+  } catch {
+    label.textContent = '';
+  }
+}
+function releaseScreen() {
+  wakeLock?.release().catch(() => {});
+  wakeLock = null;
+}
+// The browser drops the lock when the tab is hidden; take it again on return.
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && cook && !wakeLock) keepScreenOn();
+});
+
+// Timers. They keep running if you leave cooking mode, and still alert you.
+let timers = [], timerSeq = 0, timerTick = null, audioCtx = null;
+
+function startTimer(label, seconds) {
+  try {                                       // created on a tap, so browsers allow sound later
+    audioCtx ||= new (window.AudioContext || window.webkitAudioContext)();
+    audioCtx.resume?.();
+  } catch {}
+  timers.push({ id: ++timerSeq, label, end: Date.now() + seconds * 1000, done: false });
+  if (!timerTick) timerTick = setInterval(tickTimers, 1000);
+  renderTimers();
+  showToast(`⏱ ${label} timer started`, 'success');
+}
+function tickTimers() {
+  const now = Date.now();
+  for (const t of timers) if (!t.done && now >= t.end) { t.done = true; ringTimer(t); }
+  if (!timers.length) { clearInterval(timerTick); timerTick = null; }
+  renderTimers();
+}
+function ringTimer(t) {
+  showToast(`⏰ ${t.label} timer is done`, 'warning');
+  navigator.vibrate?.([300, 150, 300, 150, 300]);
+  if (!audioCtx) return;
+  for (let i = 0; i < 3; i++) {
+    const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+    const at = audioCtx.currentTime + i * 0.5;
+    osc.frequency.value = 880;
+    gain.gain.setValueAtTime(0.0001, at);
+    gain.gain.exponentialRampToValueAtTime(0.3, at + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.35);
+    osc.connect(gain).connect(audioCtx.destination);
+    osc.start(at); osc.stop(at + 0.4);
+  }
+}
+function fmtClock(ms) {
+  const total = Math.max(0, Math.ceil(ms / 1000));
+  const h = Math.floor(total / 3600), m = Math.floor(total % 3600 / 60), s = total % 60;
+  const mm = String(m).padStart(h ? 2 : 1, '0'), ss = String(s).padStart(2, '0');
+  return h ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
+}
+function renderTimers() {
+  const now = Date.now();
+  $('cook-timers').innerHTML = timers.map(t => t.done
+    ? `<span class="cook-timer done">⏰ ${esc(t.label)} done <button data-timer="${t.id}">Dismiss</button></span>`
+    : `<span class="cook-timer" title="${esc(t.label)} timer">⏱ ${fmtClock(t.end - now)} <button data-timer="${t.id}" aria-label="Stop ${esc(t.label)} timer">Stop</button></span>`
+  ).join('');
+}
+$('cook-timers').addEventListener('click', e => {
+  const id = +e.target.dataset.timer;
+  if (!id) return;
+  timers = timers.filter(t => t.id !== id);
+  renderTimers();
+});
 
 // ── EDIT / ADD FORM ───────────────────────────────────────────────────────────
 function openForm() {
@@ -986,6 +2216,7 @@ function openAddForm() {
   $('form-title').textContent = 'Add Recipe';
   $('f-delete-btn').classList.add('hidden');
   ['f-url-input', 'f-name', 'f-source', 'f-image', 'f-ingredients', 'f-steps'].forEach(id => { $(id).value = ''; });
+  resetPhoto(null);
   selectedTags = [];
   renderPills(false);
   closeDropdown();
@@ -1007,6 +2238,7 @@ function fillForm(r) {
   $('f-name').value        = r.title;
   $('f-source').value      = r.source;
   $('f-image').value       = r.image;
+  resetPhoto(r.imagePath, r.photo);
   $('f-ingredients').value = r.ingredients.join('\n');
   $('f-steps').value       = r.steps.join('\n');
   $('f-url-input').value   = r.source;
@@ -1014,6 +2246,159 @@ function fillForm(r) {
   renderPills(false);
   closeDropdown();
 }
+
+// ── PHOTOS ────────────────────────────────────────────────────────────────────
+// Uploaded photos live in the private "recipe-photos" bucket at <book_id>/<uuid>.jpg.
+// They're shown through signed links, cached in localStorage so the same link
+// (and the browser's cached image) is reused until it nears expiry.
+const PHOTO_BUCKET    = 'recipe-photos';
+const PHOTO_CACHE_KEY = 'rb_photo_links';
+const PHOTO_LINK_TTL  = 7 * 24 * 3600;           // seconds a signed link stays valid
+const PHOTO_MAX_SIDE  = 1600;                    // px, longest side after resizing
+const PHOTO_MAX_INPUT = 30 * 1024 * 1024;        // refuse originals bigger than this
+
+const coverUrl = r => r.photo || safeUrl(r.image);
+
+function readPhotoCache() {
+  try { return JSON.parse(localStorage.getItem(PHOTO_CACHE_KEY) || '{}'); } catch { return {}; }
+}
+
+async function attachPhotos(recipes) {
+  const paths = recipes.map(r => r.imagePath).filter(Boolean);
+  const cache = readPhotoCache();
+  const now = Date.now();
+  for (const k of Object.keys(cache)) if (cache[k].exp < now) delete cache[k];
+  const need = paths.filter(p => !(cache[p] && cache[p].exp - now > 24 * 3600 * 1000));
+  if (need.length) {
+    const { data, error } = await sb.storage.from(PHOTO_BUCKET).createSignedUrls(need, PHOTO_LINK_TTL);
+    if (error) console.warn('Could not sign photo links:', error.message);
+    for (const d of data || []) {
+      if (d.signedUrl) cache[d.path] = { url: d.signedUrl, exp: now + PHOTO_LINK_TTL * 1000 };
+    }
+  }
+  try { localStorage.setItem(PHOTO_CACHE_KEY, JSON.stringify(cache)); } catch {}
+  for (const r of recipes) r.photo = (r.imagePath && cache[r.imagePath]?.url) || '';
+}
+
+// Resize to at most PHOTO_MAX_SIDE and re-encode as JPEG. Drawing to a canvas
+// also drops the file's metadata, including any GPS location.
+async function shrinkImage(file) {
+  let bmp;
+  try {
+    bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
+  } catch {
+    throw new Error("Couldn't read this image. Try a JPEG or PNG (some HEIC photos can't be opened in this browser).");
+  }
+  const scale = Math.min(1, PHOTO_MAX_SIDE / Math.max(bmp.width, bmp.height));
+  const w = Math.round(bmp.width * scale), h = Math.round(bmp.height * scale);
+  const canvas = document.createElement('canvas');
+  canvas.width = w; canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, w, h);
+  ctx.drawImage(bmp, 0, 0, w, h);
+  bmp.close?.();
+  return new Promise((resolve, reject) =>
+    canvas.toBlob(b => b ? resolve(b) : reject(new Error('Could not compress this image.')), 'image/jpeg', 0.82));
+}
+
+async function uploadPhoto(blob) {
+  const path = `${BOOK.id}/${crypto.randomUUID()}.jpg`;
+  const { error } = await sb.storage.from(PHOTO_BUCKET).upload(path, blob, {
+    contentType: 'image/jpeg', cacheControl: '31536000', upsert: false
+  });
+  if (error) throw new Error('Photo upload failed: ' + error.message);
+  return path;
+}
+
+// Best effort: a leftover file only costs storage, so failures are just logged.
+function removePhotos(paths) {
+  const list = paths.filter(Boolean);
+  if (!list.length) return;
+  sb.storage.from(PHOTO_BUCKET).remove(list).then(({ error }) => {
+    if (error) console.warn('Could not remove photos:', error.message);
+  });
+}
+
+// ── Photo state of the open form ──
+// path: photo saved on the recipe · link: its signed link · file: newly picked (shrunk) photo
+// removed: user removed the saved photo · uploadedPath: file uploaded during a save not yet finished
+let formPhoto = { path: null, link: '', file: null, preview: '', removed: false, uploadedPath: null };
+
+let photoPickSeq = 0;
+
+function resetPhoto(path, link = '') {
+  photoPickSeq++;                            // cancel any photo still being prepared
+  $('photo-upload-label').classList.remove('busy');
+  discardUpload();
+  if (formPhoto.preview) URL.revokeObjectURL(formPhoto.preview);
+  formPhoto = { path, link, file: null, preview: '', removed: false, uploadedPath: null };
+  $('f-photo').value = '';
+  updatePhotoPreview();
+}
+
+function discardUpload() {
+  if (formPhoto.uploadedPath) removePhotos([formPhoto.uploadedPath]);
+  formPhoto.uploadedPath = null;
+}
+
+function currentPhotoSrc() {
+  if (formPhoto.file) return formPhoto.preview;
+  if (formPhoto.path && !formPhoto.removed) return formPhoto.link;
+  return safeUrl($('f-image').value);
+}
+
+function updatePhotoPreview() {
+  const src = currentPhotoSrc();
+  const box = $('photo-preview');
+  box.style.backgroundImage = src ? `url("${src.replace(/"/g, '%22')}")` : '';
+  box.classList.toggle('has-image', !!src);
+  $('photo-remove-btn').classList.toggle('hidden', !src);
+  const hasUpload = formPhoto.file || (formPhoto.path && !formPhoto.removed);
+  $('photo-upload-label').textContent = hasUpload ? 'Replace photo' : 'Upload photo';
+}
+
+$('f-photo').addEventListener('change', async e => {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  if (file.size > PHOTO_MAX_INPUT) { showToast('That file is too large (over 30 MB).', 'error'); return; }
+  // Shrinking can take a second or two. If the form is reset (closed, another
+  // recipe opened) or another photo is picked meanwhile, drop this result.
+  const pick = ++photoPickSeq;
+  const state = formPhoto;
+  const isCurrent = () => pick === photoPickSeq && state === formPhoto;
+  const label = $('photo-upload-label');
+  label.classList.add('busy');
+  label.textContent = 'Preparing…';
+  try {
+    const blob = await shrinkImage(file);
+    if (!isCurrent()) return;
+    discardUpload();
+    if (formPhoto.preview) URL.revokeObjectURL(formPhoto.preview);
+    formPhoto.file = blob;
+    formPhoto.preview = URL.createObjectURL(blob);
+  } catch (err) {
+    if (isCurrent()) showToast(err.message, 'error');
+  } finally {
+    if (isCurrent()) { label.classList.remove('busy'); updatePhotoPreview(); }
+  }
+});
+
+$('photo-remove-btn').addEventListener('click', () => {
+  if (formPhoto.file) {                       // drop the newly picked photo
+    discardUpload();
+    URL.revokeObjectURL(formPhoto.preview);
+    formPhoto.file = null; formPhoto.preview = '';
+  } else if (formPhoto.path && !formPhoto.removed) {
+    formPhoto.removed = true;                 // saved photo is deleted on save
+  } else {
+    $('f-image').value = '';                  // clear the image link
+  }
+  updatePhotoPreview();
+});
+
+$('f-image').addEventListener('input', updatePhotoPreview);
 
 // ── EDIT CONFLICTS ────────────────────────────────────────────────────────────
 // Saves only go through if the recipe's updated_at still matches the version
@@ -1058,7 +2443,10 @@ $('conflict-load').addEventListener('click', () => {
 });
 $('conflict-overwrite').addEventListener('click', () => saveRecipe(true));
 
-function closeFormModal() { closeModal('form-overlay'); }
+function closeFormModal() {
+  discardUpload();            // a photo uploaded for a save that never finished
+  closeModal('form-overlay');
+}
 
 // ── URL SCRAPER ───────────────────────────────────────────────────────────────
 // Public CORS proxies, tried in order. They see the recipe URL you fetch.
@@ -1102,7 +2490,7 @@ $('f-scrape-btn').addEventListener('click', async () => {
   try {
     const scraped = scrapeRecipeFromHTML(await fetchViaProxy(url), url);
     if (scraped.name)        $('f-name').value        = scraped.name;
-    if (scraped.image)       $('f-image').value       = scraped.image;
+    if (scraped.image)       { $('f-image').value = scraped.image; updatePhotoPreview(); }
     if (scraped.source)      $('f-source').value      = scraped.source;
     if (scraped.ingredients) $('f-ingredients').value = scraped.ingredients;
     if (scraped.steps)       $('f-steps').value       = scraped.steps;
@@ -1188,6 +2576,10 @@ $('f-save-btn').addEventListener('click', () => saveRecipe(false));
 
 // force = true skips the conflict check ("Save mine anyway")
 async function saveRecipe(force) {
+  if ($('photo-upload-label').classList.contains('busy')) {
+    showToast('The photo is still being prepared — one moment.', 'warning');
+    return;
+  }
   const title = $('f-name').value.trim();
   if (!title) { showToast('Recipe name is required', 'error'); return; }
 
@@ -1212,6 +2604,15 @@ async function saveRecipe(force) {
   btn.disabled = true;
   btn.textContent = 'Saving…';
   try {
+    // Photo: upload a newly picked one (once, even if the save is retried)
+    if (formPhoto.file && !formPhoto.uploadedPath) {
+      btn.textContent = 'Uploading photo…';
+      formPhoto.uploadedPath = await uploadPhoto(formPhoto.file);
+      btn.textContent = 'Saving…';
+    }
+    row.image_path = formPhoto.file ? formPhoto.uploadedPath : (formPhoto.removed ? null : formPhoto.path);
+    const replacedPath = formPhoto.path && formPhoto.path !== row.image_path ? formPhoto.path : null;
+
     let query;
     if (editingId === null) {
       query = sb.from('recipes').insert({ ...row, book_id: BOOK.id });
@@ -1225,6 +2626,8 @@ async function saveRecipe(force) {
       if (editingId !== null && canEdit() && await explainFailedUpdate()) return;
       throw new Error('You do not have permission to change this recipe book.');
     }
+    formPhoto.uploadedPath = null;          // now belongs to the recipe
+    if (replacedPath) removePhotos([replacedPath]);
     hideConflict();
     showToast(editingId === null ? 'Recipe added! 🎉' : 'Recipe updated!', 'success');
     closeFormModal();
@@ -1323,7 +2726,7 @@ async function loadTrash() {
   const list = $('trash-list');
   list.innerHTML = '<p class="muted">Loading…</p>';
   const { data, error } = await sb.from('recipes')
-    .select('id,title,deleted_at')
+    .select('id,title,deleted_at,image_path')
     .eq('book_id', BOOK.id)
     .not('deleted_at', 'is', null)
     .order('deleted_at', { ascending: false });
@@ -1342,8 +2745,9 @@ async function loadTrash() {
 $('trash-list').addEventListener('click', async e => {
   if (e.target.id === 't-empty') {
     if (!confirm(`Permanently delete all ${TRASH.length} recipes in the trash? This can't be undone.`)) return;
-    const { error } = await sb.from('recipes').delete().eq('book_id', BOOK.id).not('deleted_at', 'is', null);
+    const { data, error } = await sb.from('recipes').delete().eq('book_id', BOOK.id).not('deleted_at', 'is', null).select('image_path');
     if (error) { showToast(error.message, 'error'); return; }
+    removePhotos(data.map(d => d.image_path));
     showToast('Trash emptied', 'success');
     await loadTrash();
     return;
@@ -1360,6 +2764,7 @@ $('trash-list').addEventListener('click', async e => {
     if (!confirm(`Permanently delete "${r.title}"? This can't be undone.`)) return;
     const { data, error } = await sb.from('recipes').delete().eq('id', r.id).select('id');
     if (error || !data?.length) { showToast(error?.message || 'Could not delete this recipe.', 'error'); return; }
+    removePhotos([r.image_path]);
     showToast(`"${r.title}" permanently deleted`, 'success');
     await loadTrash();
   }
@@ -1419,7 +2824,7 @@ $('toast-undo').addEventListener('click', () => {
 // Open dialogs stack up; Escape and focus trapping act on the top one, and
 // closing returns focus to whatever opened it. The page behind is made inert.
 const modalStack = [];
-const MODAL_CLOSERS = { 'view-overlay': closeViewModal, 'form-overlay': closeFormModal, 'manage-overlay': closeManage };
+const MODAL_CLOSERS = { 'plan-overlay': closePlanEditor, 'view-overlay': closeViewModal, 'form-overlay': closeFormModal, 'manage-overlay': closeManage, 'cook-overlay': closeCooking };
 const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]):not([type="hidden"]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
 const BACKGROUND = ['header', '#signin-screen', '#app-screen'];
 
@@ -1478,6 +2883,11 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
     if (top) { e.preventDefault(); MODAL_CLOSERS[top.id](); }
     else if ($('controls-more').classList.contains('open')) { closeMoreMenu(); $('more-btn').focus(); }
+  } else if (top?.id === 'cook-overlay' && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')
+             && !e.target.matches('input, textarea, select, [role="tab"]')) {
+    e.preventDefault();
+    const atLast = cook && cook.step >= cook.steps.length - 1 && !onIngTab();
+    if (e.key === 'ArrowRight') { if (!atLast) cookNext(); } else cookPrev();
   } else if (e.key === 'Tab' && top) {
     trapFocus(e, $(top.id));
   }

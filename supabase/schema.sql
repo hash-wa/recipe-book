@@ -30,7 +30,8 @@ create table if not exists public.recipes (
   book_id     uuid not null references public.books(id) on delete cascade,
   title       text not null check (length(trim(title)) > 0),
   source_url  text,
-  image_url   text,
+  image_url   text,                  -- external image link
+  image_path  text,                  -- uploaded photo in the recipe-photos bucket
   ingredients text[] not null default '{}',
   steps       text[] not null default '{}',
   tags        text[] not null default '{}',
@@ -39,6 +40,12 @@ create table if not exists public.recipes (
   created_by  uuid default auth.uid() references auth.users(id) on delete set null,
   deleted_at  timestamptz            -- soft delete: set = in the trash
 );
+
+-- Added after the first release; safe to re-run on an existing database.
+alter table public.recipes add column if not exists image_path text;
+-- Reviewed cooking plan: which ingredients (and how much) go into each step, plus
+-- optional step titles. Written by the app's Cooking plan screen; null = not reviewed.
+alter table public.recipes add column if not exists cook_plan jsonb;
 
 create index if not exists recipes_book_live_idx on public.recipes (book_id) where deleted_at is null;
 create index if not exists recipes_tags_idx      on public.recipes using gin (tags);
@@ -119,3 +126,98 @@ create policy "recipes: update" on public.recipes for update to authenticated
 -- Permanent delete is owner-only; the app itself only soft-deletes.
 create policy "recipes: delete" on public.recipes for delete to authenticated
   using (public.book_role(book_id) = 'owner');
+
+-- ── RECIPE PHOTOS (Supabase Storage) ────────────────────────────────────────
+-- Private bucket: photos are only readable by people with access to the book,
+-- through short-lived signed links. Files live at <book_id>/<random>.jpg.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('recipe-photos', 'recipe-photos', false, 5242880, array['image/jpeg', 'image/png', 'image/webp'])
+on conflict (id) do update
+  set public = excluded.public,
+      file_size_limit = excluded.file_size_limit,
+      allowed_mime_types = excluded.allowed_mime_types;
+
+-- Folder name → book id, or null if it isn't a uuid.
+create or replace function public.try_uuid(t text) returns uuid
+language plpgsql immutable as $$
+begin
+  return t::uuid;
+exception when others then
+  return null;
+end $$;
+grant execute on function public.try_uuid(text) to authenticated;
+
+drop policy if exists "photos: read"   on storage.objects;
+drop policy if exists "photos: upload" on storage.objects;
+drop policy if exists "photos: delete" on storage.objects;
+create policy "photos: read" on storage.objects for select to authenticated
+  using (bucket_id = 'recipe-photos'
+         and public.book_role(public.try_uuid((storage.foldername(name))[1])) is not null);
+create policy "photos: upload" on storage.objects for insert to authenticated
+  with check (bucket_id = 'recipe-photos'
+              and public.book_role(public.try_uuid((storage.foldername(name))[1])) in ('owner', 'editor'));
+create policy "photos: delete" on storage.objects for delete to authenticated
+  using (bucket_id = 'recipe-photos'
+         and public.book_role(public.try_uuid((storage.foldername(name))[1])) in ('owner', 'editor'));
+
+-- ── COOKING LOGS ────────────────────────────────────────────────────────────
+-- One row each time someone finishes a recipe in cooking mode: how long each
+-- step actually took next to the app's estimate. Each person sees only their own.
+create table if not exists public.cook_logs (
+  id                uuid primary key default gen_random_uuid(),
+  recipe_id         uuid not null references public.recipes(id) on delete cascade,
+  user_id           uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  started_at        timestamptz not null,
+  finished_at       timestamptz not null default now(),
+  total_seconds     integer not null check (total_seconds >= 0),
+  gather_seconds    integer not null default 0 check (gather_seconds >= 0),
+  estimated_seconds integer,
+  -- [{ i, text, kind, estimated, est_active_seconds, est_passive_seconds, seconds }]
+  steps             jsonb not null default '[]'
+);
+create index if not exists cook_logs_recipe_idx on public.cook_logs (recipe_id, user_id, finished_at desc);
+
+grant select, insert, delete on public.cook_logs to authenticated;
+revoke all on public.cook_logs from anon;
+alter table public.cook_logs enable row level security;
+
+drop policy if exists "cook_logs: read own"   on public.cook_logs;
+drop policy if exists "cook_logs: insert own" on public.cook_logs;
+drop policy if exists "cook_logs: delete own" on public.cook_logs;
+create policy "cook_logs: read own" on public.cook_logs for select to authenticated
+  using (user_id = auth.uid());
+create policy "cook_logs: insert own" on public.cook_logs for insert to authenticated
+  with check (user_id = auth.uid()
+              and exists (select 1 from public.recipes r
+                          where r.id = recipe_id and public.book_role(r.book_id) is not null));
+create policy "cook_logs: delete own" on public.cook_logs for delete to authenticated
+  using (user_id = auth.uid());
+
+-- ── STRUCTURED RECIPES (new app, app/) ───────────────────────────────────────
+-- The new app keeps each recipe as steps that own their ingredients (see
+-- supabase/functions/_shared/recipe-schema.ts). When it saves, it also writes
+-- the plain ingredients/steps columns, so the old app keeps working.
+alter table public.recipes add column if not exists structured jsonb;
+-- Fingerprint of the title/ingredients/steps text the structured version matches.
+-- A mismatch means the recipe was edited in the old app since; the new app offers to redo it.
+alter table public.recipes add column if not exists structured_src text;
+-- All of a recipe's links (the write-up, a video…). source_url mirrors the first one for the old app.
+alter table public.recipes add column if not exists source_links text[];
+
+-- One row per AI conversion, for the daily per-person limit in the
+-- structure-recipe Edge Function. People see and add only their own.
+create table if not exists public.ai_imports (
+  id         bigint generated always as identity primary key,
+  user_id    uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  kind       text not null check (kind in ('url', 'text', 'photo', 'convert')),
+  created_at timestamptz not null default now()
+);
+create index if not exists ai_imports_user_idx on public.ai_imports (user_id, created_at desc);
+grant select, insert on public.ai_imports to authenticated;
+grant usage on sequence public.ai_imports_id_seq to authenticated;
+revoke all on public.ai_imports from anon;
+alter table public.ai_imports enable row level security;
+drop policy if exists "ai_imports: read own"   on public.ai_imports;
+drop policy if exists "ai_imports: insert own" on public.ai_imports;
+create policy "ai_imports: read own" on public.ai_imports for select to authenticated using (user_id = auth.uid());
+create policy "ai_imports: insert own" on public.ai_imports for insert to authenticated with check (user_id = auth.uid());
