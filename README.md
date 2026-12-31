@@ -1,7 +1,15 @@
 # My Recipe Book
 
-A single-page recipe book (`index.html`) hosted on GitHub Pages. Recipes are stored in
+A recipe book hosted on GitHub Pages at https://hash-wa.github.io/recipe-book/. Recipes are stored in
 [Supabase](https://supabase.com) (Postgres), and you sign in with Google.
+
+| Address | What it is |
+| --- | --- |
+| `/recipe-book/` | The app (`app/`), described in [The app](#the-app-app) below |
+| `/recipe-book/classic/` | The old single-page app (`classic/index.html`), kept for now. Its only remaining use is the one-time CSV import from Google Sheets |
+| `/recipe-book/next/` | The app's earlier address. It forwards to `/recipe-book/`, keeping the rest of the address, so old links and bookmarks still work |
+
+The setup steps below were written for the classic app; the app uses the same Supabase project and book.
 
 - **Owner:** whoever creates the book. They can add, edit and delete recipes, invite people and import from Google Sheets.
 - **Editors:** invited by email. They can add, edit and delete recipes.
@@ -16,7 +24,8 @@ Access is enforced in the database with row-level security (`supabase/schema.sql
 1. Sign in at https://supabase.com/dashboard and click **New project**. The free tier is enough.
 2. Open **SQL Editor → New query**, paste the contents of [`supabase/schema.sql`](supabase/schema.sql) and click **Run**.
 3. Open **Project Settings → API** and copy the **Project URL** and the **anon / publishable key**.
-   Paste them into `SUPABASE_URL` and `SUPABASE_ANON_KEY` near the top of the `<script>` in `index.html`.
+   Paste them into `SUPABASE_URL` and `SUPABASE_ANON_KEY` near the top of the `<script>` in `classic/index.html`
+   (the app reads them from `app/src/lib/data.ts`).
    The anon key is meant to be public. Never put the `service_role` / secret key in the page.
 
 ### 2. Turn on Google sign-in
@@ -52,7 +61,7 @@ Google sign-in needs the page to be served over http(s), not opened as a file:
 python -m http.server 8000
 ```
 
-Then open http://localhost:8000/ (and make sure that URL is in Supabase's Redirect URLs).
+Then open http://localhost:8000/classic/ (and make sure that URL is in Supabase's Redirect URLs).
 
 ## Updating the database
 
@@ -90,7 +99,7 @@ During a waiting step, **While you wait** lists the ingredients still to prep an
 After **Finish**, you see actual vs estimated time per step, saved to the `cook_logs` table (each person sees only
 their own). These records are the data the later scheduling and optimizing features will use.
 
-## The new app (preview): `app/`
+## The app: `app/`
 
 A rebuild aimed at making cooking fast. Each recipe is a list of **steps that own their
 ingredients** (amount, unit, item, preparation), plus the bowls and tools, oven temperature,
@@ -103,8 +112,9 @@ When the new app saves a recipe, it also writes the plain ingredient and step te
 app reads. If a recipe is later edited in the classic app, the new app marks it
 **Edited in the classic app** and offers to redo its steps. **Convert my recipes** converts
 the existing recipes in one go and leaves their original text unchanged. **Book settings** (⚙ in
-the library) has sharing and the trash; photos are added in the editor. The classic app shows a banner
-pointing to the new one; the only thing left there is the one-time CSV import from Google Sheets.
+the library) has sharing and the trash; photos are added in the editor. The classic app, at
+`/recipe-book/classic/`, shows a banner pointing back to the app; the only thing left there is the
+one-time CSV import from Google Sheets.
 
 | Path | What it is |
 | --- | --- |
@@ -130,10 +140,12 @@ pointing to the new one; the only thing left there is the one-time CSV import fr
 
    `--no-verify-jwt` is intended: the function checks the sign-in itself, so it works with the
    new API keys and answers the browser's CORS preflight.
-4. **Redirect URLs.** In **Authentication → URL Configuration**, add
-   `https://hash-wa.github.io/recipe-book/next/` and `http://localhost:5173/`.
-5. **Publishing.** `.github/workflows/pages.yml` publishes the classic app at `/recipe-book/` and the
-   new one at `/recipe-book/next/`. Switch **Settings → Pages → Source** to **GitHub Actions** to use it.
+4. **Redirect URLs.** In **Authentication → URL Configuration**, the **Site URL** should be
+   `https://hash-wa.github.io/recipe-book/`. Add `https://hash-wa.github.io/recipe-book/`,
+   `https://hash-wa.github.io/recipe-book/classic/` and `http://localhost:5173/` to **Redirect URLs**.
+5. **Publishing.** `.github/workflows/pages.yml` tests and builds `app/`, then publishes it at `/recipe-book/`,
+   the classic app at `/recipe-book/classic/` and the `/next/` redirect (`next/index.html`).
+   **Settings → Pages → Source** must be **GitHub Actions**.
 
 The function uses Claude Opus 5.6 (`claude-opus-5-6`), which requires your Console organization to
 allow 30-day data retention. To use another model, add a `MODEL` secret next to `ANTHROPIC_API_KEY`:
@@ -173,7 +185,7 @@ npx deno test --allow-env supabase/functions/structure-recipe/
 
 ## Maintenance
 
-- **Upgrading supabase-js.** `index.html` loads a pinned version with an integrity hash, so a CDN
+- **Upgrading supabase-js (classic app).** `classic/index.html` loads a pinned version with an integrity hash, so a CDN
   change can't alter the app. To upgrade, change the version in the `<script src>` and replace the
   `integrity` value with the new file's hash:
 

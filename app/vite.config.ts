@@ -4,7 +4,7 @@ import { svelte } from '@sveltejs/vite-plugin-svelte';
 // The app is served from /recipe-book/next/ on GitHub Pages (the old app stays at
 // /recipe-book/). Locally it runs at http://localhost:5173/.
 export default defineConfig(({ command }) => ({
-  base: command === 'build' ? '/recipe-book/next/' : '/',
+  base: command === 'build' ? '/recipe-book/' : '/',
   plugins: [svelte()],
   server: {
     port: 5173,

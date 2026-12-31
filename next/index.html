@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Recipe Book has moved</title>
+<!-- The new app moved from /recipe-book/next/ to /recipe-book/. Keep everything after the path
+     (the #/r/<id> route, or a recipe sent by the Save to Recipe Book bookmark) when forwarding. -->
+<script>location.replace('../' + location.search + location.hash);</script>
+<noscript><meta http-equiv="refresh" content="0; url=../"></noscript>
+</head>
+<body style="font-family: system-ui, sans-serif; padding: 2rem">
+<p>The Recipe Book has moved. <a href="../">Open it here</a>.</p>
+</body>
+</html>

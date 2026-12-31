@@ -11,7 +11,7 @@ const PHOTO_LINK_TTL = 7 * 24 * 3600;
 
 export const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
 /** The old single-page app: the repo root on GitHub Pages, port 8000 in development */
-export const CLASSIC_URL = import.meta.env.DEV ? 'http://localhost:8000/' : '../';
+export const CLASSIC_URL = import.meta.env.DEV ? 'http://localhost:8000/classic/' : import.meta.env.BASE_URL + 'classic/';
 
 export type Role = 'owner' | 'editor' | 'viewer';
 export interface Book { id: string; name: string; owner_id: string }

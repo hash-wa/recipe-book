@@ -1,4 +1,5 @@
-# Publishes the site: the classic app at /recipe-book/ and the new app (app/) at /recipe-book/next/.
+# Publishes the site: the app (app/) at /recipe-book/, the old classic app at /recipe-book/classic/,
+# and /recipe-book/next/ (the app's earlier address) as a redirect to the main address.
 # To use it: repo Settings → Pages → Build and deployment → Source: "GitHub Actions".
 name: Deploy to GitHub Pages
 
@@ -35,9 +36,10 @@ jobs:
           npm run build
       - name: Put the site together
         run: |
-          mkdir -p _site/next
-          cp index.html favicon.svg apple-touch-icon.png og-image.png _site/
-          cp -r app/dist/. _site/next/
+          mkdir -p _site/classic _site/next
+          cp -r app/dist/. _site/
+          cp classic/index.html _site/classic/
+          cp next/index.html _site/next/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
