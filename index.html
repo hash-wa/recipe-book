@@ -4,6 +4,20 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>My Recipe Book</title>
+<meta name="description" content="A shared recipe book: search recipes by name, ingredient or tag, and cook together.">
+<meta name="theme-color" content="#2E2416">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<!-- Link previews (WhatsApp, iMessage, Slack…). Image and URL must be absolute. -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="My Recipe Book">
+<meta property="og:description" content="A shared recipe book: search recipes by name, ingredient or tag, and cook together.">
+<meta property="og:url" content="https://hash-wa.github.io/recipe-book/">
+<meta property="og:image" content="https://hash-wa.github.io/recipe-book/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="My Recipe Book">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
@@ -55,7 +69,9 @@ select{padding:0.55rem 1.8rem 0.55rem 0.75rem;border:1.5px solid var(--tan);bord
 .signout-btn:hover{opacity:1;color:var(--danger);}
 
 /* ── TAG FILTERS ── */
-.tag-filters{background:var(--warm-white);border-bottom:1px solid var(--tan);padding:0.6rem 1.25rem;display:flex;gap:0.4rem;flex-wrap:wrap;align-items:center;}
+/* One row that scrolls sideways, however many tags there are */
+.tag-filters{background:var(--warm-white);border-bottom:1px solid var(--tan);padding:0.6rem 1.25rem;display:flex;gap:0.4rem;flex-wrap:nowrap;overflow-x:auto;align-items:center;scrollbar-width:thin;scrollbar-color:var(--tan) transparent;overscroll-behavior-x:contain;}
+.tag-filters > *{flex-shrink:0;}
 .tag-filters label{font-size:0.78rem;color:var(--muted);margin-right:0.25rem;white-space:nowrap;}
 .tag-btn{padding:0.28rem 0.75rem;border-radius:100px;border:1.5px solid var(--tan);background:white;font-family:'DM Sans',sans-serif;font-size:0.78rem;color:var(--brown);cursor:pointer;transition:all 0.15s;white-space:nowrap;}
 .tag-btn:hover{border-color:var(--accent);color:var(--accent)}
@@ -195,9 +211,23 @@ select{padding:0.55rem 1.8rem 0.55rem 0.75rem;border:1.5px solid var(--tan);bord
 #toast-undo.visible{display:inline-block;}
 
 .hidden{display:none!important;}
+/* ── ⋯ MENU (phones only) ── */
+.controls-more{display:contents;}
+.more-btn{display:none;}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+
 @media(max-width:600px){
   .grid{grid-template-columns:1fr;padding:1rem}
-  .controls{padding:0.65rem 0.9rem}
+  .controls{padding:0.65rem 0.9rem;flex-wrap:nowrap;}
+  .search-wrap{min-width:0;}
+  .add-label{display:none;}
+  .more-btn{display:flex;padding:0.55rem 0.7rem;}
+  .controls-more{display:none;position:absolute;top:calc(100% + 6px);right:0.9rem;background:white;border:1.5px solid var(--tan);border-radius:10px;box-shadow:0 8px 28px rgba(44,36,22,0.18);padding:0.6rem;flex-direction:column;align-items:stretch;gap:0.5rem;min-width:230px;z-index:150;}
+  .controls-more.open{display:flex;}
+  .controls-more .icon-btn{justify-content:flex-start;}
+  .controls-more .user-chip{justify-content:space-between;}
+  .controls-more .count-badge{margin-left:0;text-align:center;padding-top:0.2rem;}
+  .tag-filters{padding:0.55rem 0.9rem;}
   .form-row{grid-template-columns:1fr}
   .modal-body{padding:1.1rem}
   .modal-title{font-size:1.35rem}
@@ -232,16 +262,18 @@ select{padding:0.55rem 1.8rem 0.55rem 0.75rem;border:1.5px solid var(--tan);bord
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
       <input type="text" id="search" placeholder="Search recipes, ingredients or steps…">
     </div>
-    <select id="sort">
+    <button class="icon-btn primary hidden" id="add-btn" title="Add a new recipe" aria-label="Add recipe">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Add<span class="add-label"> Recipe</span>
+    </button>
+    <!-- On wide screens these sit in the bar; on phones they fold into the ⋯ menu -->
+    <div class="controls-more" id="controls-more">
+    <select id="sort" aria-label="Sort recipes">
       <option value="newest">Newest first</option>
       <option value="oldest">Oldest first</option>
       <option value="az">A → Z</option>
       <option value="za">Z → A</option>
     </select>
-    <button class="icon-btn primary hidden" id="add-btn" title="Add a new recipe">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-      Add Recipe
-    </button>
     <button class="icon-btn" id="refresh-btn" title="Reload recipes">
       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
       Refresh
@@ -258,9 +290,13 @@ select{padding:0.55rem 1.8rem 0.55rem 0.75rem;border:1.5px solid var(--tan);bord
       </button>
     </div>
     <span class="count-badge" id="count-badge"></span>
+    </div>
+    <button class="icon-btn more-btn" id="more-btn" aria-label="More options" aria-expanded="false" aria-controls="controls-more">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+    </button>
   </div>
 
-  <div class="tag-filters" id="tag-filters"><label>Filter:</label></div>
+  <div class="tag-filters" id="tag-filters" role="group" aria-label="Filter by tag"><label>Filter:</label></div>
 
   <main class="grid" id="grid">
     <div class="state-screen"><div class="spinner"></div><p>Fetching your recipes…</p></div>
@@ -269,18 +305,18 @@ select{padding:0.55rem 1.8rem 0.55rem 0.75rem;border:1.5px solid var(--tan);bord
 
 <!-- VIEW MODAL -->
 <div class="modal-overlay" id="view-overlay">
-  <div class="modal" id="view-modal">
-    <button class="modal-close" id="view-close">✕</button>
+  <div class="modal" id="view-modal" role="dialog" aria-modal="true" aria-labelledby="view-title">
+    <button class="modal-close" id="view-close" aria-label="Close">✕</button>
     <div id="view-content"></div>
   </div>
 </div>
 
 <!-- EDIT / ADD FORM MODAL -->
 <div class="modal-overlay" id="form-overlay">
-  <div class="modal" id="form-modal">
+  <div class="modal" id="form-modal" role="dialog" aria-modal="true" aria-labelledby="form-title">
     <div class="form-header">
       <h2 id="form-title">Add Recipe</h2>
-      <button class="modal-close" id="form-close">✕</button>
+      <button class="modal-close" id="form-close" aria-label="Close">✕</button>
     </div>
     <div class="form-body">
       <div id="conflict-banner" class="conflict-banner hidden">
@@ -347,10 +383,10 @@ select{padding:0.55rem 1.8rem 0.55rem 0.75rem;border:1.5px solid var(--tan);bord
 
 <!-- MANAGE MODAL (owner only) -->
 <div class="modal-overlay" id="manage-overlay">
-  <div class="modal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="manage-title">
     <div class="form-header">
-      <h2>Manage recipe book</h2>
-      <button class="modal-close" id="manage-close">✕</button>
+      <h2 id="manage-title">Manage recipe book</h2>
+      <button class="modal-close" id="manage-close" aria-label="Close">✕</button>
     </div>
     <div class="form-body">
       <section class="manage-section">
@@ -386,7 +422,11 @@ select{padding:0.55rem 1.8rem 0.55rem 0.75rem;border:1.5px solid var(--tan);bord
   <button id="toast-undo">Undo</button>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<!-- Pinned version + integrity hash: a CDN update can't change or tamper with the app.
+     To upgrade, change the version and recompute the hash (see README). -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"
+        integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p"
+        crossorigin="anonymous"></script>
 <script>
 // ── CONFIG ────────────────────────────────────────────────────────────────────
 // From Supabase dashboard → Project Settings → API. The anon/publishable key is
@@ -920,7 +960,7 @@ function openViewModal(r) {
     ${imgHTML}
     <div class="modal-body">
       <div class="modal-tags">${tagsHTML(r.tags)}</div>
-      <h2 class="modal-title">${esc(r.title)}</h2>
+      <h2 class="modal-title" id="view-title">${esc(r.title)}</h2>
       <div class="modal-meta">${srcHTML}${editBtn}</div>
       ${ingHTML ? `<div class="modal-section"><h3>Ingredients</h3>${ingHTML}</div>` : ''}
       ${stepsHTML ? `<div class="modal-section"><h3>Instructions</h3><div class="steps-list">${stepsHTML}</div></div>` : ''}
@@ -929,22 +969,16 @@ function openViewModal(r) {
   $('view-content').querySelector('.modal-img')?.addEventListener('error', e => { e.target.style.display = 'none'; });
   $('view-edit-btn')?.addEventListener('click', () => { closeViewModal(); openEditForm(r.id); });
 
-  $('view-overlay').classList.add('open');
-  document.body.style.overflow = 'hidden';
+  openModal('view-overlay');
 }
 
-function closeViewModal() {
-  $('view-overlay').classList.remove('open');
-  document.body.style.overflow = '';
-}
+function closeViewModal() { closeModal('view-overlay'); }
 
 // ── EDIT / ADD FORM ───────────────────────────────────────────────────────────
 function openForm() {
   hideStatus('scrape-status');
   hideConflict();
-  $('form-overlay').classList.add('open');
-  document.body.style.overflow = 'hidden';
-  $('f-name').focus();
+  openModal('form-overlay', $('f-name'));
 }
 
 function openAddForm() {
@@ -1024,10 +1058,7 @@ $('conflict-load').addEventListener('click', () => {
 });
 $('conflict-overwrite').addEventListener('click', () => saveRecipe(true));
 
-function closeFormModal() {
-  $('form-overlay').classList.remove('open');
-  document.body.style.overflow = '';
-}
+function closeFormModal() { closeModal('form-overlay'); }
 
 // ── URL SCRAPER ───────────────────────────────────────────────────────────────
 // Public CORS proxies, tried in order. They see the recipe URL you fetch.
@@ -1236,14 +1267,10 @@ async function setDeleted(id, when) {
 async function openManage() {
   hideStatus('import-status');
   $('csv-input').value = '';
-  $('manage-overlay').classList.add('open');
-  document.body.style.overflow = 'hidden';
+  openModal('manage-overlay');
   await Promise.all([loadMembers(), loadTrash()]);
 }
-function closeManage() {
-  $('manage-overlay').classList.remove('open');
-  document.body.style.overflow = '';
-}
+function closeManage() { closeModal('manage-overlay'); }
 
 async function loadMembers() {
   const list = $('members-list');
@@ -1388,12 +1415,57 @@ $('toast-undo').addEventListener('click', () => {
   if (fn) fn();
 });
 
+// ── DIALOGS ───────────────────────────────────────────────────────────────────
+// Open dialogs stack up; Escape and focus trapping act on the top one, and
+// closing returns focus to whatever opened it. The page behind is made inert.
+const modalStack = [];
+const MODAL_CLOSERS = { 'view-overlay': closeViewModal, 'form-overlay': closeFormModal, 'manage-overlay': closeManage };
+const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]):not([type="hidden"]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+const BACKGROUND = ['header', '#signin-screen', '#app-screen'];
+
+function setBackgroundInert(on) {
+  BACKGROUND.forEach(sel => { const el = document.querySelector(sel); if (el) el.inert = on; });
+  document.body.style.overflow = on ? 'hidden' : '';
+}
+
+function openModal(id, focusEl) {
+  const overlay = $(id);
+  if (!overlay.classList.contains('open')) {
+    modalStack.push({ id, returnTo: document.activeElement });
+    overlay.classList.add('open');
+  }
+  closeMoreMenu();
+  setBackgroundInert(true);
+  (focusEl || overlay.querySelector(FOCUSABLE))?.focus();
+}
+
+function closeModal(id) {
+  const overlay = $(id);
+  if (!overlay.classList.contains('open')) return;
+  overlay.classList.remove('open');
+  const i = modalStack.findIndex(m => m.id === id);
+  const entry = i >= 0 ? modalStack.splice(i, 1)[0] : null;
+  if (!modalStack.length) setBackgroundInert(false);
+  if (entry?.returnTo && document.contains(entry.returnTo)) entry.returnTo.focus();
+}
+
+function trapFocus(e, container) {
+  const items = [...container.querySelectorAll(FOCUSABLE)].filter(el => el.offsetParent !== null);
+  if (!items.length) return;
+  const first = items[0], last = items[items.length - 1];
+  if (e.shiftKey && (document.activeElement === first || !container.contains(document.activeElement))) {
+    e.preventDefault(); last.focus();
+  } else if (!e.shiftKey && (document.activeElement === last || !container.contains(document.activeElement))) {
+    e.preventDefault(); first.focus();
+  }
+}
+
 // ── EVENTS ────────────────────────────────────────────────────────────────────
 $('search').addEventListener('input', e => { searchQuery = e.target.value; render(); });
-$('sort').addEventListener('change', e => { sortMode = e.target.value; render(); });
-$('refresh-btn').addEventListener('click', fetchRecipes);
+$('sort').addEventListener('change', e => { sortMode = e.target.value; render(); closeMoreMenu(); });
+$('refresh-btn').addEventListener('click', () => { closeMoreMenu(); fetchRecipes(); });
 $('add-btn').addEventListener('click', openAddForm);
-$('manage-btn').addEventListener('click', openManage);
+$('manage-btn').addEventListener('click', () => { closeMoreMenu(); openManage(); });
 $('view-close').addEventListener('click', closeViewModal);
 $('form-close').addEventListener('click', closeFormModal);
 $('f-cancel-btn').addEventListener('click', closeFormModal);
@@ -1402,8 +1474,40 @@ $('manage-close').addEventListener('click', closeManage);
   $(id).addEventListener('click', e => { if (e.target === $(id)) close(); });
 });
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') { closeViewModal(); closeFormModal(); closeManage(); }
+  const top = modalStack[modalStack.length - 1];
+  if (e.key === 'Escape') {
+    if (top) { e.preventDefault(); MODAL_CLOSERS[top.id](); }
+    else if ($('controls-more').classList.contains('open')) { closeMoreMenu(); $('more-btn').focus(); }
+  } else if (e.key === 'Tab' && top) {
+    trapFocus(e, $(top.id));
+  }
 });
+
+// ── ⋯ MENU (phones) ───────────────────────────────────────────────────────────
+function closeMoreMenu() {
+  $('controls-more').classList.remove('open');
+  $('more-btn').setAttribute('aria-expanded', 'false');
+}
+$('more-btn').addEventListener('click', e => {
+  e.stopPropagation();
+  const open = $('controls-more').classList.toggle('open');
+  $('more-btn').setAttribute('aria-expanded', String(open));
+  if (open) $('sort').focus();
+});
+document.addEventListener('click', e => {
+  if (!$('controls-more').contains(e.target) && e.target !== $('more-btn')) closeMoreMenu();
+});
+
+// ── TAG ROW: let a mouse wheel scroll it sideways ─────────────────────────────
+$('tag-filters').addEventListener('wheel', e => {
+  const el = $('tag-filters');
+  if (Math.abs(e.deltaX) > Math.abs(e.deltaY) || el.scrollWidth <= el.clientWidth) return;
+  const atStart = el.scrollLeft <= 0 && e.deltaY < 0;
+  const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 1 && e.deltaY > 0;
+  if (atStart || atEnd) return;            // let the page scroll at the ends
+  e.preventDefault();
+  el.scrollLeft += e.deltaY;
+}, { passive: false });
 
 // ── INIT ──────────────────────────────────────────────────────────────────────
 initTagAutocomplete();

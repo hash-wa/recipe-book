@@ -54,6 +54,20 @@ python -m http.server 8000
 
 Then open http://localhost:8000/ (and make sure that URL is in Supabase's Redirect URLs).
 
+## Maintenance
+
+- **Upgrading supabase-js.** `index.html` loads a pinned version with an integrity hash, so a CDN
+  change can't alter the app. To upgrade, change the version in the `<script src>` and replace the
+  `integrity` value with the new file's hash:
+
+  ```
+  curl -sL https://cdn.jsdelivr.net/npm/@supabase/supabase-js@<version>/dist/umd/supabase.js | openssl dgst -sha384 -binary | openssl base64 -A
+  ```
+
+  Prefix the output with `sha384-`. If the hash is wrong, the library won't load, and the sign-in page says so.
+- **Link previews** use absolute URLs in the `og:` meta tags (`https://hash-wa.github.io/recipe-book/`).
+  Update them if the site moves.
+
 ## Data
 
 - Deleting a recipe moves it to the trash (`deleted_at` is set) and you get an **Undo** button.
