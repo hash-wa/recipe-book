@@ -49,6 +49,12 @@ const rows: Row[] = [
     structured: null, structured_src: null, created_at: '2026-01-03T00:00:00Z', updated_at: '2026-01-03T00:00:00Z', deleted_at: null }
 ];
 
+const members: { book_id: string; email: string; role: string; added_at: string }[] = [
+  { book_id: 'b1', email: 'sam@example.test', role: 'viewer', added_at: '2026-01-05T00:00:00Z' }
+];
+const photos = new Map<string, number>();   // uploaded path → size in bytes
+rows.push({ ...rows[2]!, id: 'r-old-soup', title: 'Old Soup', tags: [], deleted_at: '2026-02-01T00:00:00Z', image_path: 'b1/old.jpg' });
+
 function converted(title: string, text: string): StructuredRecipe {
   const lines = text.split('\n').map(l => l.replace(/^[-\d.\s]+/, '').trim()).filter(l => l && !/^(#|ingredients|steps)/i.test(l));
   return {
@@ -84,23 +90,51 @@ export function install() {
     if (url.pathname === '/auth/v1/logout') { localStorage.clear(); return new Response(null, { status: 204 }); }
     if (url.pathname === '/rest/v1/books') return json([{ id: 'b1', name: 'Test Kitchen', owner_id: UID }]);
     if (url.pathname.startsWith('/storage/v1/object/sign/')) return json([]);
+    if (url.pathname.startsWith('/storage/v1/object/recipe-photos/') && req.method === 'POST') {
+      const path = decodeURIComponent(url.pathname.slice('/storage/v1/object/recipe-photos/'.length));
+      photos.set(path, body?.length ?? 0);
+      return json({ Key: `recipe-photos/${path}`, Id: path });
+    }
+    if (url.pathname === '/storage/v1/object/recipe-photos' && req.method === 'DELETE') {
+      const { prefixes } = JSON.parse(body!) as { prefixes: string[] };
+      prefixes.forEach(p => photos.delete(p));
+      return json(prefixes.map(name => ({ name })));
+    }
+    if (url.pathname === '/rest/v1/book_members') {
+      if (req.method === 'GET') return json(members.map(({ email, role }) => ({ email, role })));
+      if (req.method === 'POST') {
+        const m = JSON.parse(body!);
+        const old = members.find(x => x.email === m.email);
+        if (old) old.role = m.role; else members.push({ ...m, added_at: now() });
+        return new Response(null, { status: 201 });
+      }
+      const m = members.find(x => x.email === eq('email'));
+      if (req.method === 'PATCH' && m) { Object.assign(m, JSON.parse(body!)); return new Response(null, { status: 204 }); }
+      if (req.method === 'DELETE' && m) { members.splice(members.indexOf(m), 1); return new Response(null, { status: 204 }); }
+      return new Response(null, { status: 204 });
+    }
     if (url.pathname === '/rest/v1/recipes') {
       const live = rows.filter(r => !r.deleted_at);
       if (req.method === 'GET') {
         const id = eq('id');
-        const found = id ? rows.filter(r => r.id === id) : live;
+        const found = id ? rows.filter(r => r.id === id) : p.get('deleted_at') === 'not.is.null' ? rows.filter(r => r.deleted_at) : live;
         return (req.headers.get('accept') ?? '').includes('vnd.pgrst.object') ? json(found[0] ?? null) : json(found);
       }
       if (req.method === 'POST') {
-        const r = { ...JSON.parse(body!), id: `r-${Math.random().toString(36).slice(2, 8)}`, image_url: null, image_path: null, created_at: now(), updated_at: now(), deleted_at: null };
+        const r = { image_url: null, image_path: null, ...JSON.parse(body!), id: `r-${Math.random().toString(36).slice(2, 8)}`, created_at: now(), updated_at: now(), deleted_at: null };
         rows.push(r);
         return json([{ id: r.id }], 201);
       }
       if (req.method === 'PATCH') {
-        const r = rows.find(x => x.id === eq('id') && !x.deleted_at);
+        const r = rows.find(x => x.id === eq('id') && (p.get('deleted_at') !== 'is.null' || !x.deleted_at));
         if (!r || (p.has('updated_at') && r.updated_at !== eq('updated_at'))) return json([]);
         Object.assign(r, JSON.parse(body!), { updated_at: now() });
         return json([{ id: r.id }]);
+      }
+      if (req.method === 'DELETE') {
+        const gone = rows.filter(r => r.deleted_at && (eq('id') ? r.id === eq('id') : true));
+        gone.forEach(g => rows.splice(rows.indexOf(g), 1));
+        return json(gone.map(g => ({ id: g.id, image_path: g.image_path ?? null })));
       }
     }
     if (url.pathname === '/functions/v1/structure-recipe') {
@@ -115,6 +149,6 @@ export function install() {
     return json({ message: `stub: no route for ${req.method} ${url.pathname}` }, 404);
   };
   // Simulates another person saving: window.stubTouch('r-muffins')
-  Object.assign(window, { stubTouch: (id: string) => { const r = rows.find(x => x.id === id); if (r) r.updated_at = now(); }, stubRows: rows });
+  Object.assign(window, { stubTouch: (id: string) => { const r = rows.find(x => x.id === id); if (r) r.updated_at = now(); }, stubRows: rows, stubMembers: members, stubPhotos: photos });
   console.info('[stub] Fake backend on: data is in memory and resets on reload.');
 }

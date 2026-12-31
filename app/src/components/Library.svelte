@@ -1,6 +1,6 @@
 <script lang="ts">
   import { app, canEdit } from '../lib/state.svelte';
-  import { CLASSIC_URL, sb, type RecipeRow } from '../lib/data';
+  import type { RecipeRow } from '../lib/data';
   import { fmtMinutes, isStale, recipeTotals } from '../lib/model';
   import { planRecipe } from '../lib/schedule';
 
@@ -43,7 +43,7 @@
 <header class="topbar">
   <h1 class="grow">{app.book?.name ?? 'Recipes'}</h1>
   <button class="btn ghost small" onclick={refresh} disabled={refreshing} aria-label="Refresh">{refreshing ? '…' : '↻'}</button>
-  <button class="btn ghost small" onclick={() => sb.auth.signOut()}>Sign out</button>
+  <a class="btn ghost small" href="#/book" aria-label="Book settings: people, trash, account">⚙</a>
 </header>
 
 <main class="wrap stack">
@@ -102,7 +102,6 @@
     {/each}
   </ul>
 
-  <p class="small muted">Sharing, trash and photo uploads are still in the <a href={CLASSIC_URL}>classic app</a>.</p>
 </main>
 
 {#if canEdit()}

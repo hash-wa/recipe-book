@@ -84,7 +84,8 @@ export async function photoLinks(rows: RecipeRow[]): Promise<Map<string, string>
   return links;
 }
 
-export interface Draft { recipe: StructuredRecipe; tags: string[]; links: string[] }
+/** photo: undefined = leave as is; otherwise the new image_path / image_url (null to clear). */
+export interface Draft { recipe: StructuredRecipe; tags: string[]; links: string[]; photo?: { image_path: string | null; image_url: string | null } }
 export class EditConflict extends Error {}
 
 /** Saves the structured recipe and the plain-text version the old app reads.
@@ -93,7 +94,8 @@ export async function saveRecipe(bookId: string, d: Draft, id: string | null, ba
   const legacy = toLegacy(d.recipe);
   const row = {
     title: d.recipe.title, ...legacy, tags: d.tags, source_url: d.links[0] ?? null, source_links: d.links,
-    structured: d.recipe, structured_src: legacyFingerprint(d.recipe.title, legacy.ingredients, legacy.steps)
+    structured: d.recipe, structured_src: legacyFingerprint(d.recipe.title, legacy.ingredients, legacy.steps),
+    ...(d.photo ?? {})
   };
   if (id === null) {
     const { data, error } = await sb.from('recipes').insert({ ...row, book_id: bookId }).select('id');
@@ -152,4 +154,92 @@ export async function photoForConversion(file: File): Promise<{ media_type: stri
   c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height);
   const url = c.toDataURL('image/jpeg', 0.85);
   return { media_type: 'image/jpeg', data: url.slice(url.indexOf(',') + 1) };
+}
+
+// ── Photos (private bucket, files at <book_id>/<random>.jpg) ─────────────────
+const PHOTO_MAX_SIDE = 1600;
+export const PHOTO_MAX_INPUT = 30 * 1024 * 1024;
+
+/** Resizes to at most 1600 px and re-encodes as JPEG. Drawing to a canvas also drops the
+ *  file's metadata, including any GPS location. */
+export async function shrinkPhoto(file: File): Promise<Blob> {
+  if (file.size > PHOTO_MAX_INPUT) throw new Error('That file is too large (over 30 MB).');
+  let bmp: ImageBitmap;
+  try { bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }); }
+  catch { throw new Error('Couldn’t read this image. Try a JPEG or PNG (some HEIC photos can’t be opened in this browser).'); }
+  const k = Math.min(1, PHOTO_MAX_SIDE / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas');
+  c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+  const ctx = c.getContext('2d')!;
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+  ctx.drawImage(bmp, 0, 0, c.width, c.height);
+  bmp.close();
+  return new Promise((ok, fail) => c.toBlob(b => (b ? ok(b) : fail(new Error('Couldn’t compress this image.'))), 'image/jpeg', 0.82));
+}
+
+export async function uploadPhoto(bookId: string, blob: Blob): Promise<string> {
+  const path = `${bookId}/${crypto.randomUUID()}.jpg`;
+  const { error } = await sb.storage.from(PHOTO_BUCKET).upload(path, blob, { contentType: 'image/jpeg', cacheControl: '31536000', upsert: false });
+  if (error) throw new Error(`Photo upload failed: ${error.message}`);
+  return path;
+}
+
+/** Best effort: a leftover file only costs storage. */
+export function removePhotos(paths: (string | null | undefined)[]) {
+  const list = paths.filter((p): p is string => !!p);
+  if (list.length) void sb.storage.from(PHOTO_BUCKET).remove(list).then(({ error }) => { if (error) console.warn('Couldn’t remove photos:', error.message); });
+}
+
+// ── Trash ────────────────────────────────────────────────────────────────────
+export interface TrashRow { id: string; title: string; deleted_at: string; image_path: string | null }
+
+export async function setDeleted(id: string, deleted: boolean): Promise<void> {
+  const { data, error } = await sb.from('recipes').update({ deleted_at: deleted ? new Date().toISOString() : null }).eq('id', id).select('id');
+  if (error) throw error;
+  if (!data?.length) throw new Error('You can’t change recipes in this book.');
+}
+
+export async function loadTrash(bookId: string): Promise<TrashRow[]> {
+  const { data, error } = await sb.from('recipes').select('id,title,deleted_at,image_path')
+    .eq('book_id', bookId).not('deleted_at', 'is', null).order('deleted_at', { ascending: false });
+  if (error) throw error;
+  return data as TrashRow[];
+}
+
+/** Permanently deletes one recipe from the trash (owner only) and its photo. */
+export async function purgeRecipe(r: TrashRow): Promise<void> {
+  const { data, error } = await sb.from('recipes').delete().eq('id', r.id).not('deleted_at', 'is', null).select('id');
+  if (error) throw error;
+  if (!data?.length) throw new Error('Only the book’s owner can delete recipes forever.');
+  removePhotos([r.image_path]);
+}
+
+export async function emptyTrash(bookId: string): Promise<number> {
+  const { data, error } = await sb.from('recipes').delete().eq('book_id', bookId).not('deleted_at', 'is', null).select('image_path');
+  if (error) throw error;
+  removePhotos((data ?? []).map(d => d.image_path as string | null));
+  return data?.length ?? 0;
+}
+
+// ── People (owner only; RLS enforces it) ─────────────────────────────────────
+export type MemberRole = 'viewer' | 'editor';
+export interface Member { email: string; role: MemberRole }
+export const validEmail = (e: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+
+export async function listMembers(bookId: string): Promise<Member[]> {
+  const { data, error } = await sb.from('book_members').select('email,role').eq('book_id', bookId).order('added_at');
+  if (error) throw error;
+  return data as Member[];
+}
+export async function addMember(bookId: string, email: string, role: MemberRole): Promise<void> {
+  const { error } = await sb.from('book_members').upsert({ book_id: bookId, email: email.trim().toLowerCase(), role });
+  if (error) throw error;
+}
+export async function setMemberRole(bookId: string, email: string, role: MemberRole): Promise<void> {
+  const { error } = await sb.from('book_members').update({ role }).eq('book_id', bookId).eq('email', email);
+  if (error) throw error;
+}
+export async function removeMember(bookId: string, email: string): Promise<void> {
+  const { error } = await sb.from('book_members').delete().eq('book_id', bookId).eq('email', email);
+  if (error) throw error;
 }

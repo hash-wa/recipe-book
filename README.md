@@ -102,8 +102,9 @@ It uses the same Supabase project, sign-in and book as the classic app, and both
 When the new app saves a recipe, it also writes the plain ingredient and step text the classic
 app reads. If a recipe is later edited in the classic app, the new app marks it
 **Edited in the classic app** and offers to redo its steps. **Convert my recipes** converts
-the existing recipes in one go and leaves their original text unchanged. Sharing, trash and
-photo uploads are still done in the classic app for now.
+the existing recipes in one go and leaves their original text unchanged. **Book settings** (⚙ in
+the library) has sharing and the trash; photos are added in the editor. The classic app shows a banner
+pointing to the new one; the only thing left there is the one-time CSV import from Google Sheets.
 
 | Path | What it is |
 | --- | --- |

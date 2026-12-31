@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { app, canEdit, go, toast } from '../lib/state.svelte';
-  import { EditConflict, saveRecipe } from '../lib/data';
+  import { EditConflict, removePhotos, saveRecipe, setDeleted, shrinkPhoto, uploadPhoto, type Draft } from '../lib/data';
   import { cleanLinks, recipeLinks, deriveIngredients, emptyStep, fromLegacy, moveIngredient, moveStep, removeStep, validateRecipe, type StructuredRecipe } from '../lib/model';
   import StepCard from './StepCard.svelte';
 
@@ -24,6 +24,46 @@
   let links = $state<string[]>(startLinks.length ? [...startLinks] : ['']);
   let badLinks = $state<string[]>([]);
   let base = row?.updated_at ?? null;                 // for edit-conflict detection
+
+  // Photo: a newly picked (shrunk) file, or the saved one removed; uploaded only when saving.
+  const savedPath = row?.image_path ?? null;
+  let photo = $state<{ file: Blob | null; preview: string; removed: boolean; preparing: boolean }>({ file: null, preview: '', removed: false, preparing: false });
+  const shownPhoto = $derived(photo.file ? photo.preview : photo.removed || !row ? '' : app.photos.get(row.id) ?? '');
+  let photoInput = $state<HTMLInputElement>();
+  async function pickPhoto(e: Event) {
+    const f = (e.currentTarget as HTMLInputElement).files?.[0];
+    (e.currentTarget as HTMLInputElement).value = '';
+    if (!f) return;
+    photo.preparing = true;
+    try {
+      const blob = await shrinkPhoto(f);
+      if (photo.preview) URL.revokeObjectURL(photo.preview);
+      photo = { file: blob, preview: URL.createObjectURL(blob), removed: false, preparing: false };
+      dirty = true;
+    } catch (err) { photo.preparing = false; toast((err as Error).message, 'error'); }
+  }
+  function dropPhoto() {
+    if (photo.preview) URL.revokeObjectURL(photo.preview);
+    photo = { file: null, preview: '', removed: !!row && !!app.photos.get(row.id), preparing: false };
+    dirty = true;
+  }
+  onMount(() => () => { if (photo.preview) URL.revokeObjectURL(photo.preview); });
+
+  async function moveToTrash() {
+    if (!id || !row) return;
+    const rid = id, title = row.title;            // the Undo runs after this editor is gone
+    const refresh = onsaved;
+    try {
+      await setDeleted(rid, true);
+      dirty = false;
+      await onsaved();
+      go('#/');
+      toast(`“${title}” moved to the trash`, 'ok', { label: 'Undo', run: async () => {
+        try { await setDeleted(rid, false); await refresh(); toast(`“${title}” restored`); }
+        catch (e) { toast((e as Error).message, 'error'); }
+      } });
+    } catch (e) { toast((e as Error).message, 'error'); }
+  }
   const warnings = fromDraft?.warnings ?? [];
   const usedLegacy = !fromDraft && !!row && !row.structured;
 
@@ -60,18 +100,26 @@
     if (!cleaned.ok) { errors = cleaned.errors; scrollTo({ top: 0, behavior: 'smooth' }); return; }
     errors = [];
     saving = true;
+    let uploaded: string | null = null;
     try {
+      let photoChange: Draft['photo'];
+      if (photo.file) photoChange = { image_path: (uploaded = await uploadPhoto(app.book.id, photo.file)), image_url: null };
+      else if (photo.removed) photoChange = { image_path: null, image_url: null };
       const saved = await saveRecipe(app.book.id, {
         recipe: cleaned.recipe,
         tags: [...new Set(tags.split(',').map(t => t.trim().toLowerCase()).filter(Boolean))],
-        links: lk.links
+        links: lk.links,
+        photo: photoChange
       }, id, force ? null : base);
+      uploaded = null;
+      if (photoChange && savedPath && savedPath !== photoChange.image_path) removePhotos([savedPath]);
       dirty = false;
       conflict = false;
       await onsaved();
       toast(id ? 'Saved' : 'Recipe added');
       go(`#/r/${saved}`);
     } catch (e) {
+      if (uploaded) removePhotos([uploaded]);      // the save failed: don't leave the new file behind
       if (e instanceof EditConflict) conflict = true;
       else toast((e as Error).message, 'error');
     } finally {
@@ -117,6 +165,21 @@
   {/if}
 
   <label class="field"><span>Title</span><input class="input big" bind:value={recipe.title} placeholder="Blueberry Muffins" /></label>
+
+  <div class="field">
+    <span>Photo</span>
+    <div class="photo">
+      {#if shownPhoto}<img src={shownPhoto} alt="" />{:else}<div class="ph" aria-hidden="true">📷</div>{/if}
+      <div class="photo-btns">
+        <button type="button" class="btn small" onclick={() => photoInput?.click()} disabled={photo.preparing || !canEdit()}>
+          {photo.preparing ? 'Preparing…' : shownPhoto ? 'Replace photo' : 'Add a photo'}
+        </button>
+        {#if shownPhoto}<button type="button" class="btn ghost small danger" onclick={dropPhoto} disabled={!canEdit()}>Remove</button>{/if}
+        {#if photo.file || photo.removed}<span class="small muted">Saved when you save the recipe.</span>{/if}
+      </div>
+    </div>
+    <input bind:this={photoInput} type="file" accept="image/jpeg,image/png,image/webp,image/heic" hidden onchange={pickPhoto} />
+  </div>
   <div class="two">
     <label class="field"><span>Makes</span>
       <span class="row">
@@ -176,6 +239,9 @@
     {#if badLinks.length}<p class="small err" role="alert">Not a web link: {badLinks.join(', ')}</p>{/if}
     <button type="button" class="btn ghost small add-link" onclick={() => { links.push(''); dirty = true; }}>+ Add another link</button>
   </fieldset>
+  {#if id && row && canEdit()}
+    <div class="trash-row"><button type="button" class="btn ghost small danger" onclick={moveToTrash}>🗑 Move to trash</button></div>
+  {/if}
 </main>
 
 <div class="bottombar"><div>
@@ -183,6 +249,10 @@
 </div></div>
 
 <style>
+  .photo { display: flex; gap: 12px; align-items: center; }
+  .photo img, .ph { width: 96px; height: 72px; border-radius: 12px; object-fit: cover; flex: none; background: var(--soft); display: grid; place-items: center; font-size: 24px; }
+  .photo-btns { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .trash-row { padding-top: 8px; border-top: 1px solid var(--line); }
   .links { border: none; padding: 0; margin: 0; min-width: 0; display: grid; gap: 6px; }
   .links legend { padding: 0; margin-bottom: 4px; font-size: 13px; font-weight: 600; color: var(--muted); }
   .link-row { display: flex; gap: 6px; align-items: center; }

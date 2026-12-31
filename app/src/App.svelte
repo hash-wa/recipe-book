@@ -7,6 +7,7 @@
   import Editor from './components/Editor.svelte';
   import CookMode from './components/CookMode.svelte';
   import MealPlan from './components/MealPlan.svelte';
+  import BookSettings from './components/BookSettings.svelte';
   import AddRecipe from './components/AddRecipe.svelte';
   import ConvertAll from './components/ConvertAll.svelte';
 
@@ -92,6 +93,8 @@
   {#key route.current}
     {#if route.current.name === 'recipe'}
       <RecipeView id={route.current.id} />
+    {:else if route.current.name === 'book'}
+      <BookSettings onchanged={refresh} />
     {:else if route.current.name === 'meal'}
       <MealPlan ids={route.current.ids} />
     {:else if route.current.name === 'cook'}
@@ -111,12 +114,17 @@
 {/if}
 
 {#if app.toast}
-  <div class={['toast', { error: app.toast.kind === 'error' }]} role="status" aria-live="polite">{app.toast.text}</div>
+  <div class={['toast', { error: app.toast.kind === 'error' }]} role="status" aria-live="polite">
+    {app.toast.text}
+    {#if app.toast.action}<button class="undo" onclick={() => { const a = app.toast?.action; app.toast = null; a?.run(); }}>{app.toast.action.label}</button>{/if}
+  </div>
 {/if}
 
 <style>
   .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 20;
     background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 12px; font-size: 14px; max-width: calc(100vw - 32px); box-shadow: 0 6px 20px rgba(0,0,0,.18); }
   .toast.error { background: var(--red); }
+  .toast { display: flex; align-items: center; gap: 12px; }
+  .undo { background: none; border: 0; color: #9FD3B5; font: inherit; font-weight: 700; cursor: pointer; padding: 4px; }
   code { background: var(--soft); padding: 1px 5px; border-radius: 5px; font-size: 14px; }
 </style>
