@@ -11,7 +11,7 @@
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
   --cream:#FDFAF5;--warm-white:#FAF7F0;--tan:#E8E0CC;--brown:#5C4A2A;
-  --dark-brown:#2E2416;--accent:#C2673A;--accent-hover:#A8552E;--muted:#8A7A62;
+  --dark-brown:#2E2416;--accent:#C2673A;--accent-hover:#A8552E;--accent-light:#F6E6DC;--muted:#8A7A62;
   --tag-bg:#EDE8DF;--card-shadow:0 2px 16px rgba(44,36,22,0.08);--radius:12px;
   --danger:#B03030;--success:#2E6B3E;
 }
@@ -31,6 +31,7 @@ header p{color:#A89880;font-size:0.9rem;margin-top:0.4rem;position:relative;}
 #signin-screen p{font-size:0.92rem;color:var(--muted);max-width:340px;line-height:1.6;}
 .google-btn{display:flex;align-items:center;gap:0.75rem;padding:0.75rem 1.5rem;background:white;border:1.5px solid var(--tan);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:0.95rem;color:var(--dark-brown);cursor:pointer;transition:box-shadow 0.2s,border-color 0.2s;font-weight:500;}
 .google-btn:hover{border-color:var(--accent);box-shadow:var(--card-shadow);}
+.config-warning{background:#FFF8E0;color:#7A5A00;padding:0.75rem 1rem;border-radius:8px;font-size:0.85rem;max-width:420px;line-height:1.5;}
 
 /* ── CONTROLS ── */
 .controls{background:var(--warm-white);border-bottom:1px solid var(--tan);padding:0.85rem 1.25rem;display:flex;gap:0.6rem;align-items:center;flex-wrap:wrap;position:sticky;top:0;z-index:100;}
@@ -83,7 +84,8 @@ select{padding:0.55rem 1.8rem 0.55rem 0.75rem;border:1.5px solid var(--tan);bord
 .card-source{font-size:0.75rem;color:var(--muted);}
 .card-source a{color:var(--accent);text-decoration:none;}
 .card-edit-btn{position:absolute;bottom:0.75rem;right:0.75rem;width:30px;height:30px;border-radius:50%;background:white;border:1.5px solid var(--tan);cursor:pointer;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity 0.15s,border-color 0.15s;color:var(--muted);}
-.card:hover .card-edit-btn{opacity:1;}
+.card:hover .card-edit-btn,.card:focus-within .card-edit-btn{opacity:1;}
+@media(hover:none){.card-edit-btn{opacity:1;}}
 .card-edit-btn:hover{border-color:var(--accent);color:var(--accent);}
 
 /* ── STATE SCREENS ── */
@@ -109,7 +111,6 @@ select{padding:0.55rem 1.8rem 0.55rem 0.75rem;border:1.5px solid var(--tan);bord
 .modal-meta{font-size:0.82rem;color:var(--muted);margin-bottom:1.25rem;display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;}
 .modal-meta a{color:var(--accent);text-decoration:none;}
 .modal-meta a:hover{text-decoration:underline}
-.modal-actions{display:flex;gap:0.5rem;margin-bottom:1.25rem;}
 .modal-section{margin-bottom:1.25rem}
 .modal-section h3{font-size:0.75rem;font-weight:500;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);margin-bottom:0.65rem;padding-bottom:0.45rem;border-bottom:1px solid var(--tan);}
 .ingredients-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:0.3rem;}
@@ -122,7 +123,6 @@ select{padding:0.55rem 1.8rem 0.55rem 0.75rem;border:1.5px solid var(--tan);bord
 
 /* ── EDIT / ADD FORM MODAL ── */
 #form-overlay{z-index:1100;}
-#form-modal{max-width:680px;}
 .form-header{padding:1.25rem 1.5rem;border-bottom:1px solid var(--tan);display:flex;align-items:center;justify-content:space-between;}
 .form-header h2{font-family:'Playfair Display',serif;font-size:1.3rem;color:var(--dark-brown);}
 .form-body{padding:1.5rem;display:flex;flex-direction:column;gap:1rem;max-height:75vh;overflow-y:auto;}
@@ -133,7 +133,7 @@ select{padding:0.55rem 1.8rem 0.55rem 0.75rem;border:1.5px solid var(--tan);bord
 .form-group input,.form-group textarea,.form-group select{padding:0.6rem 0.75rem;border:1.5px solid var(--tan);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:0.88rem;color:var(--dark-brown);outline:none;transition:border-color 0.2s;background:white;width:100%;}
 .form-group input:focus,.form-group textarea:focus{border-color:var(--accent)}
 .form-group textarea{resize:vertical;min-height:100px;line-height:1.5;}
-.form-group small{font-size:0.76rem;color:var(--muted);line-height:1.4;}
+.form-group small,.form-body small{font-size:0.76rem;color:var(--muted);line-height:1.4;}
 
 /* ── TAG AUTOCOMPLETE ── */
 .tag-input-wrap{position:relative;}
@@ -153,6 +153,7 @@ select{padding:0.55rem 1.8rem 0.55rem 0.75rem;border:1.5px solid var(--tan);bord
 .tag-new-badge{font-size:0.7rem;padding:0.1rem 0.4rem;border-radius:4px;background:var(--accent);color:white;}
 .form-footer{padding:1rem 1.5rem;border-top:1px solid var(--tan);display:flex;gap:0.6rem;justify-content:flex-end;align-items:center;}
 .btn{padding:0.6rem 1.2rem;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:0.88rem;font-weight:500;cursor:pointer;border:1.5px solid transparent;transition:all 0.15s;}
+.btn-sm{padding:0.3rem 0.75rem;font-size:0.8rem;}
 .btn-primary{background:var(--accent);color:white;border-color:var(--accent);}
 .btn-primary:hover{background:var(--accent-hover);}
 .btn-primary:disabled{opacity:0.6;cursor:not-allowed;}
@@ -168,6 +169,18 @@ select{padding:0.55rem 1.8rem 0.55rem 0.75rem;border:1.5px solid var(--tan);bord
 .scrape-status.success{display:block;background:#E8F5E8;color:var(--success);}
 .scrape-status.error{display:block;background:#FDF0F0;color:var(--danger);}
 
+/* ── MANAGE MODAL ── */
+#manage-overlay{z-index:1100;}
+.sub-h{font-size:0.75rem;font-weight:500;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);margin-bottom:0.65rem;padding-bottom:0.45rem;border-bottom:1px solid var(--tan);}
+.manage-section{display:flex;flex-direction:column;gap:0.6rem;}
+.member-row{display:flex;align-items:center;gap:0.5rem;font-size:0.88rem;}
+.member-row span{flex:1;overflow:hidden;text-overflow:ellipsis;}
+.member-row select{padding:0.3rem 1.6rem 0.3rem 0.6rem;font-size:0.8rem;}
+.member-add{display:flex;gap:0.5rem;flex-wrap:wrap;}
+.member-add input{flex:1;min-width:180px;padding:0.55rem 0.75rem;border:1.5px solid var(--tan);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:0.88rem;outline:none;}
+.member-add input:focus{border-color:var(--accent)}
+.muted{color:var(--muted);font-size:0.85rem;}
+
 /* ── TOAST ── */
 #toast{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%) translateY(20px);background:var(--dark-brown);color:white;padding:0.65rem 1.25rem;border-radius:8px;font-size:0.85rem;opacity:0;transition:opacity 0.2s,transform 0.2s;pointer-events:none;z-index:2000;display:flex;align-items:center;gap:0.75rem;}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto;}
@@ -177,7 +190,6 @@ select{padding:0.55rem 1.8rem 0.55rem 0.75rem;border:1.5px solid var(--tan);bord
 #toast-undo{background:none;border:1.5px solid rgba(255,255,255,0.5);border-radius:5px;color:white;font-family:'DM Sans',sans-serif;font-size:0.82rem;padding:0.2rem 0.6rem;cursor:pointer;white-space:nowrap;display:none;}
 #toast-undo:hover{background:rgba(255,255,255,0.15);}
 #toast-undo.visible{display:inline-block;}
-#toast-progress{position:absolute;bottom:0;left:0;height:3px;background:rgba(255,255,255,0.4);border-radius:0 0 8px 8px;width:100%;transform-origin:left;transition:transform linear;}
 
 .hidden{display:none!important;}
 @media(max-width:600px){
@@ -200,7 +212,10 @@ select{padding:0.55rem 1.8rem 0.55rem 0.75rem;border:1.5px solid var(--tan);bord
 <!-- SIGN-IN SCREEN -->
 <div id="signin-screen">
   <h2>Welcome back</h2>
-  <p>Sign in with Google to access your private recipe spreadsheet.</p>
+  <p>Sign in with Google to open your recipe book.</p>
+  <div id="config-warning" class="config-warning hidden">
+    Set <code>SUPABASE_URL</code> and <code>SUPABASE_ANON_KEY</code> near the top of the script in index.html (see the README).
+  </div>
   <button class="google-btn" id="signin-btn">
     <svg width="20" height="20" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
     Sign in with Google
@@ -212,20 +227,25 @@ select{padding:0.55rem 1.8rem 0.55rem 0.75rem;border:1.5px solid var(--tan);bord
   <div class="controls">
     <div class="search-wrap">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
-      <input type="text" id="search" placeholder="Search recipes or ingredients…">
+      <input type="text" id="search" placeholder="Search recipes, ingredients or steps…">
     </div>
     <select id="sort">
-      <option value="default">Sort: Default</option>
+      <option value="newest">Newest first</option>
+      <option value="oldest">Oldest first</option>
       <option value="az">A → Z</option>
       <option value="za">Z → A</option>
     </select>
-    <button class="icon-btn primary" id="add-btn" title="Add a new recipe">
+    <button class="icon-btn primary hidden" id="add-btn" title="Add a new recipe">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
       Add Recipe
     </button>
-    <button class="icon-btn" id="refresh-btn" title="Refresh from spreadsheet">
+    <button class="icon-btn" id="refresh-btn" title="Reload recipes">
       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
       Refresh
+    </button>
+    <button class="icon-btn hidden" id="manage-btn" title="Share and import">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+      Manage
     </button>
     <div class="user-chip" id="user-chip" style="display:none">
       <span id="user-name"></span>
@@ -260,7 +280,6 @@ select{padding:0.55rem 1.8rem 0.55rem 0.75rem;border:1.5px solid var(--tan);bord
       <button class="modal-close" id="form-close">✕</button>
     </div>
     <div class="form-body">
-      <!-- URL scraper row -->
       <div>
         <div class="url-row">
           <div class="form-group">
@@ -290,12 +309,11 @@ select{padding:0.55rem 1.8rem 0.55rem 0.75rem;border:1.5px solid var(--tan);bord
       <div class="form-group">
         <label>Tags</label>
         <div class="tag-input-wrap" id="tag-input-wrap">
-          <div class="tag-pills" id="tag-pills" onclick="document.getElementById('tag-type-input').focus()">
+          <div class="tag-pills" id="tag-pills">
             <input type="text" id="tag-type-input" class="tag-type-input" placeholder="Type a tag…" autocomplete="off">
           </div>
           <div class="tag-dropdown" id="tag-dropdown"></div>
         </div>
-        <input type="hidden" id="f-tags">
         <small>Type to search existing tags or create a new one. Press Enter or comma to add.</small>
       </div>
       <div class="form-group">
@@ -312,7 +330,38 @@ select{padding:0.55rem 1.8rem 0.55rem 0.75rem;border:1.5px solid var(--tan);bord
     <div class="form-footer">
       <button class="btn btn-danger hidden" id="f-delete-btn">Delete recipe</button>
       <button class="btn btn-secondary" id="f-cancel-btn">Cancel</button>
-      <button class="btn btn-primary" id="f-save-btn">Save to Sheet</button>
+      <button class="btn btn-primary" id="f-save-btn">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- MANAGE MODAL (owner only) -->
+<div class="modal-overlay" id="manage-overlay">
+  <div class="modal">
+    <div class="form-header">
+      <h2>Manage recipe book</h2>
+      <button class="modal-close" id="manage-close">✕</button>
+    </div>
+    <div class="form-body">
+      <section class="manage-section">
+        <h3 class="sub-h">People with access</h3>
+        <div id="members-list"></div>
+        <div class="member-add">
+          <input type="email" id="m-email" placeholder="friend@gmail.com">
+          <select id="m-role">
+            <option value="viewer">Can view</option>
+            <option value="editor">Can edit</option>
+          </select>
+          <button class="btn btn-primary" id="m-add-btn">Invite</button>
+        </div>
+        <small>They sign in with Google using this email. No email is sent, so let them know.</small>
+      </section>
+      <section class="manage-section">
+        <h3 class="sub-h">Import from Google Sheets</h3>
+        <small>In Google Sheets choose File → Download → Comma-separated values (.csv), then pick that file here. Recipes whose name is already in the book are skipped, so it is safe to run again.</small>
+        <input type="file" id="csv-input" accept=".csv,text/csv">
+        <div id="import-status" class="scrape-status"></div>
+      </section>
     </div>
   </div>
 </div>
@@ -320,208 +369,176 @@ select{padding:0.55rem 1.8rem 0.55rem 0.75rem;border:1.5px solid var(--tan);bord
 <!-- TOAST -->
 <div id="toast">
   <span id="toast-msg"></span>
-  <button id="toast-undo" onclick="undoDelete()">Undo</button>
-  <div id="toast-progress"></div>
+  <button id="toast-undo">Undo</button>
 </div>
 
-<script src="https://accounts.google.com/gsi/client" async defer></script>
-<script src="https://apis.google.com/js/api.js" async defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 // ── CONFIG ────────────────────────────────────────────────────────────────────
-const CLIENT_ID  = '1052390457297-2apdv1m4cfdd730legvotk8k9stopmqg.apps.googleusercontent.com';
-const SHEET_ID   = '1u-KWjdJA1B5aYH_8ZKPlZyaxliK87TrxUICADWnq80Y';
-const SCOPES     = 'https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/drive.file email profile';
-const TOKEN_KEY  = 'rb_token';
-const EXPIRY_KEY = 'rb_expiry';
-const SHEET_NAME = 'Sheet1';
+// From Supabase dashboard → Project Settings → API. The anon/publishable key is
+// meant to be public: row-level security in supabase/schema.sql guards the data.
+const SUPABASE_URL      = 'https://YOUR-PROJECT-REF.supabase.co';
+const SUPABASE_ANON_KEY = 'YOUR-ANON-KEY';
+
+const configured = !SUPABASE_URL.includes('YOUR-') && !SUPABASE_ANON_KEY.includes('YOUR-');
+const sb = configured && window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
 // ── STATE ─────────────────────────────────────────────────────────────────────
-let RECIPES      = [];
-let activeTags   = new Set();   // multi-tag filter
-let searchQuery  = '';
-let sortMode     = 'default';
-let tokenClient;
-let accessToken  = null;
-let editingIdx   = null;        // null = adding new, number = editing existing
-let colMap       = {};          // column name → index
+let user        = null;
+let BOOK        = null;     // { id, name, owner_id }
+let ROLE        = null;     // 'owner' | 'editor' | 'viewer'
+let RECIPES     = [];
+let activeTags  = new Set();
+let searchQuery = '';
+let sortMode    = 'newest';
+let editingId   = null;     // null = adding new
 
-// ── TOKEN PERSISTENCE ─────────────────────────────────────────────────────────
-function saveToken(t, exp) {
-  localStorage.setItem(TOKEN_KEY,  t);
-  localStorage.setItem(EXPIRY_KEY, (Date.now() + (exp - 60) * 1000).toString());
+const $ = id => document.getElementById(id);
+const canEdit = () => ROLE === 'owner' || ROLE === 'editor';
+
+// ── HELPERS ───────────────────────────────────────────────────────────────────
+const ESC_MAP = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+const esc     = s => String(s ?? '').replace(/[&<>"']/g, c => ESC_MAP[c]);
+const safeUrl = u => /^https?:\/\//i.test((u || '').trim()) ? u.trim() : '';
+const plural  = (n, w) => `${n} ${w}${n !== 1 ? 's' : ''}`;
+const lines   = text => text.split('\n').map(l => l.trim()).filter(Boolean);
+
+function fromRow(r) {
+  return {
+    id: r.id,
+    title: r.title,
+    source: r.source_url || '',
+    image: r.image_url || '',
+    tags: r.tags || [],
+    ingredients: r.ingredients || [],
+    steps: r.steps || [],
+    createdAt: r.created_at
+  };
 }
-function loadToken() {
-  const t = localStorage.getItem(TOKEN_KEY);
-  const e = parseInt(localStorage.getItem(EXPIRY_KEY) || '0');
-  return (t && Date.now() < e) ? t : null;
+
+function setGrid(html) { $('grid').innerHTML = html; }
+function loadingScreen(msg = 'Fetching your recipes…') {
+  setGrid(`<div class="state-screen"><div class="spinner"></div><p>${esc(msg)}</p></div>`);
 }
-function clearToken() {
-  localStorage.removeItem(TOKEN_KEY);
-  localStorage.removeItem(EXPIRY_KEY);
+function errorScreen(title, detail) {
+  setGrid(`<div class="state-screen"><p>⚠️ ${esc(title)}</p><small>${esc(detail)}</small></div>`);
 }
 
 // ── AUTH ──────────────────────────────────────────────────────────────────────
-function initGIS() {
-  tokenClient = google.accounts.oauth2.initTokenClient({
-    client_id: CLIENT_ID,
-    scope: SCOPES,
-    callback: async (resp) => {
-      if (resp.error) { showToast('Sign-in failed: ' + resp.error, 'error'); return; }
-      accessToken = resp.access_token;
-      saveToken(accessToken, resp.expires_in || 3600);
-      showApp();
-      await fetchRecipes();
-    }
-  });
-
-  // Try saved token first
-  const saved = loadToken();
-  if (saved) {
-    accessToken = saved;
-    showApp();
-    fetchRecipes();
-  } else {
-    // Silent re-auth — no popup if user is still signed into Google
-    silentAuth();
-  }
-}
-
-function silentAuth() {
-  if (!tokenClient) return;
-  try {
-    tokenClient.requestAccessToken({ prompt: '' });
-  } catch {
-    // Silent auth not possible — show sign-in screen
-  }
+function showSignIn() {
+  user = null; BOOK = null; ROLE = null; RECIPES = [];
+  $('app-screen').classList.add('hidden');
+  $('signin-screen').classList.remove('hidden');
+  $('user-chip').style.display = 'none';
+  $('header-sub').textContent = 'Sign in to load your recipes';
 }
 
 function showApp() {
-  document.getElementById('signin-screen').classList.add('hidden');
-  document.getElementById('app-screen').classList.remove('hidden');
+  $('signin-screen').classList.add('hidden');
+  $('app-screen').classList.remove('hidden');
 }
 
-document.getElementById('signin-btn').addEventListener('click', () => {
-  if (!tokenClient) { showToast('Still loading — please wait a moment', 'error'); return; }
-  tokenClient.requestAccessToken({ prompt: 'select_account' });
-});
-
-document.getElementById('signout-btn').addEventListener('click', () => {
-  if (accessToken) google.accounts.oauth2.revoke(accessToken, () => {});
-  accessToken = null;
-  clearToken();
-  RECIPES = [];
-  document.getElementById('app-screen').classList.add('hidden');
-  document.getElementById('signin-screen').classList.remove('hidden');
-  document.getElementById('user-chip').style.display = 'none';
-  document.getElementById('header-sub').textContent = 'Sign in to load your recipes';
-});
-
-async function loadUserInfo() {
-  try {
-    const res = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
-      headers: { Authorization: `Bearer ${accessToken}` }
-    });
-    const u = await res.json();
-    const name  = u.given_name || u.name || u.email || 'You';
-    const email = u.email || '';
-    document.getElementById('user-name').textContent = name;
-    document.getElementById('user-chip').style.display = 'flex';
-    document.getElementById('header-sub').textContent =
-      `${RECIPES.length} recipe${RECIPES.length !== 1 ? 's' : ''} · ${email}`;
-  } catch {}
+async function onSession(session) {
+  const nextUser = session?.user || null;
+  if (!nextUser) { showSignIn(); return; }
+  if (user && user.id === nextUser.id && BOOK) return;   // token refresh / tab refocus
+  user = nextUser;
+  showApp();
+  const meta = user.user_metadata || {};
+  $('user-name').textContent = (meta.full_name || meta.name || '').split(' ')[0] || user.email;
+  $('user-chip').style.display = 'flex';
+  await loadBook();
 }
 
-// ── FETCH FROM SHEET ──────────────────────────────────────────────────────────
+$('signin-btn').addEventListener('click', async () => {
+  if (!sb) { $('config-warning').classList.remove('hidden'); return; }
+  const { error } = await sb.auth.signInWithOAuth({
+    provider: 'google',
+    options: { redirectTo: location.origin + location.pathname, queryParams: { prompt: 'select_account' } }
+  });
+  if (error) showToast('Sign-in failed: ' + error.message, 'error');
+});
+
+$('signout-btn').addEventListener('click', async () => {
+  await sb.auth.signOut();
+  showSignIn();
+});
+
+// ── BOOK ──────────────────────────────────────────────────────────────────────
+async function loadBook() {
+  loadingScreen('Opening your recipe book…');
+  const { data, error } = await sb.from('books').select('id,name,owner_id').order('created_at');
+  if (error) { errorScreen("Couldn't open the recipe book", error.message); return; }
+
+  BOOK = data.find(b => b.owner_id === user.id) || data[0] || null;
+  if (!BOOK) { noBookScreen(); return; }
+
+  if (BOOK.owner_id === user.id) {
+    ROLE = 'owner';
+  } else {
+    const { data: role, error: rErr } = await sb.rpc('book_role', { b: BOOK.id });
+    if (rErr) { errorScreen("Couldn't check your access", rErr.message); return; }
+    ROLE = role;
+  }
+  $('add-btn').classList.toggle('hidden', !canEdit());
+  $('manage-btn').classList.toggle('hidden', ROLE !== 'owner');
+  await fetchRecipes();
+}
+
+function noBookScreen() {
+  $('add-btn').classList.add('hidden');
+  $('manage-btn').classList.add('hidden');
+  $('header-sub').textContent = user.email;
+  $('count-badge').textContent = '';
+  setGrid(`<div class="state-screen">
+    <div style="font-size:2.5rem">📖</div>
+    <p>No recipe book yet</p>
+    <small>You're signed in as <strong>${esc(user.email)}</strong>.<br><br>
+      If someone shared their recipe book with you, ask them to invite this email.
+      Otherwise, start your own.</small>
+    <div style="display:flex;gap:0.75rem;margin-top:0.5rem;flex-wrap:wrap;justify-content:center">
+      <button class="btn btn-primary" id="create-book-btn">Create my recipe book</button>
+      <button class="btn btn-secondary" id="switch-account-btn">↩ Switch account</button>
+    </div>
+  </div>`);
+  $('create-book-btn').addEventListener('click', async () => {
+    const { error } = await sb.from('books').insert({ name: 'My Recipe Book' });
+    if (error) { showToast(error.message, 'error'); return; }
+    await loadBook();
+  });
+  $('switch-account-btn').addEventListener('click', () => $('signout-btn').click());
+}
+
+// ── FETCH RECIPES ─────────────────────────────────────────────────────────────
 async function fetchRecipes() {
-  const grid = document.getElementById('grid');
-  const btn  = document.getElementById('refresh-btn');
+  if (!BOOK) return;
+  const btn = $('refresh-btn');
   btn.classList.add('spinning');
-  grid.innerHTML = `<div class="state-screen"><div class="spinner"></div><p>Fetching your recipes…</p></div>`;
-
-  const url = `https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values/${encodeURIComponent(SHEET_NAME + '!A:F')}`;
+  if (!RECIPES.length) loadingScreen();
   try {
-    const res = await apiFetch(url);
-    const data = await res.json();
-    const rows = data.values || [];
-    if (rows.length < 2) throw new Error('No recipe rows found in the sheet.');
-
-    const headers = rows[0].map(h => h.trim().toLowerCase());
-    const col = name => headers.findIndex(h => h.includes(name));
-    colMap = { name: col('recipe'), source: col('source'), ing: col('ingredient'), tags: col('tag'), img: col('image') };
-
-    RECIPES = [];
-    for (let i = 1; i < rows.length; i++) {
-      const row = rows[i];
-      const get = idx => (idx >= 0 && idx < row.length) ? row[idx].trim() : '';
-      const name = get(colMap.name);
-      if (!name) continue;
-      const { ingredients, steps } = parseContent(get(colMap.ing));
-      RECIPES.push({
-        rowIndex: i + 1,   // 1-based sheet row
-        title:    name,
-        source:   get(colMap.source),
-        image:    get(colMap.img).replace(/&amp;/g, '&').split('?auto=')[0],
-        tags:     get(colMap.tags).split(',').map(t => t.trim()).filter(Boolean),
-        ingredients,
-        steps
-      });
-    }
-
-    await loadUserInfo();
+    const { data, error } = await sb.from('recipes')
+      .select('id,title,source_url,image_url,tags,ingredients,steps,created_at')
+      .eq('book_id', BOOK.id)
+      .is('deleted_at', null)
+      .order('created_at', { ascending: true });
+    if (error) throw error;
+    RECIPES = data.map(fromRow);
+    updateHeader();
     buildTagFilters();
     render();
   } catch (e) {
-    if (e instanceof AccessDeniedError) {
-      grid.innerHTML = `<div class="state-screen">
-        <div style="font-size:2.5rem">🔒</div>
-        <p>Access denied</p>
-        <small>
-          <strong>${e.email}</strong> does not have permission to view this recipe book.<br><br>
-          To get access, ask the owner to share the spreadsheet with your Google account,
-          or sign in with a different account.
-        </small>
-        <div style="display:flex;gap:0.75rem;margin-top:0.5rem">
-          <button class="btn btn-secondary" onclick="document.getElementById('signout-btn').click()">
-            ↩ Switch account
-          </button>
-        </div>
-      </div>`;
-      document.getElementById('header-sub').textContent = 'Access denied for ' + e.email;
-    } else {
-      grid.innerHTML = `<div class="state-screen"><p>⚠️ Couldn't load recipes</p><small>${e.message}</small></div>`;
-    }
+    errorScreen("Couldn't load recipes", e.message);
   } finally {
     btn.classList.remove('spinning');
   }
 }
 
-// ── API FETCH WRAPPER (handles 401) ───────────────────────────────────────────
-async function apiFetch(url, options = {}) {
-  const res = await fetch(url, {
-    ...options,
-    headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json', ...(options.headers || {}) }
-  });
-  if (res.status === 401) {
-    clearToken();
-    accessToken = null;
-    tokenClient.requestAccessToken({ prompt: 'select_account' });
-    throw new Error('Session expired — please sign in again.');
-  }
-  if (res.status === 403) {
-    const email = document.getElementById('user-name').textContent || 'your account';
-    throw new AccessDeniedError(email);
-  }
-  return res;
+function updateHeader() {
+  const who = ROLE === 'owner' ? user.email : `Shared with you · ${ROLE === 'editor' ? 'can edit' : 'view only'}`;
+  $('header-sub').textContent = `${plural(RECIPES.length, 'recipe')} · ${who}`;
 }
 
-class AccessDeniedError extends Error {
-  constructor(email) {
-    super('access_denied');
-    this.email = email;
-  }
-}
-
-// ── PARSE INGREDIENTS + STEPS ─────────────────────────────────────────────────
+// ── LEGACY SHEET CELL PARSER (used by CSV import) ─────────────────────────────
 function parseContent(raw) {
   const ingredients = [], steps = [];
   if (!raw) return { ingredients, steps };
@@ -543,49 +560,98 @@ function parseContent(raw) {
   return { ingredients, steps };
 }
 
-function serializeContent(ingredients, steps) {
-  const ingText  = ingredients.filter(Boolean).join('\n');
-  const stepText = steps.filter(Boolean).map((s, i) => `${i + 1}. ${s}`).join('\n');
-  return `[INGREDIENTS]\n${ingText}\n\n[STEPS]\n${stepText}`;
+// RFC 4180-style CSV parser (handles quoted cells with commas and newlines)
+function parseCSV(text) {
+  const rows = [];
+  let row = [], field = '', quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quoted) {
+      if (c === '"') {
+        if (text[i + 1] === '"') { field += '"'; i++; }
+        else quoted = false;
+      } else field += c;
+    } else if (c === '"') {
+      quoted = true;
+    } else if (c === ',') {
+      row.push(field); field = '';
+    } else if (c === '\n' || c === '\r') {
+      if (c === '\r' && text[i + 1] === '\n') i++;
+      row.push(field); rows.push(row);
+      row = []; field = '';
+    } else field += c;
+  }
+  if (field || row.length) { row.push(field); rows.push(row); }
+  return rows.filter(r => r.some(cell => cell.trim()));
+}
+
+function sheetRowsToRecipes(rows, bookId, existingTitles) {
+  const headers = rows[0].map(h => h.trim().toLowerCase());
+  const col = name => headers.findIndex(h => h.includes(name));
+  const cm  = { date: col('date'), name: col('recipe'), source: col('source'), ing: col('ingredient'), tags: col('tag'), img: col('image') };
+  if (cm.name < 0) throw new Error('Could not find a "Recipe Name" column in the first row.');
+
+  const seen = new Set(existingTitles.map(t => t.toLowerCase()));
+  const out = [];
+  let skipped = 0;
+  for (const row of rows.slice(1)) {
+    const get = idx => (idx >= 0 && idx < row.length) ? row[idx].trim() : '';
+    const title = get(cm.name);
+    if (!title) continue;
+    if (seen.has(title.toLowerCase())) { skipped++; continue; }
+    seen.add(title.toLowerCase());
+    const { ingredients, steps } = parseContent(get(cm.ing));
+    const date = new Date(get(cm.date));
+    out.push({
+      book_id: bookId,
+      title,
+      source_url: safeUrl(get(cm.source)) || null,
+      image_url: safeUrl(get(cm.img).replace(/&amp;/g, '&').split('?auto=')[0]) || null,
+      tags: get(cm.tags).split(',').map(t => t.trim()).filter(Boolean),
+      ingredients,
+      steps,
+      ...(isNaN(date) ? {} : { created_at: date.toISOString() })
+    });
+  }
+  return { recipes: out, skipped };
 }
 
 // ── TAG FILTERS (multi-select) ────────────────────────────────────────────────
 function buildTagFilters() {
-  const allTags = [...new Set(RECIPES.flatMap(r => r.tags))].sort();
-  const container = document.getElementById('tag-filters');
+  const allTags = [...new Set(RECIPES.flatMap(r => r.tags))].sort((a, b) => a.localeCompare(b));
+  for (const t of [...activeTags]) if (!allTags.includes(t)) activeTags.delete(t);
+  const container = $('tag-filters');
   container.innerHTML = '<label>Filter:</label>' +
     `<button class="tag-btn all-btn${activeTags.size === 0 ? ' active' : ''}" data-tag="__all__">All</button>` +
-    allTags.map(t =>
-      `<button class="tag-btn${activeTags.has(t) ? ' active' : ''}" data-tag="${t}">${t}</button>`
-    ).join('');
-
-  container.querySelectorAll('.tag-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const t = btn.dataset.tag;
-      if (t === '__all__') {
-        activeTags.clear();
-      } else {
-        if (activeTags.has(t)) activeTags.delete(t);
-        else activeTags.add(t);
-      }
-      // Update active states
-      container.querySelectorAll('.tag-btn').forEach(b => {
-        if (b.dataset.tag === '__all__') b.classList.toggle('active', activeTags.size === 0);
-        else b.classList.toggle('active', activeTags.has(b.dataset.tag));
-      });
-      render();
-    });
-  });
+    allTags.map(t => `<button class="tag-btn${activeTags.has(t) ? ' active' : ''}" data-tag="${esc(t)}">${esc(t)}</button>`).join('');
 }
 
+$('tag-filters').addEventListener('click', e => {
+  const btn = e.target.closest('.tag-btn');
+  if (!btn) return;
+  const t = btn.dataset.tag;
+  if (t === '__all__') activeTags.clear();
+  else if (activeTags.has(t)) activeTags.delete(t);
+  else activeTags.add(t);
+  $('tag-filters').querySelectorAll('.tag-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.tag === '__all__' ? activeTags.size === 0 : activeTags.has(b.dataset.tag));
+  });
+  render();
+});
+
 // ── TAG AUTOCOMPLETE ──────────────────────────────────────────────────────────
-let selectedTags = [];   // tags currently in the form
+let selectedTags   = [];
 let highlightedIdx = -1;
 
 function initTagAutocomplete() {
-  const typeInput = document.getElementById('tag-type-input');
-  const dropdown  = document.getElementById('tag-dropdown');
-  const pills     = document.getElementById('tag-pills');
+  const typeInput = $('tag-type-input');
+  const dropdown  = $('tag-dropdown');
+
+  $('tag-pills').addEventListener('click', e => {
+    const rm = e.target.closest('[data-remove]');
+    if (rm) { removeTag(rm.dataset.remove); return; }
+    typeInput.focus();
+  });
 
   typeInput.addEventListener('input', () => {
     highlightedIdx = -1;
@@ -594,7 +660,6 @@ function initTagAutocomplete() {
 
   typeInput.addEventListener('keydown', e => {
     const items = dropdown.querySelectorAll('.tag-dropdown-item');
-
     if (e.key === 'ArrowDown') {
       e.preventDefault();
       highlightedIdx = Math.min(highlightedIdx + 1, items.length - 1);
@@ -605,87 +670,73 @@ function initTagAutocomplete() {
       updateHighlight(items);
     } else if (e.key === 'Enter' || e.key === ',') {
       e.preventDefault();
-      if (highlightedIdx >= 0 && items[highlightedIdx]) {
-        addTag(items[highlightedIdx].dataset.tag);
-      } else {
+      if (highlightedIdx >= 0 && items[highlightedIdx]) addTag(items[highlightedIdx].dataset.tag);
+      else {
         const val = typeInput.value.replace(/,$/, '').trim();
         if (val) addTag(val);
       }
     } else if (e.key === 'Backspace' && typeInput.value === '' && selectedTags.length > 0) {
       removeTag(selectedTags[selectedTags.length - 1]);
     } else if (e.key === 'Escape') {
-      closeDropdown();
+      if (dropdown.classList.contains('open')) { e.stopPropagation(); closeDropdown(); }
     }
   });
 
-  // Close dropdown when clicking outside
+  dropdown.addEventListener('mousedown', e => {
+    const item = e.target.closest('.tag-dropdown-item');
+    if (!item) return;
+    e.preventDefault();
+    addTag(item.dataset.tag);
+  });
+  dropdown.addEventListener('mouseover', e => {
+    const item = e.target.closest('.tag-dropdown-item');
+    if (!item) return;
+    const items = dropdown.querySelectorAll('.tag-dropdown-item');
+    highlightedIdx = [...items].indexOf(item);
+    updateHighlight(items);
+  });
+
   document.addEventListener('click', e => {
-    if (!document.getElementById('tag-input-wrap').contains(e.target)) closeDropdown();
+    if (!$('tag-input-wrap').contains(e.target)) closeDropdown();
   });
 }
 
 function getAllTagsSorted() {
-  // Get all existing tags from loaded recipes with usage counts
   const counts = {};
-  RECIPES.forEach(r => (r.tags || []).forEach(t => { counts[t] = (counts[t] || 0) + 1; }));
+  RECIPES.forEach(r => r.tags.forEach(t => { counts[t] = (counts[t] || 0) + 1; }));
   return Object.entries(counts).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
 }
 
 function renderDropdown(query) {
-  const dropdown = document.getElementById('tag-dropdown');
+  const dropdown = $('tag-dropdown');
   const allTags  = getAllTagsSorted();
   const q        = query.toLowerCase();
-
-  const matches = allTags.filter(([tag]) =>
-    tag.toLowerCase().includes(q) && !selectedTags.includes(tag)
-  );
+  const matches  = allTags.filter(([tag]) => tag.toLowerCase().includes(q) && !selectedTags.includes(tag));
 
   if (!query && matches.length === 0) { closeDropdown(); return; }
 
-  let html = '';
+  let html = matches.map(([tag, count]) =>
+    `<div class="tag-dropdown-item" data-tag="${esc(tag)}">
+      <span>${highlightMatch(tag, q)}</span>
+      <span class="tag-count">${plural(count, 'recipe')}</span>
+    </div>`).join('');
 
-  if (matches.length > 0) {
-    html += matches.map(([tag, count]) =>
-      `<div class="tag-dropdown-item" data-tag="${tag}">
-        <span>${highlightMatch(tag, q)}</span>
-        <span class="tag-count">${count} recipe${count !== 1 ? 's' : ''}</span>
-      </div>`
-    ).join('');
-  }
-
-  // Show "Create new tag" option if query doesn't exactly match an existing tag
-  const exactMatch = allTags.some(([tag]) => tag.toLowerCase() === q);
-  if (query && !exactMatch && !selectedTags.map(t => t.toLowerCase()).includes(q)) {
-    html += `<div class="tag-dropdown-item" data-tag="${query}">
-      <span>Create "<strong>${query}</strong>"</span>
+  const exact = allTags.some(([tag]) => tag.toLowerCase() === q);
+  if (query && !exact && !selectedTags.some(t => t.toLowerCase() === q)) {
+    html += `<div class="tag-dropdown-item" data-tag="${esc(query)}">
+      <span>Create "<strong>${esc(query)}</strong>"</span>
       <span class="tag-new-badge">new</span>
     </div>`;
   }
-
-  if (!html) { html = `<div class="tag-dropdown-empty">No matching tags</div>`; }
-
-  dropdown.innerHTML = html;
+  dropdown.innerHTML = html || `<div class="tag-dropdown-empty">No matching tags</div>`;
   dropdown.classList.add('open');
   highlightedIdx = -1;
-
-  dropdown.querySelectorAll('.tag-dropdown-item').forEach(item => {
-    item.addEventListener('mousedown', e => {
-      e.preventDefault(); // prevent blur
-      addTag(item.dataset.tag);
-    });
-    item.addEventListener('mouseover', () => {
-      const items = dropdown.querySelectorAll('.tag-dropdown-item');
-      highlightedIdx = [...items].indexOf(item);
-      updateHighlight(items);
-    });
-  });
 }
 
 function highlightMatch(tag, query) {
-  if (!query) return tag;
-  const idx = tag.toLowerCase().indexOf(query);
-  if (idx === -1) return tag;
-  return tag.slice(0, idx) + `<strong>${tag.slice(idx, idx + query.length)}</strong>` + tag.slice(idx + query.length);
+  const idx = query ? tag.toLowerCase().indexOf(query) : -1;
+  if (idx === -1) return esc(tag);
+  return esc(tag.slice(0, idx)) + `<strong>${esc(tag.slice(idx, idx + query.length))}</strong>` + esc(tag.slice(idx + query.length));
 }
 
 function updateHighlight(items) {
@@ -695,234 +746,236 @@ function updateHighlight(items) {
 
 function addTag(tag) {
   const cleaned = tag.trim().replace(/,/g, '');
-  if (!cleaned || selectedTags.includes(cleaned)) {
-    document.getElementById('tag-type-input').value = '';
-    closeDropdown();
-    return;
-  }
-  selectedTags.push(cleaned);
-  syncTagsHidden();
-  renderPills();
-  document.getElementById('tag-type-input').value = '';
+  if (cleaned && !selectedTags.includes(cleaned)) selectedTags.push(cleaned);
+  $('tag-type-input').value = '';
+  renderPills(true);
   closeDropdown();
 }
 
 function removeTag(tag) {
   selectedTags = selectedTags.filter(t => t !== tag);
-  syncTagsHidden();
-  renderPills();
+  renderPills(true);
 }
 
-function renderPills() {
-  const pills    = document.getElementById('tag-pills');
-  const input    = document.getElementById('tag-type-input');
-  // Rebuild pills, keeping the input at the end
-  pills.innerHTML = '';
+function renderPills(focus) {
+  const pills = $('tag-pills');
+  const input = $('tag-type-input');
+  pills.querySelectorAll('.tag-pill').forEach(p => p.remove());
   selectedTags.forEach(tag => {
     const pill = document.createElement('div');
     pill.className = 'tag-pill';
-    pill.innerHTML = `${tag}<button type="button" onclick="removeTag('${tag.replace(/'/g, "\'")}')">✕</button>`;
-    pills.appendChild(pill);
+    pill.textContent = tag;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = '✕';
+    btn.dataset.remove = tag;
+    btn.setAttribute('aria-label', `Remove tag ${tag}`);
+    pill.appendChild(btn);
+    pills.insertBefore(pill, input);
   });
-  pills.appendChild(input);
-  input.focus();
-}
-
-function syncTagsHidden() {
-  document.getElementById('f-tags').value = selectedTags.join(', ');
+  if (focus) input.focus();
 }
 
 function closeDropdown() {
-  document.getElementById('tag-dropdown').classList.remove('open');
+  $('tag-dropdown').classList.remove('open');
   highlightedIdx = -1;
-}
-
-function setFormTags(tagsArray) {
-  selectedTags = [...tagsArray];
-  syncTagsHidden();
-  renderPills();
-}
-
-function clearFormTags() {
-  selectedTags = [];
-  syncTagsHidden();
-  // Reset pills container
-  const pills = document.getElementById('tag-pills');
-  pills.innerHTML = '';
-  const input = document.createElement('input');
-  input.type = 'text';
-  input.id = 'tag-type-input';
-  input.className = 'tag-type-input';
-  input.placeholder = 'Type a tag…';
-  input.autocomplete = 'off';
-  pills.appendChild(input);
-  closeDropdown();
-  initTagAutocomplete(); // re-bind events to new input
 }
 
 // ── RENDER GRID ───────────────────────────────────────────────────────────────
 function tagClass(tag) {
   return tag.toLowerCase().replace(/[éè]/g, 'e').replace(/[^a-z]/g, '');
 }
+const tagsHTML = tags => tags.map(t => `<span class="tag ${tagClass(t)}">${esc(t)}</span>`).join('');
+const byId = id => RECIPES.find(r => r.id === id);
 
 function filteredRecipes() {
-  let list = RECIPES.map((r, i) => ({ ...r, origIdx: i }));
-  if (activeTags.size > 0) list = list.filter(r => [...activeTags].every(at => r.tags.some(t => t.toLowerCase() === at.toLowerCase())));
+  let list = [...RECIPES];
+  if (activeTags.size > 0) {
+    list = list.filter(r => [...activeTags].every(at => r.tags.some(t => t.toLowerCase() === at.toLowerCase())));
+  }
   if (searchQuery) {
     const q = searchQuery.toLowerCase();
     list = list.filter(r =>
       r.title.toLowerCase().includes(q) ||
       r.ingredients.some(i => i.toLowerCase().includes(q)) ||
+      r.steps.some(s => s.toLowerCase().includes(q)) ||
       r.tags.some(t => t.toLowerCase().includes(q))
     );
   }
-  if (sortMode === 'az') list.sort((a, b) => a.title.localeCompare(b.title));
-  else if (sortMode === 'za') list.sort((a, b) => b.title.localeCompare(a.title));
+  const byDate = (a, b) => new Date(a.createdAt) - new Date(b.createdAt);
+  if (sortMode === 'newest')      list.sort((a, b) => byDate(b, a));
+  else if (sortMode === 'oldest') list.sort(byDate);
+  else if (sortMode === 'az')     list.sort((a, b) => a.title.localeCompare(b.title));
+  else if (sortMode === 'za')     list.sort((a, b) => b.title.localeCompare(a.title));
   return list;
 }
 
 function render() {
   const list = filteredRecipes();
-  const grid = document.getElementById('grid');
-  document.getElementById('count-badge').textContent = `${list.length} recipe${list.length !== 1 ? 's' : ''}`;
-  if (!list.length) {
-    grid.innerHTML = `<div class="no-results"><p>Nothing found</p><p>Try a different search or filter.</p></div>`;
+  $('count-badge').textContent = plural(list.length, 'recipe');
+  if (!RECIPES.length) {
+    setGrid(`<div class="no-results"><p>No recipes yet</p><p>${
+      ROLE === 'owner' ? 'Add one, or import your Google Sheet from Manage.' : canEdit() ? 'Add the first one.' : 'The owner hasn\'t added any yet.'
+    }</p></div>`);
     return;
   }
-  grid.innerHTML = list.map(r => {
-    const tagHTML = r.tags.map(t => `<span class="tag ${tagClass(t)}">${t}</span>`).join('');
-    const imgHTML = r.image ? `<img class="card-img" src="${r.image}" alt="${r.title}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">` : '';
-    const ph = `<div class="card-img-placeholder" style="${r.image ? 'display:none' : ''}">🍽️</div>`;
-    const src = r.source ? `<a href="${r.source}" target="_blank" onclick="event.stopPropagation()">View original ↗</a>` : '<span>Personal recipe</span>';
-    return `<div class="card" data-idx="${r.origIdx}" tabindex="0" role="button" aria-label="Open ${r.title}">
+  if (!list.length) {
+    setGrid(`<div class="no-results"><p>Nothing found</p><p>Try a different search or filter.</p></div>`);
+    return;
+  }
+  setGrid(list.map(r => {
+    const img = safeUrl(r.image);
+    const src = safeUrl(r.source);
+    const imgHTML = img ? `<img class="card-img" src="${esc(img)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '';
+    const ph = `<div class="card-img-placeholder" style="${img ? 'display:none' : ''}">🍽️</div>`;
+    const srcHTML = src ? `<a href="${esc(src)}" target="_blank" rel="noopener noreferrer">View original ↗</a>` : '<span>Personal recipe</span>';
+    const editBtn = canEdit() ? `<button class="card-edit-btn" data-edit="${r.id}" title="Edit recipe" aria-label="Edit ${esc(r.title)}">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      </button>` : '';
+    return `<div class="card" data-id="${r.id}" tabindex="0" role="button" aria-label="Open ${esc(r.title)}">
       ${imgHTML}${ph}
       <div class="card-body">
-        <div class="card-tags">${tagHTML}</div>
-        <div class="card-title">${r.title}</div>
-        <div class="card-source">${src}</div>
+        <div class="card-tags">${tagsHTML(r.tags)}</div>
+        <div class="card-title">${esc(r.title)}</div>
+        <div class="card-source">${srcHTML}</div>
       </div>
-      <button class="card-edit-btn" data-edit="${r.origIdx}" title="Edit recipe" onclick="event.stopPropagation();openEditForm(${r.origIdx})">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-      </button>
+      ${editBtn}
     </div>`;
-  }).join('');
+  }).join(''));
 
-  grid.querySelectorAll('.card').forEach(card => {
-    card.addEventListener('click', () => openViewModal(RECIPES[+card.dataset.idx]));
-    card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openViewModal(RECIPES[+card.dataset.idx]); } });
-  });
+  // Show the placeholder if an image fails to load (no inline handlers)
+  $('grid').querySelectorAll('.card-img').forEach(img => img.addEventListener('error', () => {
+    img.style.display = 'none';
+    img.nextElementSibling.style.display = 'flex';
+  }));
 }
+
+$('grid').addEventListener('click', e => {
+  if (e.target.closest('a')) return;                       // let source links open
+  const edit = e.target.closest('[data-edit]');
+  if (edit) { openEditForm(edit.dataset.edit); return; }
+  const card = e.target.closest('.card');
+  if (card) openViewModal(byId(card.dataset.id));
+});
+$('grid').addEventListener('keydown', e => {
+  const card = e.target.closest('.card');
+  if (card && e.target === card && (e.key === 'Enter' || e.key === ' ')) {
+    e.preventDefault();
+    openViewModal(byId(card.dataset.id));
+  }
+});
 
 // ── VIEW MODAL ────────────────────────────────────────────────────────────────
 function openViewModal(r) {
-  const tagHTML = r.tags.map(t => `<span class="tag ${tagClass(t)}">${t}</span>`).join('');
-  const src = r.source ? `<a href="${r.source}" target="_blank">View original ↗</a>` : '<span>Personal recipe</span>';
+  if (!r) return;
+  const src = safeUrl(r.source);
+  const img = safeUrl(r.image);
+  const srcHTML = src ? `<a href="${esc(src)}" target="_blank" rel="noopener noreferrer">View original ↗</a>` : '<span>Personal recipe</span>';
 
   let ingHTML = '';
   let sec = { header: null, items: [] };
   const flush = () => {
-    if (!sec.items.length) return;
-    if (sec.header) ingHTML += `<p class="section-header">${sec.header}</p>`;
-    ingHTML += `<div class="ingredients-list">${sec.items.map(i => `<div class="ing-item">${i}</div>`).join('')}</div>`;
+    if (!sec.items.length && !sec.header) return;
+    if (sec.header) ingHTML += `<p class="section-header">${esc(sec.header)}</p>`;
+    if (sec.items.length) ingHTML += `<div class="ingredients-list">${sec.items.map(i => `<div class="ing-item">${esc(i)}</div>`).join('')}</div>`;
     sec = { header: null, items: [] };
   };
-  (r.ingredients || []).forEach(line => {
+  r.ingredients.forEach(line => {
     if (line.endsWith(':') && line.length < 60 && !/^\d/.test(line)) { flush(); sec.header = line.replace(/:$/, ''); }
     else sec.items.push(line);
   });
   flush();
 
   let stepNum = 0;
-  const stepsHTML = (r.steps || []).map(s => {
-    if (s.endsWith(':') && s.length < 60 && !/^[a-z]/.test(s)) return `<p class="section-header">${s.replace(/:$/, '')}</p>`;
+  const stepsHTML = r.steps.map(s => {
+    if (s.endsWith(':') && s.length < 60 && !/^[a-z]/.test(s)) return `<p class="section-header">${esc(s.replace(/:$/, ''))}</p>`;
     stepNum++;
-    return `<div class="step-item"><div class="step-num">${stepNum}</div><div>${s}</div></div>`;
+    return `<div class="step-item"><div class="step-num">${stepNum}</div><div>${esc(s)}</div></div>`;
   }).join('');
 
-  const origIdx = RECIPES.indexOf(r);
-  const imgHTML = r.image ? `<img class="modal-img" src="${r.image}" alt="${r.title}" onerror="this.style.display='none'">` : `<div class="modal-img-placeholder">🍽️</div>`;
+  const imgHTML = img
+    ? `<img class="modal-img" src="${esc(img)}" alt="" referrerpolicy="no-referrer">`
+    : `<div class="modal-img-placeholder">🍽️</div>`;
+  const editBtn = canEdit() ? `<button class="btn btn-secondary btn-sm" id="view-edit-btn">✏️ Edit</button>` : '';
 
-  document.getElementById('view-content').innerHTML = `
+  $('view-content').innerHTML = `
     ${imgHTML}
     <div class="modal-body">
-      <div class="modal-tags">${tagHTML}</div>
-      <h2 class="modal-title">${r.title}</h2>
-      <div class="modal-meta">
-        ${src}
-        <button class="btn btn-secondary" style="padding:0.3rem 0.75rem;font-size:0.8rem;" onclick="closeViewModal();openEditForm(${origIdx})">✏️ Edit</button>
-      </div>
+      <div class="modal-tags">${tagsHTML(r.tags)}</div>
+      <h2 class="modal-title">${esc(r.title)}</h2>
+      <div class="modal-meta">${srcHTML}${editBtn}</div>
       ${ingHTML ? `<div class="modal-section"><h3>Ingredients</h3>${ingHTML}</div>` : ''}
       ${stepsHTML ? `<div class="modal-section"><h3>Instructions</h3><div class="steps-list">${stepsHTML}</div></div>` : ''}
     </div>`;
 
-  document.getElementById('view-overlay').classList.add('open');
+  $('view-content').querySelector('.modal-img')?.addEventListener('error', e => { e.target.style.display = 'none'; });
+  $('view-edit-btn')?.addEventListener('click', () => { closeViewModal(); openEditForm(r.id); });
+
+  $('view-overlay').classList.add('open');
   document.body.style.overflow = 'hidden';
 }
 
 function closeViewModal() {
-  document.getElementById('view-overlay').classList.remove('open');
+  $('view-overlay').classList.remove('open');
   document.body.style.overflow = '';
 }
 
 // ── EDIT / ADD FORM ───────────────────────────────────────────────────────────
-function openAddForm() {
-  editingIdx = null;
-  document.getElementById('form-title').textContent = 'Add Recipe';
-  document.getElementById('f-delete-btn').classList.add('hidden');
-  clearForm();
-  document.getElementById('form-overlay').classList.add('open');
+function openForm() {
+  hideStatus('scrape-status');
+  $('form-overlay').classList.add('open');
   document.body.style.overflow = 'hidden';
+  $('f-name').focus();
 }
 
-function openEditForm(idx) {
-  editingIdx = idx;
-  const r = RECIPES[idx];
-  document.getElementById('form-title').textContent = 'Edit Recipe';
-  document.getElementById('f-delete-btn').classList.remove('hidden');
-  document.getElementById('f-name').value        = r.title || '';
-  document.getElementById('f-source').value      = r.source || '';
-  document.getElementById('f-image').value       = r.image || '';
-  setFormTags(r.tags || []);
-  document.getElementById('f-ingredients').value = (r.ingredients || []).join('\n');
-  document.getElementById('f-steps').value       = (r.steps || []).join('\n');
-  document.getElementById('f-url-input').value   = r.source || '';
-  hideScrapeStatus();
-  document.getElementById('form-overlay').classList.add('open');
-  document.body.style.overflow = 'hidden';
+function openAddForm() {
+  editingId = null;
+  $('form-title').textContent = 'Add Recipe';
+  $('f-delete-btn').classList.add('hidden');
+  ['f-url-input', 'f-name', 'f-source', 'f-image', 'f-ingredients', 'f-steps'].forEach(id => { $(id).value = ''; });
+  selectedTags = [];
+  renderPills(false);
+  closeDropdown();
+  openForm();
+}
+
+function openEditForm(id) {
+  const r = byId(id);
+  if (!r) return;
+  editingId = id;
+  $('form-title').textContent = 'Edit Recipe';
+  $('f-delete-btn').classList.remove('hidden');
+  $('f-name').value        = r.title;
+  $('f-source').value      = r.source;
+  $('f-image').value       = r.image;
+  $('f-ingredients').value = r.ingredients.join('\n');
+  $('f-steps').value       = r.steps.join('\n');
+  $('f-url-input').value   = r.source;
+  selectedTags = [...r.tags];
+  renderPills(false);
+  closeDropdown();
+  openForm();
 }
 
 function closeFormModal() {
-  document.getElementById('form-overlay').classList.remove('open');
+  $('form-overlay').classList.remove('open');
   document.body.style.overflow = '';
 }
 
-function clearForm() {
-  ['f-url-input','f-name','f-source','f-image','f-ingredients','f-steps'].forEach(id => {
-    document.getElementById(id).value = '';
-  });
-  clearFormTags();
-  hideScrapeStatus();
-}
-
 // ── URL SCRAPER ───────────────────────────────────────────────────────────────
-
-// CORS proxies tried in order — if one fails, we move to the next
+// Public CORS proxies, tried in order. They see the recipe URL you fetch.
 const CORS_PROXIES = [
   url => `https://corsproxy.io/?${encodeURIComponent(url)}`,
   url => `https://api.allorigins.win/get?url=${encodeURIComponent(url)}`,
   url => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(url)}`,
-  url => `https://thingproxy.freeboard.io/fetch/${url}`,
 ];
 
 async function fetchViaProxy(targetUrl) {
   let lastError = '';
   for (const proxyFn of CORS_PROXIES) {
     try {
-      const proxyUrl = proxyFn(targetUrl);
-      const res = await fetch(proxyUrl, { signal: AbortSignal.timeout(8000) });
+      const res = await fetch(proxyFn(targetUrl), { signal: AbortSignal.timeout(8000) });
       if (!res.ok) { lastError = `HTTP ${res.status}`; continue; }
-
-      // allorigins wraps content in JSON; others return raw HTML
       const contentType = res.headers.get('content-type') || '';
       if (contentType.includes('application/json')) {
         const data = await res.json();
@@ -941,87 +994,62 @@ async function fetchViaProxy(targetUrl) {
   throw new Error(`All proxies failed. Last error: ${lastError}`);
 }
 
-document.getElementById('f-scrape-btn').addEventListener('click', async () => {
-  const url = document.getElementById('f-url-input').value.trim();
-  if (!url) { showScrapeStatus('Please enter a URL first.', 'error'); return; }
-  if (!url.startsWith('http')) { showScrapeStatus('Please enter a full URL starting with https://', 'error'); return; }
+$('f-scrape-btn').addEventListener('click', async () => {
+  const url = $('f-url-input').value.trim();
+  if (!url) { showStatus('scrape-status', 'Please enter a URL first.', 'error'); return; }
+  if (!safeUrl(url)) { showStatus('scrape-status', 'Please enter a full URL starting with https://', 'error'); return; }
 
-  showScrapeStatus('Fetching recipe… (trying multiple sources)', 'loading');
-  document.getElementById('f-scrape-btn').disabled = true;
-
+  showStatus('scrape-status', 'Fetching recipe… (trying multiple sources)', 'loading');
+  $('f-scrape-btn').disabled = true;
   try {
-    const html    = await fetchViaProxy(url);
-    const scraped = scrapeRecipeFromHTML(html, url);
+    const scraped = scrapeRecipeFromHTML(await fetchViaProxy(url), url);
+    if (scraped.name)        $('f-name').value        = scraped.name;
+    if (scraped.image)       $('f-image').value       = scraped.image;
+    if (scraped.source)      $('f-source').value      = scraped.source;
+    if (scraped.ingredients) $('f-ingredients').value = scraped.ingredients;
+    if (scraped.steps)       $('f-steps').value       = scraped.steps;
 
-    // Populate form with whatever was found
-    if (scraped.name)        document.getElementById('f-name').value        = scraped.name;
-    if (scraped.image)       document.getElementById('f-image').value       = scraped.image;
-    if (scraped.source)      document.getElementById('f-source').value      = scraped.source;
-    if (scraped.ingredients) document.getElementById('f-ingredients').value = scraped.ingredients;
-    if (scraped.steps)       document.getElementById('f-steps').value       = scraped.steps;
-
-    const filledCount = [scraped.name, scraped.ingredients, scraped.steps].filter(Boolean).length;
-
-    if (filledCount === 3) {
-      showScrapeStatus('✓ Recipe imported successfully. Review the details below before saving.', 'success');
-    } else if (filledCount >= 1) {
-      showScrapeStatus('Partially imported — some fields could not be detected automatically. Please fill in the missing details.', 'error');
-    } else {
-      showScrapeStatus('Could not extract recipe data from this page. The site may not use standard recipe markup. Please fill in the fields manually.', 'error');
-    }
-  } catch (e) {
-    showScrapeStatus(
-      'Could not fetch this page. Some sites block automated requests. ' +
-      'Try copying the recipe URL into a new tab, then paste the details manually here.',
-      'error'
-    );
+    const filled = [scraped.name, scraped.ingredients, scraped.steps].filter(Boolean).length;
+    if (filled === 3) showStatus('scrape-status', '✓ Recipe imported. Review the details below before saving.', 'success');
+    else if (filled >= 1) showStatus('scrape-status', 'Partially imported — some fields could not be detected. Please fill in the rest.', 'error');
+    else showStatus('scrape-status', 'Could not find recipe data on this page. Please fill in the fields manually.', 'error');
+  } catch {
+    showStatus('scrape-status', 'Could not fetch this page. Some sites block automated requests; please paste the details manually.', 'error');
   } finally {
-    document.getElementById('f-scrape-btn').disabled = false;
+    $('f-scrape-btn').disabled = false;
   }
 });
 
 function scrapeRecipeFromHTML(html, url) {
   const result = { source: url };
 
-  // ── 1. JSON-LD structured data (most reliable — used by NYT, AllRecipes, etc.) ──
+  // 1. JSON-LD structured data (used by NYT, AllRecipes, etc.)
   const ldMatches = [...html.matchAll(/<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)];
   for (const m of ldMatches) {
     try {
-      // Clean common JSON issues before parsing
-      const cleaned = m[1].trim().replace(/[\u0000-\u001F\u007F]/g, ' ');
-      const json    = JSON.parse(cleaned);
+      const json    = JSON.parse(m[1].trim().replace(/[\u0000-\u001F\u007F]/g, ' '));
       const schemas = Array.isArray(json) ? json : [json, ...(json['@graph'] || [])];
-
       for (const s of schemas) {
         const types = Array.isArray(s['@type']) ? s['@type'] : [s['@type']];
         if (!types.includes('Recipe')) continue;
 
         result.name = decodeHTML(s.name || '');
-
-        // Image — can be string, object with url, or array of either
         const imgRaw = Array.isArray(s.image) ? s.image[0] : s.image;
-        result.image = typeof imgRaw === 'string' ? imgRaw : (imgRaw?.url || '');
-
-        // Ingredients
+        result.image = safeUrl(typeof imgRaw === 'string' ? imgRaw : (imgRaw?.url || ''));
         if (Array.isArray(s.recipeIngredient) && s.recipeIngredient.length) {
           result.ingredients = s.recipeIngredient.map(decodeHTML).join('\n');
         }
-
-        // Steps — can be array of strings, HowToStep objects, or HowToSection objects
         if (s.recipeInstructions) {
           const steps = [];
           const instr = Array.isArray(s.recipeInstructions) ? s.recipeInstructions : [s.recipeInstructions];
           for (const item of instr) {
-            if (typeof item === 'string') {
-              steps.push(decodeHTML(item));
-            } else if (item['@type'] === 'HowToStep') {
+            if (typeof item === 'string') steps.push(decodeHTML(item));
+            else if (item['@type'] === 'HowToStep') {
               const text = item.text || item.name || '';
               if (text) steps.push(decodeHTML(text));
             } else if (item['@type'] === 'HowToSection') {
-              // Section with a name + nested steps
-              if (item.name) steps.push(item.name + ':');
-              const nested = Array.isArray(item.itemListElement) ? item.itemListElement : [];
-              for (const ns of nested) {
+              if (item.name) steps.push(decodeHTML(item.name) + ':');
+              for (const ns of (Array.isArray(item.itemListElement) ? item.itemListElement : [])) {
                 const text = ns.text || ns.name || '';
                 if (text) steps.push(decodeHTML(text));
               }
@@ -1029,224 +1057,238 @@ function scrapeRecipeFromHTML(html, url) {
           }
           if (steps.length) result.steps = steps.join('\n');
         }
-
-        return result; // found a Recipe schema — stop here
+        return result;
       }
     } catch {}
   }
 
-  // ── 2. Open Graph meta tags (fallback for name + image) ──
+  // 2. Open Graph / <title> fallback for name + image
   const titleMatch = html.match(/<meta[^>]*(?:property=["']og:title["'][^>]*content=["']([^"']+)["']|content=["']([^"']+)["'][^>]*property=["']og:title["'])/i);
   const imageMatch = html.match(/<meta[^>]*(?:property=["']og:image["'][^>]*content=["']([^"']+)["']|content=["']([^"']+)["'][^>]*property=["']og:image["'])/i);
   const titleTag   = html.match(/<title[^>]*>([^<]+)<\/title>/i);
-
-  if (titleMatch) result.name  = decodeHTML(titleMatch[1] || titleMatch[2] || '');
+  if (titleMatch) result.name = decodeHTML(titleMatch[1] || titleMatch[2] || '');
   else if (titleTag) result.name = decodeHTML(titleTag[1] || '');
-  if (imageMatch) result.image = imageMatch[1] || imageMatch[2] || '';
-
+  if (imageMatch) result.image = safeUrl(imageMatch[1] || imageMatch[2] || '');
   return result;
 }
 
-// Decode common HTML entities in scraped text
+// Decode HTML entities and strip tags from scraped text (via an inert document)
 function decodeHTML(str) {
-  return (str || '')
-    .replace(/&amp;/g, '&')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/&nbsp;/g, ' ')
-    .replace(/<[^>]+>/g, '')   // strip any inline HTML tags
-    .trim();
+  const doc = new DOMParser().parseFromString(String(str || ''), 'text/html');
+  return (doc.body.textContent || '').replace(/\s+/g, ' ').trim();
 }
 
-function showScrapeStatus(msg, type) {
-  const el = document.getElementById('scrape-status');
+function showStatus(id, msg, type) {
+  const el = $(id);
   el.textContent = msg;
   el.className = `scrape-status ${type}`;
 }
-function hideScrapeStatus() {
-  document.getElementById('scrape-status').className = 'scrape-status';
-}
+function hideStatus(id) { $(id).className = 'scrape-status'; }
 
-// ── SAVE TO SHEET ─────────────────────────────────────────────────────────────
-document.getElementById('f-save-btn').addEventListener('click', async () => {
-  const name = document.getElementById('f-name').value.trim();
-  if (!name) { showToast('Recipe name is required', 'error'); return; }
+// ── SAVE ──────────────────────────────────────────────────────────────────────
+$('f-save-btn').addEventListener('click', async () => {
+  const title = $('f-name').value.trim();
+  if (!title) { showToast('Recipe name is required', 'error'); return; }
 
-  const btn = document.getElementById('f-save-btn');
+  const source = $('f-source').value.trim();
+  const image  = $('f-image').value.trim();
+  if (source && !safeUrl(source)) { showToast('Source URL must start with http:// or https://', 'error'); return; }
+  if (image && !safeUrl(image))   { showToast('Image URL must start with http:// or https://', 'error'); return; }
+
+  const pending = $('tag-type-input').value.replace(/,$/, '').trim();
+  if (pending) addTag(pending);
+
+  const row = {
+    title,
+    source_url:  source || null,
+    image_url:   image || null,
+    tags:        [...selectedTags],
+    ingredients: lines($('f-ingredients').value),
+    steps:       lines($('f-steps').value).map(s => s.replace(/^\d+[.)]\s+/, ''))
+  };
+
+  const btn = $('f-save-btn');
   btn.disabled = true;
   btn.textContent = 'Saving…';
-
-  const now         = new Date().toLocaleString();
-  const source      = document.getElementById('f-source').value.trim();
-  const image       = document.getElementById('f-image').value.trim();
-  const tagsRaw     = document.getElementById('f-tags').value.trim();
-  const ingsRaw     = document.getElementById('f-ingredients').value.trim().split('\n').filter(Boolean);
-  const stepsRaw    = document.getElementById('f-steps').value.trim().split('\n').filter(Boolean);
-  const content     = serializeContent(ingsRaw, stepsRaw);
-  const rowValues   = [now, name, source, content, tagsRaw, image];
-
   try {
-    if (editingIdx === null) {
-      // APPEND new row
-      const url = `https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values/${encodeURIComponent(SHEET_NAME + '!A:F')}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`;
-      const res = await apiFetch(url, { method: 'POST', body: JSON.stringify({ values: [rowValues] }) });
-      if (!res.ok) throw new Error((await res.json()).error?.message || 'Failed to save');
-      showToast('Recipe added! 🎉', 'success');
-    } else {
-      // UPDATE existing row
-      const sheetRow = RECIPES[editingIdx].rowIndex;
-      const url = `https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values/${encodeURIComponent(SHEET_NAME + '!A' + sheetRow + ':F' + sheetRow)}?valueInputOption=RAW`;
-      const res = await apiFetch(url, { method: 'PUT', body: JSON.stringify({ values: [rowValues] }) });
-      if (!res.ok) throw new Error((await res.json()).error?.message || 'Failed to save');
-      showToast('Recipe updated!', 'success');
-    }
+    const query = editingId === null
+      ? sb.from('recipes').insert({ ...row, book_id: BOOK.id })
+      : sb.from('recipes').update(row).eq('id', editingId);
+    const { data, error } = await query.select('id');
+    if (error) throw error;
+    if (!data?.length) throw new Error('You do not have permission to change this recipe book.');
+    showToast(editingId === null ? 'Recipe added! 🎉' : 'Recipe updated!', 'success');
     closeFormModal();
     await fetchRecipes();
   } catch (e) {
-    if (e instanceof AccessDeniedError) {
-      showToast('Access denied — you do not have write permission to this sheet.', 'error');
-    } else {
-      showToast(e.message, 'error');
-    }
+    showToast(e.message, 'error');
   } finally {
     btn.disabled = false;
-    btn.textContent = 'Save to Sheet';
+    btn.textContent = 'Save';
   }
 });
 
-// ── DELETE FROM SHEET (with undo) ────────────────────────────────────────────
-let pendingDelete = null;   // { recipe, rowValues, timer }
-
-document.getElementById('f-delete-btn').addEventListener('click', () => {
-  if (editingIdx === null) return;
-  const r = RECIPES[editingIdx];
-  openDeleteConfirm(r, editingIdx);
-});
-
-function openDeleteConfirm(r, idx) {
-  // Build the row values to re-insert if user undoes
-  const rowValues = [
-    new Date().toLocaleString(),
-    r.title,
-    r.source || '',
-    serializeContent(r.ingredients || [], r.steps || []),
-    (r.tags || []).join(', '),
-    r.image || ''
-  ];
-  pendingDelete = { recipe: r, rowValues, idx };
-
+// ── DELETE (soft delete with undo) ────────────────────────────────────────────
+$('f-delete-btn').addEventListener('click', async () => {
+  const r = byId(editingId);
+  if (!r) return;
   closeFormModal();
-
-  // Show warning toast with undo button and 5s progress bar
-  showToast(`"${r.title}" will be deleted`, 'warning', true);
-
-  // Actually delete after 5 seconds unless undone
-  const timer = setTimeout(() => {
-    pendingDelete = null;
-    hideToast();
-    commitDelete(r);
-  }, 5000);
-  pendingDelete.timer = timer;
-}
-
-function undoDelete() {
-  if (!pendingDelete) return;
-  clearTimeout(pendingDelete.timer);
-  pendingDelete = null;
-  hideToast();
-  showToast('Deletion cancelled', 'success');
-}
-
-async function commitDelete(r) {
-  try {
-    const metaRes  = await apiFetch(`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}?fields=sheets.properties`);
-    const meta     = await metaRes.json();
-    const sheetGid = meta.sheets[0].properties.sheetId;
-    const sheetRow = r.rowIndex - 1; // 0-based
-    const body = {
-      requests: [{
-        deleteDimension: {
-          range: { sheetId: sheetGid, dimension: 'ROWS', startIndex: sheetRow, endIndex: sheetRow + 1 }
-        }
-      }]
-    };
-    const res = await apiFetch(`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}:batchUpdate`, {
-      method: 'POST', body: JSON.stringify(body)
-    });
-    if (!res.ok) throw new Error((await res.json()).error?.message || 'Failed to delete');
-    showToast(`"${r.title}" deleted`, 'success');
-    await fetchRecipes();
-  } catch (e) {
-    if (e instanceof AccessDeniedError) {
-      showToast('Access denied — you do not have write permission to this sheet.', 'error');
-    } else {
-      showToast(e.message, 'error');
+  const ok = await setDeleted(r.id, new Date().toISOString());
+  if (!ok) return;
+  RECIPES = RECIPES.filter(x => x.id !== r.id);
+  updateHeader(); buildTagFilters(); render();
+  showToast(`"${r.title}" deleted`, 'warning', async () => {
+    if (await setDeleted(r.id, null)) {
+      showToast(`"${r.title}" restored`, 'success');
+      await fetchRecipes();
     }
+  });
+});
+
+async function setDeleted(id, when) {
+  const { data, error } = await sb.from('recipes').update({ deleted_at: when }).eq('id', id).select('id');
+  if (error || !data?.length) {
+    showToast(error?.message || 'You do not have permission to change this recipe book.', 'error');
+    return false;
   }
+  return true;
 }
+
+// ── MANAGE: MEMBERS ───────────────────────────────────────────────────────────
+async function openManage() {
+  hideStatus('import-status');
+  $('csv-input').value = '';
+  $('manage-overlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+  await loadMembers();
+}
+function closeManage() {
+  $('manage-overlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+async function loadMembers() {
+  const list = $('members-list');
+  list.innerHTML = '<p class="muted">Loading…</p>';
+  const { data, error } = await sb.from('book_members').select('email,role').eq('book_id', BOOK.id).order('added_at');
+  if (error) { list.innerHTML = `<p class="muted">${esc(error.message)}</p>`; return; }
+  list.innerHTML = `<div class="member-row"><span>${esc(user.email)}</span><span class="muted" style="flex:0">Owner</span></div>` +
+    data.map(m => `<div class="member-row" data-email="${esc(m.email)}">
+      <span>${esc(m.email)}</span>
+      <select class="m-role-edit" aria-label="Access for ${esc(m.email)}">
+        <option value="viewer"${m.role === 'viewer' ? ' selected' : ''}>Can view</option>
+        <option value="editor"${m.role === 'editor' ? ' selected' : ''}>Can edit</option>
+      </select>
+      <button class="btn btn-danger btn-sm m-remove">Remove</button>
+    </div>`).join('');
+}
+
+$('m-add-btn').addEventListener('click', async () => {
+  const email = $('m-email').value.trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showToast('Enter a valid email address', 'error'); return; }
+  if (email === user.email.toLowerCase()) { showToast("You're already the owner", 'error'); return; }
+  const { error } = await sb.from('book_members').upsert({ book_id: BOOK.id, email, role: $('m-role').value });
+  if (error) { showToast(error.message, 'error'); return; }
+  $('m-email').value = '';
+  showToast(`${email} can now open your recipe book`, 'success');
+  await loadMembers();
+});
+
+$('members-list').addEventListener('change', async e => {
+  if (!e.target.classList.contains('m-role-edit')) return;
+  const email = e.target.closest('.member-row').dataset.email;
+  const { error } = await sb.from('book_members').update({ role: e.target.value }).eq('book_id', BOOK.id).eq('email', email);
+  if (error) showToast(error.message, 'error');
+  else showToast('Access updated', 'success');
+});
+
+$('members-list').addEventListener('click', async e => {
+  if (!e.target.classList.contains('m-remove')) return;
+  const email = e.target.closest('.member-row').dataset.email;
+  const { error } = await sb.from('book_members').delete().eq('book_id', BOOK.id).eq('email', email);
+  if (error) { showToast(error.message, 'error'); return; }
+  showToast(`Removed ${email}`, 'success');
+  await loadMembers();
+});
+
+// ── MANAGE: CSV IMPORT ────────────────────────────────────────────────────────
+$('csv-input').addEventListener('change', async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  showStatus('import-status', 'Reading file…', 'loading');
+  try {
+    const rows = parseCSV(await file.text());
+    if (rows.length < 2) throw new Error('The file has no recipe rows.');
+    const { recipes, skipped } = sheetRowsToRecipes(rows, BOOK.id, RECIPES.map(r => r.title));
+    if (!recipes.length) { showStatus('import-status', `Nothing new to import (${skipped} already in the book).`, 'success'); return; }
+
+    let done = 0;
+    for (let i = 0; i < recipes.length; i += 100) {
+      const chunk = recipes.slice(i, i + 100);
+      const { error } = await sb.from('recipes').insert(chunk);
+      if (error) throw new Error(`Stopped after ${done} recipes: ${error.message}`);
+      done += chunk.length;
+      showStatus('import-status', `Imported ${done} of ${recipes.length}…`, 'loading');
+    }
+    showStatus('import-status', `✓ Imported ${plural(done, 'recipe')}${skipped ? `, skipped ${skipped} already in the book` : ''}.`, 'success');
+    await fetchRecipes();
+  } catch (err) {
+    showStatus('import-status', err.message, 'error');
+  } finally {
+    e.target.value = '';
+  }
+});
 
 // ── TOAST ─────────────────────────────────────────────────────────────────────
 let toastTimer;
+let toastUndo = null;
 
-function showToast(msg, type = '', withUndo = false) {
-  const el       = document.getElementById('toast');
-  const undoBtn  = document.getElementById('toast-undo');
-  const progress = document.getElementById('toast-progress');
-  const msgSpan  = document.getElementById('toast-msg');
-
-  msgSpan.textContent = msg;
-  el.className = `show ${type}`;
+function showToast(msg, type = '', onUndo = null) {
+  $('toast-msg').textContent = msg;
+  $('toast').className = `show ${type}`;
+  toastUndo = onUndo;
+  $('toast-undo').classList.toggle('visible', !!onUndo);
   clearTimeout(toastTimer);
-
-  if (withUndo) {
-    undoBtn.classList.add('visible');
-    // Animate the progress bar shrinking over 5 seconds
-    progress.style.transition = 'none';
-    progress.style.transform  = 'scaleX(1)';
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        progress.style.transition = 'transform 5s linear';
-        progress.style.transform  = 'scaleX(0)';
-      });
-    });
-    // Auto-hide after 5.2s (slightly after the delete fires)
-    toastTimer = setTimeout(() => hideToast(), 5200);
-  } else {
-    undoBtn.classList.remove('visible');
-    progress.style.transition = 'none';
-    progress.style.transform  = 'scaleX(0)';
-    toastTimer = setTimeout(() => hideToast(), 3000);
-  }
+  toastTimer = setTimeout(hideToast, onUndo ? 8000 : 3000);
 }
-
 function hideToast() {
-  const el = document.getElementById('toast');
-  el.className = '';
+  $('toast').className = '';
+  toastUndo = null;
 }
+$('toast-undo').addEventListener('click', () => {
+  const fn = toastUndo;
+  hideToast();
+  if (fn) fn();
+});
 
 // ── EVENTS ────────────────────────────────────────────────────────────────────
-document.getElementById('search').addEventListener('input', e => { searchQuery = e.target.value; render(); });
-document.getElementById('sort').addEventListener('change', e => { sortMode = e.target.value; render(); });
-document.getElementById('refresh-btn').addEventListener('click', fetchRecipes);
-document.getElementById('add-btn').addEventListener('click', openAddForm);
-document.getElementById('view-close').addEventListener('click', closeViewModal);
-document.getElementById('view-overlay').addEventListener('click', e => { if (e.target === document.getElementById('view-overlay')) closeViewModal(); });
-document.getElementById('form-close').addEventListener('click', closeFormModal);
-document.getElementById('f-cancel-btn').addEventListener('click', closeFormModal);
-document.getElementById('form-overlay').addEventListener('click', e => { if (e.target === document.getElementById('form-overlay')) closeFormModal(); });
+$('search').addEventListener('input', e => { searchQuery = e.target.value; render(); });
+$('sort').addEventListener('change', e => { sortMode = e.target.value; render(); });
+$('refresh-btn').addEventListener('click', fetchRecipes);
+$('add-btn').addEventListener('click', openAddForm);
+$('manage-btn').addEventListener('click', openManage);
+$('view-close').addEventListener('click', closeViewModal);
+$('form-close').addEventListener('click', closeFormModal);
+$('f-cancel-btn').addEventListener('click', closeFormModal);
+$('manage-close').addEventListener('click', closeManage);
+[['view-overlay', closeViewModal], ['form-overlay', closeFormModal], ['manage-overlay', closeManage]].forEach(([id, close]) => {
+  $(id).addEventListener('click', e => { if (e.target === $(id)) close(); });
+});
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') { closeViewModal(); closeFormModal(); }
+  if (e.key === 'Escape') { closeViewModal(); closeFormModal(); closeManage(); }
 });
 
 // ── INIT ──────────────────────────────────────────────────────────────────────
-window.addEventListener('load', () => {
-  initTagAutocomplete();
-  const wait = setInterval(() => {
-    if (window.google?.accounts?.oauth2) { clearInterval(wait); initGIS(); }
-  }, 100);
-});
+initTagAutocomplete();
+if (!sb) {
+  if (configured) $('config-warning').textContent = 'Could not load the Supabase library. Check your connection and reload.';
+  $('config-warning').classList.remove('hidden');
+} else {
+  // Don't await Supabase calls inside this callback (supabase-js can deadlock); defer instead.
+  sb.auth.onAuthStateChange((event, session) => {
+    if (['INITIAL_SESSION', 'SIGNED_IN', 'SIGNED_OUT'].includes(event)) setTimeout(() => onSession(session), 0);
+  });
+}
 </script>
 </body>
 </html>
