@@ -22,11 +22,24 @@ const MUFFINS: StructuredRecipe = {
   ]
 };
 
+const ROAST: StructuredRecipe = {
+  v: 2, title: 'Roast Vegetables', yield_amount: 4, yield_unit: 'servings', notes: null, to_confirm: [],
+  steps: [
+    step('Preheat', 'Heat the oven.', [], { oven: { temp: 425, unit: 'F' }, active_minutes: 1, wait_minutes: 15, wait_unattended: true }),
+    step('Chop', 'Cut the vegetables into chunks.', [ing(500, 'g', 'potatoes'), ing(3, null, 'carrots'), ing(1, null, 'red onion')], { equipment: ['chopping board'], active_minutes: 8 }),
+    step('Season', 'Toss with the oil and salt.', [ing(2, 'tbsp', 'olive oil'), ing(1, 'tsp', 'salt')], { equipment: ['large bowl'], active_minutes: 2, after: [2] }),
+    step('Roast', 'Spread on a tray and roast, turning once.', [], { equipment: ['baking tray'], oven: { temp: 425, unit: 'F' }, active_minutes: 2, wait_minutes: 35, wait_unattended: true, after: [1, 3] })
+  ]
+};
+
 type Row = Record<string, unknown> & { id: string; updated_at: string; deleted_at: string | null };
 const legacyM = toLegacy(MUFFINS);
+const legacyR = toLegacy(ROAST);
 const rows: Row[] = [
   { id: 'r-muffins', book_id: 'b1', title: MUFFINS.title, source_url: 'https://example.com/muffins', source_links: ['https://example.com/muffins', 'https://www.youtube.com/watch?v=muffins'], image_url: null, image_path: null, tags: ['baking', 'breakfast'],
     ...legacyM, structured: MUFFINS, structured_src: legacyFingerprint(MUFFINS.title, legacyM.ingredients, legacyM.steps), created_at: '2026-01-01T00:00:00Z', updated_at: '2026-01-01T00:00:00Z', deleted_at: null },
+  { id: 'r-roast', book_id: 'b1', title: ROAST.title, source_url: null, source_links: null, image_url: null, image_path: null, tags: ['dinner'],
+    ...legacyR, structured: ROAST, structured_src: legacyFingerprint(ROAST.title, legacyR.ingredients, legacyR.steps), created_at: '2026-01-04T00:00:00Z', updated_at: '2026-01-04T00:00:00Z', deleted_at: null },
   { id: 'r-pancakes', book_id: 'b1', title: 'Weekend Pancakes', source_url: null, source_links: null, image_url: null, image_path: null, tags: ['breakfast'],
     ingredients: ['1 1/2 cups flour', '3 1/2 tsp baking powder', '1 tbsp sugar', '1 1/4 cups milk', '1 egg', '3 tbsp butter, melted'],
     steps: ['Whisk the flour, baking powder and sugar.', 'Make a well, pour in the milk, egg and butter; mix smooth.', 'Cook ¼ cup at a time on a hot griddle until bubbly, then flip.'],

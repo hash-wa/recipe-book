@@ -77,3 +77,12 @@ describe('cook mode', () => {
     expect(gatherList(R)).toEqual({ equipment: ['oven', 'medium bowl', 'large bowl', 'muffin tin'], oven: { temp: 375, unit: 'F' } });
   });
 });
+
+describe('cook mode with a plan order', () => {
+  it('goes to the ready step the plan starts first', () => {
+    const p = { ...newProgress(R), current: -1 };
+    expect(nextStep(R, p, -1, [2, 1, 0, 3, 4])).toBe(2);
+    expect(readySteps(R, p, -1, [2, 1, 0, 3, 4])).toEqual([2, 1, 0]);
+    expect(finishStep(R, { ...p, current: 2 }, 2, [2, 1, 0, 3, 4]).current).toBe(1);
+  });
+});

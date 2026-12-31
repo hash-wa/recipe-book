@@ -146,6 +146,14 @@ box, this copies a ready-made prompt (the same instructions the function uses, f
 then paste Claude's answer back; the app checks it and shows it for review. It needs neither the
 function nor API credits, so it works before steps 2-3 above. For a photo, attach it in Claude.
 
+### Planning and cooking
+
+Each recipe has a **Plan** tab: `app/src/lib/schedule.ts` fits the steps around one cook and one oven
+(hands-on time can't overlap; unattended waits can; the `after` links are respected), longest remaining
+chain first, and counts the bowls in use at once. **Plan a meal** in the library does the same for several
+recipes, planned backwards so they finish together; the oven holds one temperature from a recipe's preheat
+to its last oven step. Cook mode follows the plan's order.
+
 ### Developing
 
 ```

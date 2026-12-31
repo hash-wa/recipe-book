@@ -79,16 +79,18 @@ export function stepStatus(r: StructuredRecipe, p: CookProgress, i: number): Ste
   return r.steps[i]!.after.every(n => p.done.includes(n - 1)) ? 'ready' : 'blocked';
 }
 
-/** Steps that could be started now, other than `except`. */
-export function readySteps(r: StructuredRecipe, p: CookProgress, except = -1): number[] {
-  return r.steps.map((_, i) => i).filter(i => i !== except && stepStatus(r, p, i) === 'ready');
+/** Steps that could be started now, other than `except`; in plan order when one is given. */
+export function readySteps(r: StructuredRecipe, p: CookProgress, except = -1, order?: number[]): number[] {
+  const ready = r.steps.map((_, i) => i).filter(i => i !== except && stepStatus(r, p, i) === 'ready');
+  return order ? ready.sort((a, b) => order.indexOf(a) - order.indexOf(b)) : ready;
 }
 
-/** Where to go after leaving step `from`: the next ready step after it, else the first ready one,
- *  else -2 when only waits are left, else steps.length (finished). */
-export function nextStep(r: StructuredRecipe, p: CookProgress, from: number): number {
-  const ready = readySteps(r, p, from);
-  const after = ready.find(i => i > from);
+/** Where to go after leaving step `from`. With a plan order: the ready step the plan starts first.
+ *  Without: the next ready step after it, else the first ready one.
+ *  -2 when only waits are left, steps.length when finished. */
+export function nextStep(r: StructuredRecipe, p: CookProgress, from: number, order?: number[]): number {
+  const ready = readySteps(r, p, from, order);
+  const after = order ? ready[0] : ready.find(i => i > from);
   if (after !== undefined) return after;
   if (ready.length) return ready[0]!;
   if (p.timers.length || r.steps.some((_, i) => stepStatus(r, p, i) === 'waiting')) return -2;
@@ -96,11 +98,11 @@ export function nextStep(r: StructuredRecipe, p: CookProgress, from: number): nu
 }
 
 /** Marks a step finished (its ingredients ticked, its timer gone) and picks the next one. */
-export function finishStep(r: StructuredRecipe, p: CookProgress, i: number): CookProgress {
+export function finishStep(r: StructuredRecipe, p: CookProgress, i: number, order?: number[]): CookProgress {
   const done = p.done.includes(i) ? p.done : [...p.done, i];
   const checked = [...new Set([...p.checked, ...r.steps[i]!.ingredients.map((_, k) => `${i}:${k}`)])];
   const q: CookProgress = { ...p, done, checked, timers: p.timers.filter(t => t.step !== i) };
-  return { ...q, current: p.current === i ? nextStep(r, q, i) : p.current };
+  return { ...q, current: p.current === i ? nextStep(r, q, i, order) : p.current };
 }
 
 export function startTimer(p: CookProgress, step: number, minutes: number, now = Date.now()): CookProgress {

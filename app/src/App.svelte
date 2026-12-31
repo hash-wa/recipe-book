@@ -6,6 +6,7 @@
   import RecipeView from './components/RecipeView.svelte';
   import Editor from './components/Editor.svelte';
   import CookMode from './components/CookMode.svelte';
+  import MealPlan from './components/MealPlan.svelte';
   import AddRecipe from './components/AddRecipe.svelte';
   import ConvertAll from './components/ConvertAll.svelte';
 
@@ -91,6 +92,8 @@
   {#key route.current}
     {#if route.current.name === 'recipe'}
       <RecipeView id={route.current.id} />
+    {:else if route.current.name === 'meal'}
+      <MealPlan ids={route.current.ids} />
     {:else if route.current.name === 'cook'}
       <CookMode id={route.current.id} />
     {:else if route.current.name === 'edit'}

@@ -2,6 +2,7 @@
   import { app, canEdit } from '../lib/state.svelte';
   import { CLASSIC_URL, sb, type RecipeRow } from '../lib/data';
   import { fmtMinutes, isStale, recipeTotals } from '../lib/model';
+  import { planRecipe } from '../lib/schedule';
 
   let { onrefresh }: { onrefresh: () => Promise<void> } = $props();
   let q = $state('');
@@ -25,9 +26,10 @@
   function summary(r: RecipeRow): string {
     if (!r.structured) return `${r.steps.length} steps · ${r.ingredients.length} ingredients`;
     const t = recipeTotals(r.structured);
+    const total = planRecipe(r.structured).total;
     return [
       `${r.structured.steps.length} steps`,
-      t.active + t.wait ? `≈ ${fmtMinutes(t.active + t.wait)}` : '',
+      total ? fmtMinutes(total) : '',
       t.bowls ? `${t.bowls} bowl${t.bowls > 1 ? 's' : ''}` : ''
     ].filter(Boolean).join(' · ');
   }
@@ -104,7 +106,7 @@
 </main>
 
 {#if canEdit()}
-  <div class="bottombar"><div><a class="btn primary block" href="#/add">+ Add a recipe</a></div></div>
+  <div class="bottombar"><div><a class="btn" href="#/meal">🍽 Plan a meal</a><a class="btn primary grow" href="#/add">+ Add a recipe</a></div></div>
 {/if}
 
 <style>

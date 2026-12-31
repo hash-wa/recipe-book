@@ -25,14 +25,15 @@ export function toast(text: string, kind: 'ok' | 'error' = 'ok') {
   toastTimer = setTimeout(() => (app.toast = null), kind === 'error' ? 6000 : 3000);
 }
 
-// ── Routes: #/  #/r/<id>  #/r/<id>/edit  #/r/<id>/cook  #/new  #/add  #/convert ─────────────
+// ── Routes: #/  #/r/<id>  #/r/<id>/edit  #/r/<id>/cook  #/meal/<id,id>  #/new  #/add  #/convert ─────────────
 export type Route =
   | { name: 'library' } | { name: 'recipe'; id: string } | { name: 'edit'; id: string } | { name: 'cook'; id: string }
-  | { name: 'new' } | { name: 'add' } | { name: 'convert' };
+  | { name: 'new' } | { name: 'add' } | { name: 'convert' } | { name: 'meal'; ids: string[] };
 
 function parse(hash: string): Route {
   const p = hash.replace(/^#\/?/, '').split('/');
   if (p[0] === 'r' && p[1]) return p[2] === 'edit' ? { name: 'edit', id: p[1] } : p[2] === 'cook' ? { name: 'cook', id: p[1] } : { name: 'recipe', id: p[1] };
+  if (p[0] === 'meal') return { name: 'meal', ids: (p[1] ?? '').split(',').filter(Boolean) };
   if (p[0] === 'new' || p[0] === 'add' || p[0] === 'convert') return { name: p[0] };
   return { name: 'library' };
 }

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { app, go } from '../lib/state.svelte';
+  import { planOrder, planRecipe } from '../lib/schedule';
   import { deriveIngredients, fmtMinutes, formatAmount, type Step } from '../lib/model';
   import {
     SCALES, addTime, clearProgress, countdown, finishStep, gatherList, loadProgress, newProgress, nextStep,
@@ -25,6 +26,8 @@
   const overTimers = $derived(p ? p.timers.filter(t => t.endsAt <= now) : []);
   const gather = $derived(r ? gatherList(r) : null);
   const scaledAll = $derived(r && p ? deriveIngredients({ ...r, steps: r.steps.map(s => ({ ...s, ingredients: s.ingredients.map(g => scaleIngredient(g, p!.scale)) })) }) : []);
+  const plan = $derived(r ? planRecipe(r) : null);
+  const order = $derived(plan ? planOrder(plan) : undefined);
   const stepName = (i: number) => r!.steps[i]!.title ?? `Step ${i + 1}`;
 
   // ── Screen awake, sound, vibration ─────────────────────────────────────────
@@ -64,7 +67,7 @@
   // ── Actions ────────────────────────────────────────────────────────────────
   function begin() {
     unlockSound();
-    set({ ...p!, startedAt: p!.startedAt ?? Date.now(), current: nextStep(r!, p!, -1) });
+    set({ ...p!, startedAt: p!.startedAt ?? Date.now(), current: nextStep(r!, p!, -1, order) });
   }
   function restart() { clearProgress(id); alerted.clear(); p = newProgress(r!); }
   function toggle(k: string) {
@@ -73,14 +76,14 @@
   }
   function done(i: number) {
     unlockSound(); alerted.delete(i);
-    const q = finishStep(r!, p!, i);
-    set(q.current === -2 ? { ...q, current: nextStep(r!, q, -1) } : q);   // was only waiting: carry on
+    const q = finishStep(r!, p!, i, order);
+    set(q.current === -2 ? { ...q, current: nextStep(r!, q, -1, order) } : q);   // was only waiting: carry on
     scrollTo(0, 0);
   }
   function jump(i: number) { set({ ...p!, current: i, startedAt: p!.startedAt ?? Date.now() }); scrollTo(0, 0); }
   function timer(i: number) { unlockSound(); alerted.delete(i); set(startTimer(p!, i, r!.steps[i]!.wait_minutes ?? 0)); }
   function more(i: number) { alerted.delete(i); set(addTime(p!, i, 5)); }
-  function moveOn(i: number) { set({ ...p!, current: nextStep(r!, p!, i) }); scrollTo(0, 0); }
+  function moveOn(i: number) { set({ ...p!, current: nextStep(r!, p!, i, order) }); scrollTo(0, 0); }
   function exit() { go(`#/r/${id}`); }
 </script>
 
@@ -130,6 +133,7 @@
               <button role="radio" aria-checked={p.scale === k} class={['btn small', p.scale === k && 'primary']} onclick={() => set({ ...p!, scale: k })}>{formatAmount(k)}×</button>
             {/each}
           </div>
+          {#if plan?.total}<p><strong>Ready in about {fmtMinutes(plan.total)}</strong> <span class="muted">({fmtMinutes(plan.handsOn)} hands-on). Steps come in the order of the plan.</span></p>{/if}
           {#if r.yield_amount}<p class="small muted">Makes {formatAmount(r.yield_amount * p.scale)} {r.yield_unit ?? ''}</p>{/if}
         </div>
         {#if gather?.oven}<p><strong>Oven:</strong> {gather.oven.temp}°{gather.oven.unit}. Step {r.steps.findIndex(s => s.oven) + 1} tells you when to turn it on.</p>{/if}
@@ -143,7 +147,7 @@
       </div>
       <div class="bottombar"><div>
         {#if p.startedAt}<button class="btn" onclick={restart}>Start over</button>{/if}
-        <button class="btn primary grow" onclick={begin}>{p.startedAt ? `Resume at step ${Math.max(0, nextStep(r, p, -1)) + 1}` : 'Start cooking'}</button>
+        <button class="btn primary grow" onclick={begin}>{p.startedAt ? `Resume at step ${Math.max(0, nextStep(r, p, -1, order)) + 1}` : 'Start cooking'}</button>
       </div></div>
 
     {:else if p.current === -2}
@@ -165,7 +169,7 @@
       </div>
 
     {:else if cur}
-      {@render stepView(p.current, cur, status(p.current), timerFor(p.current), readySteps(r, p, p.current))}
+      {@render stepView(p.current, cur, status(p.current), timerFor(p.current), readySteps(r, p, p.current, order))}
     {/if}
   </main>
 {/if}

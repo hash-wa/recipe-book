@@ -4,6 +4,7 @@
   import ClaudeChat from './ClaudeChat.svelte';
   import type { ChatSource } from '../lib/chat';
   import { fmtMinutes, recipeTotals, type StructuredRecipe } from '../lib/model';
+  import { planRecipe } from '../lib/schedule';
 
   let { onsaved }: { onsaved?: () => Promise<void> } = $props();
   let input = $state('');
@@ -24,6 +25,7 @@
 
   const isUrl = (s: string) => /^https?:\/\/\S+$/i.test(s.trim());
   const totals = $derived(result ? recipeTotals(result.recipe) : null);
+  const planned = $derived(result ? planRecipe(result.recipe).total : 0);
   const notes = $derived(result ? [...result.recipe.to_confirm, ...result.warnings] : []);
   const progress = $derived(elapsed < 6 ? 'Reading the recipe…' : elapsed < 20 ? 'Splitting it into steps…' : elapsed < 45 ? 'Working out bowls and timings…' : 'Almost there. Long recipes take up to a minute or two.');
 
@@ -120,7 +122,7 @@
     <h2>{result.recipe.title}</h2>
     <div class="chips">
       {#if result.recipe.yield_amount}<span class="chip">{result.recipe.yield_amount} {result.recipe.yield_unit ?? ''}</span>{/if}
-      {#if totals && totals.active + totals.wait}<span class="chip">≈ {fmtMinutes(totals.active + totals.wait)}</span>{/if}
+      {#if planned}<span class="chip">Ready in {fmtMinutes(planned)}</span>{/if}
       {#if totals?.bowls}<span class="chip">{totals.bowls} bowl{totals.bowls > 1 ? 's' : ''}</span>{/if}
       {#if totals?.oven}<span class="chip">Oven {totals.oven.temp}°{totals.oven.unit}</span>{/if}
     </div>

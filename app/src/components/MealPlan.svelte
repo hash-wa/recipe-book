@@ -1,0 +1,75 @@
+<script lang="ts">
+  import { app, go } from '../lib/state.svelte';
+  import { planRecipes } from '../lib/schedule';
+  import PlanTimeline from './PlanTimeline.svelte';
+
+  let { ids }: { ids: string[] } = $props();
+
+  const choices = $derived(app.recipes.filter(r => r.structured).sort((a, b) => a.title.localeCompare(b.title)));
+  const picked = $derived(ids.map(id => app.recipes.find(r => r.id === id)).filter(r => r?.structured));
+  const plan = $derived(picked.length ? planRecipes(picked.map(r => r!.structured!)) : null);
+  const waiting = $derived(app.recipes.filter(r => !r.structured).length);
+
+  let eatAt = $state('');
+  const readyAt = $derived.by(() => {
+    if (!eatAt) return null;
+    const [h, m] = eatAt.split(':').map(Number);
+    const d = new Date(); d.setHours(h!, m!, 0, 0);
+    if (plan && d.getTime() - plan.total * 60_000 < Date.now() - 60_000) d.setDate(d.getDate() + 1);   // that time has passed: tomorrow
+    return d;
+  });
+
+  function toggle(id: string) {
+    const next = ids.includes(id) ? ids.filter(x => x !== id) : [...ids, id];
+    go(`#/meal/${next.join(',')}`);
+  }
+</script>
+
+<header class="topbar">
+  <a class="btn ghost small" href="#/">← Recipes</a>
+  <h1 class="grow" style="text-align:center">Plan a meal</h1>
+  <span style="width:90px"></span>
+</header>
+
+<main class="wrap stack">
+  <p class="muted">Pick the dishes to cook together. The plan fits them around one cook and one oven so they’re ready at the same time.</p>
+  {#if !choices.length}
+    <p class="notice">No recipes are in steps yet. Convert one first.</p>
+  {:else}
+    <ul class="pick" aria-label="Recipes">
+      {#each choices as r (r.id)}
+        <li>
+          <label class={[ids.includes(r.id) && `on r${ids.indexOf(r.id) % 4}`]}>
+            <input type="checkbox" checked={ids.includes(r.id)} onchange={() => toggle(r.id)} />
+            {#if ids.includes(r.id)}<span class="dot"></span>{/if}
+            <span class="grow">{r.title}</span>
+          </label>
+        </li>
+      {/each}
+    </ul>
+    {#if waiting}<p class="small muted">{waiting} recipe{waiting > 1 ? 's aren’t' : ' isn’t'} in steps yet, so {waiting > 1 ? 'they’re' : 'it’s'} not listed.</p>{/if}
+  {/if}
+
+  {#if plan && picked.length}
+    <label class="field eat"><span>Eat at (optional)</span>
+      <input class="input" type="time" bind:value={eatAt} />
+    </label>
+    {#if readyAt}<p><strong>Start at {readyAt && new Date(readyAt.getTime() - plan.total * 60_000).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}.</strong></p>{/if}
+    <PlanTimeline {plan} recipes={picked.map(r => r!.structured!)} {readyAt} colors={picked.length > 1} />
+    {#if picked.length === 1}
+      <a class="btn block" href="#/r/{picked[0]!.id}/cook">▶ Cook {picked[0]!.title}</a>
+    {:else}
+      <p class="small muted">Cook mode runs one recipe at a time for now. Keep this plan open beside it to know when to start each dish.</p>
+    {/if}
+  {/if}
+</main>
+
+<style>
+  .pick { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .pick label { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 12px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; cursor: pointer; }
+  .pick input { width: 20px; height: 20px; accent-color: var(--green); }
+  .pick label.on { border-color: var(--c); }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
+  .r0 { --c: #2F6B4E; } .r1 { --c: #B4530F; } .r2 { --c: #3D5A99; } .r3 { --c: #8A3D7A; }
+  .eat { max-width: 200px; }
+</style>

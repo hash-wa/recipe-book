@@ -2,6 +2,8 @@
   import { app, canEdit, go, toast } from '../lib/state.svelte';
   import { structureRecipe } from '../lib/data';
   import { hasProgress } from '../lib/cook';
+  import { planRecipe } from '../lib/schedule';
+  import PlanTimeline from './PlanTimeline.svelte';
   import ClaudeChat from './ClaudeChat.svelte';
   import type { StructuredRecipe } from '../lib/model';
   import { recipeLinks, linkLabel, deriveIngredients, fmtMinutes, ingredientLabel, isStale, legacyText, recipeTotals } from '../lib/model';
@@ -12,7 +14,8 @@
   const links = $derived(r ? recipeLinks(r) : []);
   const totals = $derived(s ? recipeTotals(s) : null);
   const list = $derived(s ? deriveIngredients(s) : []);
-  let tab = $state<'steps' | 'ingredients'>('steps');
+  let tab = $state<'steps' | 'ingredients' | 'plan'>('steps');
+  const plan = $derived(s ? planRecipe(s) : null);
   let converting = $state(false);
 
   async function convert() {
@@ -62,7 +65,7 @@
     <h1>{r.title}</h1>
     <div class="chips">
       {#if s?.yield_amount}<span class="chip">{s.yield_amount} {s.yield_unit ?? ''}</span>{/if}
-      {#if totals && totals.active + totals.wait}<span class="chip">≈ {fmtMinutes(totals.active + totals.wait)}</span>{/if}
+      {#if plan?.total}<span class="chip">Ready in {fmtMinutes(plan.total)}</span>{/if}
       {#if totals?.bowls}<span class="chip">{totals.bowls} bowl{totals.bowls > 1 ? 's' : ''}</span>{/if}
       {#if totals?.oven}<span class="chip">Oven {totals.oven.temp}°{totals.oven.unit}</span>{/if}
       {#each r.tags as t (t)}<span class="chip green">{t}</span>{/each}
@@ -106,6 +109,7 @@
       <div class="tabs" role="tablist">
         <button role="tab" aria-selected={tab === 'steps'} onclick={() => (tab = 'steps')}>Steps</button>
         <button role="tab" aria-selected={tab === 'ingredients'} onclick={() => (tab = 'ingredients')}>Ingredients ({list.length})</button>
+        <button role="tab" aria-selected={tab === 'plan'} onclick={() => (tab = 'plan')}>Plan</button>
       </div>
 
       {#if tab === 'steps'}
@@ -121,6 +125,8 @@
             </li>
           {/each}
         </ol>
+      {:else if tab === 'plan' && plan}
+        <section class="stack"><PlanTimeline {plan} recipes={[s]} /></section>
       {:else}
         <ul class="card total">
           {#each list as t (t.item + t.unit)}
@@ -140,7 +146,7 @@
   .links { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; }
   .hero { width: 100%; max-height: 280px; object-fit: cover; border-radius: var(--radius); }
   .plain { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
-  .tabs { display: grid; grid-template-columns: 1fr 1fr; background: var(--soft); border-radius: 12px; padding: 3px; }
+  .tabs { display: grid; grid-template-columns: 1fr 1fr 1fr; background: var(--soft); border-radius: 12px; padding: 3px; }
   .tabs button { height: 38px; border: none; border-radius: 9px; background: none; font-weight: 500; color: var(--muted); cursor: pointer; }
   .tabs button[aria-selected='true'] { background: var(--card); color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
   .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
