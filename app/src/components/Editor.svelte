@@ -28,7 +28,8 @@
   // Photo: a newly picked (shrunk) file, or the saved one removed; uploaded only when saving.
   const savedPath = row?.image_path ?? null;
   let photo = $state<{ file: Blob | null; preview: string; removed: boolean; preparing: boolean }>({ file: null, preview: '', removed: false, preparing: false });
-  const shownPhoto = $derived(photo.file ? photo.preview : photo.removed || !row ? '' : app.photos.get(row.id) ?? '');
+  const draftPhoto = fromDraft?.photo?.image_url ?? null;   // e.g. the picture from an imported page
+  const shownPhoto = $derived(photo.file ? photo.preview : photo.removed ? '' : row ? app.photos.get(row.id) ?? '' : draftPhoto ?? '');
   let photoInput = $state<HTMLInputElement>();
   async function pickPhoto(e: Event) {
     const f = (e.currentTarget as HTMLInputElement).files?.[0];
@@ -44,7 +45,7 @@
   }
   function dropPhoto() {
     if (photo.preview) URL.revokeObjectURL(photo.preview);
-    photo = { file: null, preview: '', removed: !!row && !!app.photos.get(row.id), preparing: false };
+    photo = { file: null, preview: '', removed: (!!row && !!app.photos.get(row.id)) || !!draftPhoto, preparing: false };
     dirty = true;
   }
   onMount(() => () => { if (photo.preview) URL.revokeObjectURL(photo.preview); });
@@ -91,7 +92,7 @@
 
   async function save(force = false) {
     if (!app.book) return;
-    const bad = document.querySelector<HTMLInputElement>('main [aria-invalid="true"]');
+    const bad = document.querySelector<HTMLInputElement>('main input.amt[aria-invalid="true"]');
     if (bad) { bad.focus(); toast('Fix the highlighted amount first', 'error'); return; }
     const lk = cleanLinks(links);
     badLinks = lk.invalid;
@@ -105,6 +106,7 @@
       let photoChange: Draft['photo'];
       if (photo.file) photoChange = { image_path: (uploaded = await uploadPhoto(app.book.id, photo.file)), image_url: null };
       else if (photo.removed) photoChange = { image_path: null, image_url: null };
+      else if (fromDraft?.photo) photoChange = fromDraft.photo;
       const saved = await saveRecipe(app.book.id, {
         recipe: cleaned.recipe,
         tags: [...new Set(tags.split(',').map(t => t.trim().toLowerCase()).filter(Boolean))],
@@ -169,7 +171,7 @@
   <div class="field">
     <span>Photo</span>
     <div class="photo">
-      {#if shownPhoto}<img src={shownPhoto} alt="" />{:else}<div class="ph" aria-hidden="true">📷</div>{/if}
+      {#if shownPhoto}<img src={shownPhoto} alt="" referrerpolicy="no-referrer" />{:else}<div class="ph" aria-hidden="true">📷</div>{/if}
       <div class="photo-btns">
         <button type="button" class="btn small" onclick={() => photoInput?.click()} disabled={photo.preparing || !canEdit()}>
           {photo.preparing ? 'Preparing…' : shownPhoto ? 'Replace photo' : 'Add a photo'}

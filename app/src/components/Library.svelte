@@ -87,7 +87,7 @@
       <li>
         <a class="card item" href="#/r/{r.id}">
           {#if app.photos.get(r.id)}
-            <img src={app.photos.get(r.id)} alt="" loading="lazy" />
+            <img src={app.photos.get(r.id)} alt="" loading="lazy" referrerpolicy="no-referrer" />
           {:else}
             <div class="ph" aria-hidden="true">{r.title.slice(0, 1).toUpperCase()}</div>
           {/if}

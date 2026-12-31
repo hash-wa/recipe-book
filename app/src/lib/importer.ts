@@ -15,6 +15,7 @@ export interface Imported {
   ingredients: string[];
   steps: string[];
   notes: string | null;
+  image: string | null;   // the recipe's photo, as a link
   text: string | null;    // fallback when the page had no recipe data: selected or visible text
 }
 
@@ -26,10 +27,13 @@ var A=${JSON.stringify(appUrl)};
 function isR(n){var t=n&&n['@type'];return t==='Recipe'||(Array.isArray(t)&&t.indexOf('Recipe')>=0);}
 function find(n){if(!n||typeof n!=='object')return null;if(Array.isArray(n)){for(var i=0;i<n.length;i++){var r=find(n[i]);if(r)return r;}return null;}if(isR(n))return n;return find(n['@graph'])||find(n.mainEntity);}
 function txt(s){var d=document.createElement('div');d.innerHTML=String(s||'');return (d.textContent||'').replace(/\\s+/g,' ').trim();}
+function img(x){if(!x)return null;if(typeof x==='string')return x;if(Array.isArray(x)){var b=null,bw=-1;x.forEach(function(y){var u=img(y),w=(y&&+y.width)||0;if(u&&w>=bw){b=u;bw=w;}});return b;}return x.url||x.contentUrl||null;}
 function steps(x,out){if(!x)return out;if(typeof x==='string'){x.split(/\\n+/).forEach(function(l){l=txt(l);if(l)out.push(l);});return out;}if(Array.isArray(x)){x.forEach(function(y){steps(y,out);});return out;}if(x.itemListElement)return steps(x.itemListElement,out);var t=txt(x.text||x.name);if(t)out.push(t);return out;}
 var r=null;document.querySelectorAll('script[type="application/ld+json"]').forEach(function(s){if(!r){try{r=find(JSON.parse(s.textContent));}catch(e){}}});
-var d={v:1,url:location.href,title:'',yield:null,ingredients:[],steps:[],notes:null,text:null};
-if(r){d.title=txt(r.name).slice(0,200);var y=Array.isArray(r.recipeYield)?r.recipeYield[r.recipeYield.length-1]:r.recipeYield;d.yield=y?txt(y).slice(0,80):null;d.ingredients=(r.recipeIngredient||r.ingredients||[]).map(txt).filter(Boolean).slice(0,150).map(function(l){return l.slice(0,300);});d.steps=steps(r.recipeInstructions,[]).slice(0,80).map(function(l){return l.slice(0,1500);});d.notes=r.description?txt(r.description).slice(0,1000):null;}
+var d={v:1,url:location.href,title:'',yield:null,ingredients:[],steps:[],notes:null,image:null,text:null};
+if(r){d.title=txt(r.name).slice(0,200);var y=Array.isArray(r.recipeYield)?r.recipeYield[r.recipeYield.length-1]:r.recipeYield;d.yield=y?txt(y).slice(0,80):null;d.ingredients=(r.recipeIngredient||r.ingredients||[]).map(txt).filter(Boolean).slice(0,150).map(function(l){return l.slice(0,300);});d.steps=steps(r.recipeInstructions,[]).slice(0,80).map(function(l){return l.slice(0,1500);});d.notes=r.description?txt(r.description).slice(0,1000):null;d.image=img(r.image);}
+if(!d.image){var m=document.querySelector('meta[property="og:image"],meta[name="twitter:image"]');d.image=m?m.getAttribute('content'):null;}
+try{d.image=d.image?new URL(d.image,location.href).href.slice(0,1500):null;}catch(e){d.image=null;}
 if(!d.ingredients.length&&!d.steps.length){d.title=d.title||document.title.slice(0,200);var sel=String(getSelection()||'');d.text=(sel.length>40?sel:(document.querySelector('main,article')||document.body).innerText).slice(0,20000);}
 window.open(A+'#/import/'+encodeURIComponent(JSON.stringify(d)),'_blank');
 })()`;
@@ -50,6 +54,7 @@ export function readImport(fragment: string): Imported | null {
       ingredients: strs(d.ingredients, 150),
       steps: strs(d.steps, 80),
       notes: typeof d.notes === 'string' ? d.notes.slice(0, 1000) : null,
+      image: typeof d.image === 'string' && /^https:\/\//i.test(d.image) ? d.image.slice(0, 1500) : null,
       text: typeof d.text === 'string' ? d.text.slice(0, 20000) : null
     };
   } catch { return null; }

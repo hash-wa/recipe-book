@@ -12,11 +12,12 @@
   let busy = $state(false);
   let elapsed = $state(0);
   let error = $state('');
-  let result = $state<{ recipe: StructuredRecipe; warnings: string[]; source_url: string | null } | null>(null);
+  let result = $state<{ recipe: StructuredRecipe; warnings: string[]; source_url: string | null; image?: string | null } | null>(null);
   let saving = $state(false);
   let fileInput = $state<HTMLInputElement>();
   let chat = $state<ChatSource | null>(null);
   let chatUrl: string | null = null;              // the page a Claude.ai answer is for
+  let chatImage: string | null = null;
 
   // From the Save to Recipe Book bookmark
   const inc = $derived(app.incoming);
@@ -25,9 +26,9 @@
   $effect(() => {                                 // no recipe data on that page: use the text it sent
     if (inc && !incHasData) { input = importText(inc); clearIncoming(); }
   });
-  function incAI() { if (!inc) return; const d = inc; clearIncoming(); run({ kind: 'text', text: importText(d) }, d.url || null); }
-  function incChat() { if (!inc) return; chatUrl = inc.url || null; chat = { kind: 'text', text: importText(inc) }; clearIncoming(); }
-  function incQuick() { if (!inc) return; result = { recipe: guessSteps(inc), warnings: [], source_url: inc.url || null }; clearIncoming(); }
+  function incAI() { if (!inc) return; const d = inc; clearIncoming(); run({ kind: 'text', text: importText(d) }, d.url || null, d.image); }
+  function incChat() { if (!inc) return; chatUrl = inc.url || null; chatImage = inc.image; chat = { kind: 'text', text: importText(inc) }; clearIncoming(); }
+  function incQuick() { if (!inc) return; result = { recipe: guessSteps(inc), warnings: [], source_url: inc.url || null, image: inc.image }; clearIncoming(); }
 
   const bookmark = bookmarkletCode(location.origin + location.pathname);
   let showInstall = $state(false);
@@ -40,6 +41,7 @@
     const v = input.trim();
     error = "";
     chatUrl = isUrl(v) ? v : null;
+    chatImage = null;
     chat = kind === "photo" ? { kind: "photo" } : isUrl(v) ? { kind: "url", url: v } : v ? { kind: "text", text: v } : null;
     if (!chat) error = "Paste a link or the recipe text first, or use a photo.";
   }
@@ -50,13 +52,13 @@
   const notes = $derived(result ? [...result.recipe.to_confirm, ...result.warnings] : []);
   const progress = $derived(elapsed < 6 ? 'Reading the recipe…' : elapsed < 20 ? 'Splitting it into steps…' : elapsed < 45 ? 'Working out bowls and timings…' : 'Almost there. Long recipes take up to a minute or two.');
 
-  async function run(src: Source, source_url: string | null) {
+  async function run(src: Source, source_url: string | null, image: string | null = null) {
     if (!app.book) return;
     busy = true; error = ''; result = null; elapsed = 0;
     const timer = setInterval(() => elapsed++, 1000);
     try {
       const out = await structureRecipe(app.book.id, src);
-      result = { ...out, source_url };
+      result = { ...out, source_url, image };
     } catch (e) {
       error = (e as Error).message;
     } finally {
@@ -82,7 +84,7 @@
 
   function review() {
     if (!result) return;
-    app.draft = { recipe: result.recipe, tags: [], links: result.source_url ? [result.source_url] : [], forId: null, warnings: result.warnings };
+    app.draft = { recipe: result.recipe, tags: [], links: result.source_url ? [result.source_url] : [], photo: result.image ? { image_path: null, image_url: result.image } : undefined, forId: null, warnings: result.warnings };
     go('#/new');
   }
 
@@ -90,7 +92,7 @@
     if (!result || !app.book) return;
     saving = true;
     try {
-      const id = await saveRecipe(app.book.id, { recipe: { ...result.recipe, to_confirm: [] }, tags: [], links: result.source_url ? [result.source_url] : [] }, null, null);
+      const id = await saveRecipe(app.book.id, { recipe: { ...result.recipe, to_confirm: [] }, tags: [], links: result.source_url ? [result.source_url] : [], photo: result.image ? { image_path: null, image_url: result.image } : undefined }, null, null);
       await onsaved?.();
       toast('Recipe added');
       go(`#/r/${id}`);
@@ -111,7 +113,7 @@
 <main class="wrap stack">
   {#if chat && !result}
     <ClaudeChat source={chat} oncancel={() => (chat = null)}
-      onresult={out => { result = { ...out, source_url: chatUrl }; chat = null; }} />
+      onresult={out => { result = { ...out, source_url: chatUrl, image: chatImage }; chat = null; }} />
   {:else if !result}
     {#if inc && incHasData}
       <section class="card incoming" aria-label="Recipe from the bookmark">
@@ -175,6 +177,7 @@
     <p class="small muted">Links and text are sent to Claude (Anthropic’s AI) to split into steps. You check the result before saving.</p>
   {:else}
     <p class="small muted">Split into steps. Check it below.</p>
+    {#if result.image}<img class="hero" src={result.image} alt="" referrerpolicy="no-referrer" />{/if}
     <h2>{result.recipe.title}</h2>
     <div class="chips">
       {#if result.recipe.yield_amount}<span class="chip">{result.recipe.yield_amount} {result.recipe.yield_unit ?? ''}</span>{/if}
@@ -205,6 +208,7 @@
 
 <style>
   .paste { min-height: 180px; }
+  .hero { width: 100%; max-height: 220px; object-fit: cover; border-radius: var(--radius); }
   .incoming { padding: 14px; border-color: var(--green); }
   .incoming h2 { margin: 2px 0; }
   .stack-s { display: grid; gap: 8px; margin: 10px 0; }

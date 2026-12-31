@@ -13,6 +13,7 @@ const LD = {
       name: 'Sheet-Pan Chicken &amp; Potatoes',
       recipeYield: ['4', '4 servings'],
       description: 'A weeknight <b>favorite</b>.',
+      image: [{ '@type': 'ImageObject', url: 'https://static.example/small.jpg', width: 300 }, { '@type': 'ImageObject', url: 'https://static.example/big.jpg', width: 1200 }],
       recipeIngredient: ['1 1/2 pounds small potatoes, halved', '3 tablespoons olive oil', '4 bone-in chicken thighs', 'Kosher salt and black pepper', '1 lemon, sliced'],
       recipeInstructions: [
         { '@type': 'HowToSection', name: 'Prep', itemListElement: [{ '@type': 'HowToStep', text: 'Heat oven to 425 degrees.' }] },
@@ -24,12 +25,12 @@ const LD = {
   ]
 };
 
-function runBookmarklet(scripts: string[], opts: { selection?: string; body?: string } = {}): string {
+function runBookmarklet(scripts: string[], opts: { selection?: string; body?: string; og?: string } = {}): string {
   let opened = '';
   const doc = {
     title: 'Page title',
     body: { innerText: opts.body ?? 'visible text' },
-    querySelector: () => null,
+    querySelector: (sel: string) => (sel.includes('og:image') && opts.og ? { getAttribute: () => opts.og } : null),
     querySelectorAll: () => scripts.map(textContent => ({ textContent })),
     createElement: () => { let h = ''; return { set innerHTML(v: string) { h = v; }, get textContent() { return h.replace(/<[^>]*>/g, '').replace(/&amp;/g, '&'); } }; }
   };
@@ -56,6 +57,7 @@ describe('the Save to Recipe Book bookmark', () => {
     ]);
     expect(d.notes).toBe('A weeknight favorite.');
     expect(d.url).toBe('https://cooking.example/recipes/1-chicken');
+    expect(d.image).toBe('https://static.example/big.jpg');   // the largest one
   });
 
   it('falls back to the selected text when the page has no recipe data', () => {
@@ -64,12 +66,16 @@ describe('the Save to Recipe Book bookmark', () => {
     expect(d.ingredients).toEqual([]);
     expect(d.text).toContain('Grandma’s stew');
     expect(importText(d)).toContain('# Page title');
+    expect(d.image).toBeNull();
+    const withOg = readImport(runBookmarklet([], { og: '/img/stew.jpg' }).split('#/import/')[1]!)!;
+    expect(withOg.image).toBe('https://cooking.example/img/stew.jpg');   // the page's share picture, made absolute
   });
 
   it('rejects anything that isn’t an import', () => {
     expect(readImport('%7B%22hello%22%3A1%7D')).toBeNull();
     expect(readImport('%E0%A4%A')).toBeNull();
     expect(readImport(encodeURIComponent(JSON.stringify({ v: 1, url: 'javascript:alert(1)', title: 'x' })))!.url).toBe('');
+    expect(readImport(encodeURIComponent(JSON.stringify({ v: 1, url: 'https://a.test/', image: 'javascript:alert(1)' })))!.image).toBeNull();
   });
 });
 

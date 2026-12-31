@@ -61,7 +61,7 @@
   <main class="wrap"><p class="muted">This recipe isn’t in the book. It may have been moved to the trash.</p></main>
 {:else}
   <main class="wrap stack">
-    {#if app.photos.get(r.id)}<img class="hero" src={app.photos.get(r.id)} alt="" />{/if}
+    {#if app.photos.get(r.id)}<img class="hero" src={app.photos.get(r.id)} alt="" referrerpolicy="no-referrer" />{/if}
     <h1>{r.title}</h1>
     <div class="chips">
       {#if s?.yield_amount}<span class="chip">{s.yield_amount} {s.yield_unit ?? ''}</span>{/if}
