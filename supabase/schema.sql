@@ -69,6 +69,13 @@ $$;
 revoke all on function public.book_role(uuid) from public;
 grant execute on function public.book_role(uuid) to authenticated;
 
+-- ── TABLE ACCESS ────────────────────────────────────────────────────────────
+-- Some projects don't expose new tables to the API automatically. Signed-in
+-- users get table access here; the policies below decide which rows.
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on public.books, public.book_members, public.recipes to authenticated;
+revoke all on public.books, public.book_members, public.recipes from anon;
+
 -- ── ROW-LEVEL SECURITY ──────────────────────────────────────────────────────
 alter table public.books        enable row level security;
 alter table public.book_members enable row level security;

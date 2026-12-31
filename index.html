@@ -180,6 +180,9 @@ select{padding:0.55rem 1.8rem 0.55rem 0.75rem;border:1.5px solid var(--tan);bord
 .member-add input{flex:1;min-width:180px;padding:0.55rem 0.75rem;border:1.5px solid var(--tan);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:0.88rem;outline:none;}
 .member-add input:focus{border-color:var(--accent)}
 .muted{color:var(--muted);font-size:0.85rem;}
+.trash-when{color:var(--muted);font-size:0.78rem;margin-left:0.35rem;}
+.conflict-banner{background:#FFF8E0;color:#5A4200;border:1.5px solid #E8D48A;border-radius:8px;padding:0.75rem 0.9rem;font-size:0.85rem;line-height:1.5;display:flex;flex-direction:column;gap:0.6rem;}
+.conflict-actions{display:flex;gap:0.5rem;flex-wrap:wrap;}
 
 /* ── TOAST ── */
 #toast{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%) translateY(20px);background:var(--dark-brown);color:white;padding:0.65rem 1.25rem;border-radius:8px;font-size:0.85rem;opacity:0;transition:opacity 0.2s,transform 0.2s;pointer-events:none;z-index:2000;display:flex;align-items:center;gap:0.75rem;}
@@ -280,6 +283,13 @@ select{padding:0.55rem 1.8rem 0.55rem 0.75rem;border:1.5px solid var(--tan);bord
       <button class="modal-close" id="form-close">✕</button>
     </div>
     <div class="form-body">
+      <div id="conflict-banner" class="conflict-banner hidden">
+        <div id="conflict-msg"></div>
+        <div class="conflict-actions">
+          <button class="btn btn-secondary btn-sm" id="conflict-load">Load their version</button>
+          <button class="btn btn-danger btn-sm" id="conflict-overwrite">Save mine anyway</button>
+        </div>
+      </div>
       <div>
         <div class="url-row">
           <div class="form-group">
@@ -357,6 +367,10 @@ select{padding:0.55rem 1.8rem 0.55rem 0.75rem;border:1.5px solid var(--tan);bord
         <small>They sign in with Google using this email. No email is sent, so let them know.</small>
       </section>
       <section class="manage-section">
+        <h3 class="sub-h">Recently deleted</h3>
+        <div id="trash-list"></div>
+      </section>
+      <section class="manage-section">
         <h3 class="sub-h">Import from Google Sheets</h3>
         <small>In Google Sheets choose File → Download → Comma-separated values (.csv), then pick that file here. Recipes whose name is already in the book are skipped, so it is safe to run again.</small>
         <input type="file" id="csv-input" accept=".csv,text/csv">
@@ -377,8 +391,8 @@ select{padding:0.55rem 1.8rem 0.55rem 0.75rem;border:1.5px solid var(--tan);bord
 // ── CONFIG ────────────────────────────────────────────────────────────────────
 // From Supabase dashboard → Project Settings → API. The anon/publishable key is
 // meant to be public: row-level security in supabase/schema.sql guards the data.
-const SUPABASE_URL      = 'https://YOUR-PROJECT-REF.supabase.co';
-const SUPABASE_ANON_KEY = 'YOUR-ANON-KEY';
+const SUPABASE_URL      = 'https://mdfcgrddjfoolgookkep.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_Ix7KzeRPUO6oHOaoC7z4_g_BGxRcZp_';
 
 const configured = !SUPABASE_URL.includes('YOUR-') && !SUPABASE_ANON_KEY.includes('YOUR-');
 const sb = configured && window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
@@ -392,6 +406,9 @@ let activeTags  = new Set();
 let searchQuery = '';
 let sortMode    = 'newest';
 let editingId   = null;     // null = adding new
+let editingBase = null;     // updated_at of the recipe when the form was opened
+
+const RECIPE_COLS = 'id,title,source_url,image_url,tags,ingredients,steps,created_at,updated_at';
 
 const $ = id => document.getElementById(id);
 const canEdit = () => ROLE === 'owner' || ROLE === 'editor';
@@ -412,7 +429,8 @@ function fromRow(r) {
     tags: r.tags || [],
     ingredients: r.ingredients || [],
     steps: r.steps || [],
-    createdAt: r.created_at
+    createdAt: r.created_at,
+    updatedAt: r.updated_at
   };
 }
 
@@ -517,7 +535,7 @@ async function fetchRecipes() {
   if (!RECIPES.length) loadingScreen();
   try {
     const { data, error } = await sb.from('recipes')
-      .select('id,title,source_url,image_url,tags,ingredients,steps,created_at')
+      .select(RECIPE_COLS)
       .eq('book_id', BOOK.id)
       .is('deleted_at', null)
       .order('created_at', { ascending: true });
@@ -923,6 +941,7 @@ function closeViewModal() {
 // ── EDIT / ADD FORM ───────────────────────────────────────────────────────────
 function openForm() {
   hideStatus('scrape-status');
+  hideConflict();
   $('form-overlay').classList.add('open');
   document.body.style.overflow = 'hidden';
   $('f-name').focus();
@@ -945,6 +964,12 @@ function openEditForm(id) {
   editingId = id;
   $('form-title').textContent = 'Edit Recipe';
   $('f-delete-btn').classList.remove('hidden');
+  fillForm(r);
+  openForm();
+}
+
+function fillForm(r) {
+  editingBase              = r.updatedAt;
   $('f-name').value        = r.title;
   $('f-source').value      = r.source;
   $('f-image').value       = r.image;
@@ -954,8 +979,50 @@ function openEditForm(id) {
   selectedTags = [...r.tags];
   renderPills(false);
   closeDropdown();
-  openForm();
 }
+
+// ── EDIT CONFLICTS ────────────────────────────────────────────────────────────
+// Saves only go through if the recipe's updated_at still matches the version
+// the form was opened with. Otherwise someone else saved in between.
+function showConflict(msg, canOverwrite) {
+  $('conflict-msg').innerHTML = msg;
+  $('conflict-overwrite').classList.toggle('hidden', !canOverwrite);
+  $('conflict-load').classList.toggle('hidden', !canOverwrite);
+  $('conflict-banner').classList.remove('hidden');
+  $('conflict-banner').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+function hideConflict() { $('conflict-banner').classList.add('hidden'); }
+
+// Called when an update matched no rows: works out why. Returns true if handled.
+async function explainFailedUpdate() {
+  const { data, error } = await sb.from('recipes')
+    .select(RECIPE_COLS + ',deleted_at').eq('id', editingId).maybeSingle();
+  if (error) return false;
+  if (!data || data.deleted_at) {
+    showConflict('<strong>This recipe was deleted</strong> by someone else while you were editing. ' +
+      'Copy anything you want to keep before closing, or restore it from Manage → Recently deleted.', false);
+    return true;
+  }
+  if (data.updated_at !== editingBase) {
+    const theirs = fromRow(data);
+    const i = RECIPES.findIndex(x => x.id === theirs.id);
+    if (i >= 0) RECIPES[i] = theirs;
+    const when = new Date(data.updated_at).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+    showConflict(`<strong>Someone else changed this recipe</strong> at ${esc(when)}, after you opened it. ` +
+      'Load their version (your changes here are discarded), or save yours over it.', true);
+    return true;
+  }
+  return false;
+}
+
+$('conflict-load').addEventListener('click', () => {
+  const r = byId(editingId);
+  if (!r) return;
+  fillForm(r);
+  hideConflict();
+  showToast('Loaded the latest version', 'success');
+});
+$('conflict-overwrite').addEventListener('click', () => saveRecipe(true));
 
 function closeFormModal() {
   $('form-overlay').classList.remove('open');
@@ -1086,7 +1153,10 @@ function showStatus(id, msg, type) {
 function hideStatus(id) { $(id).className = 'scrape-status'; }
 
 // ── SAVE ──────────────────────────────────────────────────────────────────────
-$('f-save-btn').addEventListener('click', async () => {
+$('f-save-btn').addEventListener('click', () => saveRecipe(false));
+
+// force = true skips the conflict check ("Save mine anyway")
+async function saveRecipe(force) {
   const title = $('f-name').value.trim();
   if (!title) { showToast('Recipe name is required', 'error'); return; }
 
@@ -1111,12 +1181,20 @@ $('f-save-btn').addEventListener('click', async () => {
   btn.disabled = true;
   btn.textContent = 'Saving…';
   try {
-    const query = editingId === null
-      ? sb.from('recipes').insert({ ...row, book_id: BOOK.id })
-      : sb.from('recipes').update(row).eq('id', editingId);
+    let query;
+    if (editingId === null) {
+      query = sb.from('recipes').insert({ ...row, book_id: BOOK.id });
+    } else {
+      query = sb.from('recipes').update(row).eq('id', editingId).is('deleted_at', null);
+      if (!force) query = query.eq('updated_at', editingBase);
+    }
     const { data, error } = await query.select('id');
     if (error) throw error;
-    if (!data?.length) throw new Error('You do not have permission to change this recipe book.');
+    if (!data?.length) {
+      if (editingId !== null && canEdit() && await explainFailedUpdate()) return;
+      throw new Error('You do not have permission to change this recipe book.');
+    }
+    hideConflict();
     showToast(editingId === null ? 'Recipe added! 🎉' : 'Recipe updated!', 'success');
     closeFormModal();
     await fetchRecipes();
@@ -1126,7 +1204,7 @@ $('f-save-btn').addEventListener('click', async () => {
     btn.disabled = false;
     btn.textContent = 'Save';
   }
-});
+}
 
 // ── DELETE (soft delete with undo) ────────────────────────────────────────────
 $('f-delete-btn').addEventListener('click', async () => {
@@ -1160,7 +1238,7 @@ async function openManage() {
   $('csv-input').value = '';
   $('manage-overlay').classList.add('open');
   document.body.style.overflow = 'hidden';
-  await loadMembers();
+  await Promise.all([loadMembers(), loadTrash()]);
 }
 function closeManage() {
   $('manage-overlay').classList.remove('open');
@@ -1209,6 +1287,55 @@ $('members-list').addEventListener('click', async e => {
   if (error) { showToast(error.message, 'error'); return; }
   showToast(`Removed ${email}`, 'success');
   await loadMembers();
+});
+
+// ── MANAGE: TRASH ─────────────────────────────────────────────────────────────
+let TRASH = [];
+
+async function loadTrash() {
+  const list = $('trash-list');
+  list.innerHTML = '<p class="muted">Loading…</p>';
+  const { data, error } = await sb.from('recipes')
+    .select('id,title,deleted_at')
+    .eq('book_id', BOOK.id)
+    .not('deleted_at', 'is', null)
+    .order('deleted_at', { ascending: false });
+  if (error) { list.innerHTML = `<p class="muted">${esc(error.message)}</p>`; return; }
+  TRASH = data;
+  if (!TRASH.length) { list.innerHTML = '<p class="muted">Trash is empty.</p>'; return; }
+  const when = d => new Date(d).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+  list.innerHTML = TRASH.map(r => `<div class="member-row" data-id="${r.id}">
+      <span>${esc(r.title)}<span class="trash-when">deleted ${esc(when(r.deleted_at))}</span></span>
+      <button class="btn btn-secondary btn-sm t-restore">Restore</button>
+      <button class="btn btn-danger btn-sm t-purge">Delete forever</button>
+    </div>`).join('') +
+    (TRASH.length > 1 ? `<div><button class="btn btn-danger btn-sm" id="t-empty">Empty trash (${TRASH.length})</button></div>` : '');
+}
+
+$('trash-list').addEventListener('click', async e => {
+  if (e.target.id === 't-empty') {
+    if (!confirm(`Permanently delete all ${TRASH.length} recipes in the trash? This can't be undone.`)) return;
+    const { error } = await sb.from('recipes').delete().eq('book_id', BOOK.id).not('deleted_at', 'is', null);
+    if (error) { showToast(error.message, 'error'); return; }
+    showToast('Trash emptied', 'success');
+    await loadTrash();
+    return;
+  }
+  const row = e.target.closest('.member-row');
+  const r = row && TRASH.find(t => t.id === row.dataset.id);
+  if (!r) return;
+
+  if (e.target.classList.contains('t-restore')) {
+    if (!(await setDeleted(r.id, null))) return;
+    showToast(`"${r.title}" restored`, 'success');
+    await Promise.all([loadTrash(), fetchRecipes()]);
+  } else if (e.target.classList.contains('t-purge')) {
+    if (!confirm(`Permanently delete "${r.title}"? This can't be undone.`)) return;
+    const { data, error } = await sb.from('recipes').delete().eq('id', r.id).select('id');
+    if (error || !data?.length) { showToast(error?.message || 'Could not delete this recipe.', 'error'); return; }
+    showToast(`"${r.title}" permanently deleted`, 'success');
+    await loadTrash();
+  }
 });
 
 // ── MANAGE: CSV IMPORT ────────────────────────────────────────────────────────
