@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { app, go, toast } from '../lib/state.svelte';
+  import { app, clearIncoming, go, toast } from '../lib/state.svelte';
+  import { bookmarkletCode, guessSteps, importText } from '../lib/importer';
   import { photoForConversion, saveRecipe, structureRecipe, type Source } from '../lib/data';
   import ClaudeChat from './ClaudeChat.svelte';
   import type { ChatSource } from '../lib/chat';
@@ -15,10 +16,30 @@
   let saving = $state(false);
   let fileInput = $state<HTMLInputElement>();
   let chat = $state<ChatSource | null>(null);
+  let chatUrl: string | null = null;              // the page a Claude.ai answer is for
+
+  // From the Save to Recipe Book bookmark
+  const inc = $derived(app.incoming);
+  const incHost = $derived(inc?.url ? new URL(inc.url).hostname.replace(/^www\./, '') : '');
+  const incHasData = $derived(!!inc && (inc.ingredients.length > 0 || inc.steps.length > 0));
+  $effect(() => {                                 // no recipe data on that page: use the text it sent
+    if (inc && !incHasData) { input = importText(inc); clearIncoming(); }
+  });
+  function incAI() { if (!inc) return; const d = inc; clearIncoming(); run({ kind: 'text', text: importText(d) }, d.url || null); }
+  function incChat() { if (!inc) return; chatUrl = inc.url || null; chat = { kind: 'text', text: importText(inc) }; clearIncoming(); }
+  function incQuick() { if (!inc) return; result = { recipe: guessSteps(inc), warnings: [], source_url: inc.url || null }; clearIncoming(); }
+
+  const bookmark = bookmarkletCode(location.origin + location.pathname);
+  let showInstall = $state(false);
+  async function copyBookmark() {
+    try { await navigator.clipboard.writeText(bookmark); toast('Copied. Paste it as the address of a new bookmark.'); }
+    catch { toast('Couldn’t copy. Long-press the button and copy the link instead.', 'error'); }
+  }
 
   function openChat(kind?: "photo") {
     const v = input.trim();
     error = "";
+    chatUrl = isUrl(v) ? v : null;
     chat = kind === "photo" ? { kind: "photo" } : isUrl(v) ? { kind: "url", url: v } : v ? { kind: "text", text: v } : null;
     if (!chat) error = "Paste a link or the recipe text first, or use a photo.";
   }
@@ -90,8 +111,22 @@
 <main class="wrap stack">
   {#if chat && !result}
     <ClaudeChat source={chat} oncancel={() => (chat = null)}
-      onresult={out => { result = { ...out, source_url: chat?.kind === "url" ? chat.url : null }; chat = null; }} />
+      onresult={out => { result = { ...out, source_url: chatUrl }; chat = null; }} />
   {:else if !result}
+    {#if inc && incHasData}
+      <section class="card incoming" aria-label="Recipe from the bookmark">
+        <p class="small muted">From {incHost || 'a web page'}</p>
+        <h2>{inc.title || 'Recipe'}</h2>
+        <p class="small muted">{inc.ingredients.length} ingredients · {inc.steps.length} steps</p>
+        <div class="stack-s">
+          <button class="btn primary block" onclick={incAI} disabled={busy}>Split into steps with AI</button>
+          <button class="btn block" onclick={incChat} disabled={busy}>Free: use my Claude.ai chat</button>
+          <button class="btn block" onclick={incQuick} disabled={busy}>Quick version, no AI</button>
+          <button class="btn ghost small" onclick={clearIncoming}>Dismiss</button>
+        </div>
+        <p class="small muted">The quick version puts each ingredient in the first step that names it and reads oven temperatures and times from the text. You check it before saving.</p>
+      </section>
+    {/if}
     <label class="field"><span>Paste a link or the recipe text</span>
       <textarea class="input paste" bind:value={input} disabled={busy}
         placeholder={'https://…\n\nor paste the whole recipe: ingredients and steps'}
@@ -101,7 +136,7 @@
       {busy ? progress : isUrl(input) ? 'Import from link' : 'Split into steps'}
     </button>
     {#if busy}<div class="bar" aria-hidden="true"><div style="width:{Math.min(95, elapsed * 2.2)}%"></div></div>{/if}
-    {#if error}<p class="notice" role="alert">{error}</p>{/if}
+    {#if error}<p class="notice" role="alert">{error}{#if isUrl(input)} If the site needs a subscription or sign-in (like NYT Cooking), use the <strong>Save to Recipe Book</strong> button below instead.{/if}</p>{/if}
 
     <div class="two">
       <button class="btn" onclick={() => fileInput?.click()} disabled={busy}>📷 Photo of a card</button>
@@ -116,6 +151,27 @@
         <button class="btn small" onclick={() => openChat("photo")} disabled={busy}>With a photo</button>
       </div>
     </div>
+    <section class="free">
+      <strong>Sites you’re signed in to (NYT Cooking and others)</strong>
+      <span class="small muted">Those pages can’t be opened from here, but your browser can read them. Add this button to your bookmarks, open a recipe, and tap it: the recipe comes straight here.</span>
+      <div class="two">
+        <a class="btn small bm" href={bookmark} onclick={e => { e.preventDefault(); showInstall = true; }} title="Drag me to your bookmarks bar">📥 Save to Recipe Book</a>
+        <button class="btn small" onclick={() => (showInstall = !showInstall)}>{showInstall ? 'Hide' : 'How to add it'}</button>
+      </div>
+      {#if showInstall}
+        <div class="install small">
+          <p><strong>On a computer:</strong> show the bookmarks bar (Ctrl+Shift+B, or ⌘+Shift+B on a Mac) and drag the green button onto it.</p>
+          <p><strong>On a phone or tablet:</strong></p>
+          <ol>
+            <li><button class="btn small" onclick={copyBookmark}>Copy the button’s code</button></li>
+            <li>Bookmark any page (this one is fine), then edit that bookmark.</li>
+            <li>Name it <em>Save to Recipe Book</em> and replace its address with the copied code.</li>
+            <li>On a recipe page, open your bookmarks and tap it. (In Chrome on Android, you can also type its name in the address bar and tap it.)</li>
+          </ol>
+          <p class="muted">It reads the recipe from the page you’re on and opens this app with it. Nothing is sent anywhere else.</p>
+        </div>
+      {/if}
+    </section>
     <p class="small muted">Links and text are sent to Claude (Anthropic’s AI) to split into steps. You check the result before saving.</p>
   {:else}
     <p class="small muted">Split into steps. Check it below.</p>
@@ -149,6 +205,12 @@
 
 <style>
   .paste { min-height: 180px; }
+  .incoming { padding: 14px; border-color: var(--green); }
+  .incoming h2 { margin: 2px 0; }
+  .stack-s { display: grid; gap: 8px; margin: 10px 0; }
+  .bm { background: var(--green-soft); border-color: var(--green); color: var(--green-dark); cursor: grab; }
+  .install p, .install ol { margin: 6px 0; }
+  .install ol { padding-left: 20px; display: grid; gap: 6px; }
   .free { display: grid; gap: 6px; padding: 12px; border: 1px dashed var(--line); border-radius: 12px; }
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .bar { height: 4px; background: var(--soft); border-radius: 4px; overflow: hidden; }

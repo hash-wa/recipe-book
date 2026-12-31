@@ -52,6 +52,9 @@
     {app.role === 'owner' ? app.user?.email : `Shared with you · ${app.role === 'editor' ? 'can edit' : 'view only'}`}
   </p>
 
+  {#if canEdit() && app.incoming}
+    <a class="notice convert" href="#/add"><strong>A recipe is waiting to be added: {app.incoming.title || 'from the bookmark'}</strong><span class="small">Tap to finish adding it.</span></a>
+  {/if}
   {#if canEdit() && unconverted}
     <a class="notice convert" href="#/convert">
       <strong>{unconverted} recipe{unconverted === 1 ? ' isn’t' : 's aren’t'} in steps yet.</strong>

@@ -37,7 +37,7 @@
     <li>
       <strong>Copy the prompt and open Claude.ai.</strong>
       {#if source.kind === 'photo'}<span class="small muted">Then attach the photo of the recipe in Claude before sending.</span>{/if}
-      {#if source.kind === 'url'}<span class="small muted">If Claude says it can’t open links, paste the recipe text here instead.</span>{/if}
+      {#if source.kind === 'url'}<span class="small muted">Claude can’t open pages that need a subscription or sign-in (like NYT Cooking). For those, use the <strong>Save to Recipe Book</strong> button on the Add screen, or paste the recipe text instead of the link.</span>{/if}
       <div class="row">
         <button class="btn primary small" onclick={copyAndOpen}>{copied ? 'Copied ✓ Open again' : 'Copy prompt & open Claude.ai ↗'}</button>
         <button class="btn ghost small" onclick={() => (showPrompt = !showPrompt)}>{showPrompt ? 'Hide prompt' : 'Show prompt'}</button>

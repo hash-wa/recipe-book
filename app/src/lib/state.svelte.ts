@@ -1,6 +1,7 @@
 // App-wide state (Svelte 5 runes) and hash routing.
 import type { User } from '@supabase/supabase-js';
 import type { Book, Draft, RecipeRow, Role } from './data';
+import { readImport, type Imported } from './importer';
 
 export const app = $state({
   user: null as User | null,
@@ -13,6 +14,8 @@ export const app = $state({
   /** A recipe structured by the add or convert flow, waiting for the editor.
    *  forId: the recipe it replaces (convert), or null for a new one. */
   draft: null as (Draft & { forId: string | null; warnings: string[] }) | null,
+  /** A recipe sent by the Save to Recipe Book bookmark, waiting on the Add screen. */
+  incoming: null as Imported | null,
   toast: null as { text: string; kind: 'ok' | 'error'; action?: { label: string; run: () => void } } | null
 });
 
@@ -39,6 +42,24 @@ function parse(hash: string): Route {
   return { name: 'library' };
 }
 
+/** #/import/<data> comes from the bookmark: keep the data, then drop it from the address and history. */
+// Also kept in sessionStorage (this tab only), so it survives signing in with Google first.
+const INCOMING = 'rb-incoming';
+function takeImport(): boolean {
+  if (!location.hash.startsWith('#/import/')) return false;
+  app.incoming = readImport(location.hash.slice('#/import/'.length));
+  try { if (app.incoming) sessionStorage.setItem(INCOMING, JSON.stringify(app.incoming)); } catch { /* fine */ }
+  history.replaceState(null, '', location.pathname + location.search + '#/add');
+  return true;
+}
+if (!takeImport()) {
+  try { const s = sessionStorage.getItem(INCOMING); if (s) app.incoming = readImport(encodeURIComponent(s)); } catch { /* fine */ }
+}
+export function clearIncoming() {
+  app.incoming = null;
+  try { sessionStorage.removeItem(INCOMING); } catch { /* fine */ }
+}
+
 export const route = $state({ current: parse(location.hash) });
-addEventListener('hashchange', () => { route.current = parse(location.hash); scrollTo(0, 0); });
+addEventListener('hashchange', () => { takeImport(); route.current = parse(location.hash); scrollTo(0, 0); });
 export const go = (hash: string) => { location.hash = hash; };
