@@ -85,6 +85,25 @@
   function more(i: number) { alerted.delete(i); set(addTime(p!, i, 5)); }
   function moveOn(i: number) { set({ ...p!, current: nextStep(r!, p!, i, order) }); scrollTo(0, 0); }
   function exit() { go(`#/r/${id}`); }
+  /** The step before this one in the plan's order. */
+  function back(i: number) {
+    const seq = order ?? r!.steps.map((_, k) => k);
+    const at = seq.indexOf(i);
+    if (at > 0) jump(seq[at - 1]!);
+  }
+  const toolIcon = (e: string) => (/bowl/i.test(e) ? '🥣' : '🍳');
+  const isFirst = (i: number) => (order ?? [0])[0] === i;
+
+  // ── Kitchen view: text size and a dark look, remembered on this device ─────
+  const SIZES = ['m', 'l', 'xl'] as const;
+  let size = $state<(typeof SIZES)[number]>((SIZES as readonly string[]).includes(localStorage.getItem('rb-cook-size') ?? '') ? localStorage.getItem('rb-cook-size') as 'm' : 'm');
+  let dark = $state(localStorage.getItem('rb-cook-dark') ? localStorage.getItem('rb-cook-dark') === '1' : matchMedia('(prefers-color-scheme: dark)').matches);
+  function bigger() { size = SIZES[(SIZES.indexOf(size) + 1) % SIZES.length]!; localStorage.setItem('rb-cook-size', size); }
+  function toggleDark() { dark = !dark; localStorage.setItem('rb-cook-dark', dark ? '1' : '0'); }
+  $effect(() => {
+    document.documentElement.classList.toggle('cook-dark', dark);
+    return () => document.documentElement.classList.remove('cook-dark');
+  });
 </script>
 
 {#if !row || !r || !p}
@@ -94,6 +113,10 @@
     <button class="btn ghost small" onclick={exit} aria-label="Leave cook mode">✕</button>
     <h1 class="grow">{r.title}</h1>
     {#if p.current !== -1}<span class="chip">{formatAmount(p.scale)}×</span>{/if}
+    <button class="btn ghost small" onclick={bigger} aria-label={`Text size: ${size === 'm' ? 'normal' : size === 'l' ? 'large' : 'extra large'}. Tap for bigger`} title="Text size">
+      <span class="aa">A<span>A</span></span>
+    </button>
+    <button class="btn ghost small" onclick={toggleDark} aria-pressed={dark} aria-label="Dark look" title={dark ? 'Light look' : 'Dark look'}>{dark ? '☀️' : '🌙'}</button>
   </header>
 
   {#if p.current !== -1}
@@ -122,7 +145,7 @@
     </div>
   {/if}
 
-  <main class="wrap stack cook">
+  <main class={['wrap stack cook', `size-${size}`]}>
     {#if p.current === -1}
       <h2>Before you start</h2>
       <div class="card pad stack">
@@ -181,11 +204,11 @@
     <p class="notice">Usually done after {s.after.map(n => `step ${n} (${stepName(n - 1)})`).join(' and ')}.</p>
   {/if}
   {#if s.equipment.length || s.oven || s.active_minutes}
-    <div class="chips">
-      {#each s.equipment as e (e)}<span class="chip">{e}</span>{/each}
-      {#if s.oven}<span class="chip orange">Oven {s.oven.temp}°{s.oven.unit}</span>{/if}
-      {#if s.active_minutes}<span class="chip">Hands-on {fmtMinutes(s.active_minutes)}</span>{/if}
-    </div>
+    <p class="facts">
+      {#each s.equipment as e (e)}<span>{toolIcon(e)} {e}</span>{/each}
+      {#if s.oven}<span class="oven">🔥 Oven {s.oven.temp}°{s.oven.unit}</span>{/if}
+      {#if s.active_minutes}<span>✋ {fmtMinutes(s.active_minutes)}</span>{/if}
+    </p>
   {/if}
 
   {#if s.ingredients.length}
@@ -221,16 +244,17 @@
     </div>
   {/if}
 
-  <div class="bottombar"><div>
+  <div class="bottombar cookbar"><div>
+    {#if !isFirst(i)}<button class="btn back" onclick={() => back(i)} aria-label="Previous step">◀</button>{/if}
     {#if t && t.endsAt > now && !s.wait_unattended}
       <button class="btn primary grow" onclick={() => done(i)}>Done early</button>
     {:else if t && t.endsAt > now}
       <button class="btn" onclick={() => done(i)}>Done early</button>
-      <button class="btn primary grow" onclick={() => moveOn(i)}>{others.length ? 'Next step while it waits' : 'Wait for the timer'}</button>
+      <button class="btn primary grow" onclick={() => moveOn(i)}>{others.length ? 'Next while it waits' : 'Wait for the timer'}</button>
     {:else if st === 'done'}
-      <button class="btn primary grow" onclick={() => moveOn(i)}>Go to the next step</button>
+      <button class="btn primary grow" onclick={() => moveOn(i)}>Next step ▶</button>
     {:else}
-      <button class="btn primary grow" onclick={() => done(i)}>✓ Done{i + 1 < r!.steps.length ? ', next step' : ''}</button>
+      <button class="btn primary grow" onclick={() => done(i)}>✓ Done{i + 1 < r!.steps.length ? ', next' : ''}</button>
     {/if}
   </div></div>
 {/snippet}
@@ -255,13 +279,26 @@
   .pad { padding: 14px; }
   .label { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
   .scales, .row { display: flex; flex-wrap: wrap; gap: 6px; }
-  .step-title { font-size: 26px; }
+  .step-title { font-size: 28px; }
+  .facts { margin: 0; display: flex; flex-wrap: wrap; gap: 2px 16px; color: var(--muted); font-size: 15px; }
+  .facts .oven { color: var(--orange); font-weight: 600; }
+  .aa { font-weight: 700; font-size: 13px; } .aa span { font-size: 18px; }
+  /* Text size: the step, its ingredients and the countdown grow together */
+  .cook { --t: 20px; }
+  .cook.size-l { --t: 24px; }
+  .cook.size-xl { --t: 29px; }
+  .cook.size-l .step-title { font-size: 32px; }
+  .cook.size-xl .step-title { font-size: 38px; }
+  .cook.size-xl .facts, .cook.size-l .facts { font-size: 17px; }
+  /* Big buttons you can hit with a floury knuckle */
+  .cookbar .btn { height: 64px; font-size: 18px; border-radius: 16px; }
+  .cookbar .back { width: 64px; padding: 0; flex: none; font-size: 20px; }
   .checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-  .checks label { display: flex; align-items: center; gap: 14px; min-height: 56px; padding: 10px 14px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; font-size: 18px; cursor: pointer; }
-  .checks input { width: 26px; height: 26px; accent-color: var(--green); flex: none; }
+  .checks label { display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 10px 14px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; font-size: var(--t); line-height: 1.3; cursor: pointer; }
+  .checks input { width: 28px; height: 28px; accent-color: var(--green); flex: none; }
   .checks label.ticked { background: var(--green-soft); border-color: var(--green-soft); color: var(--muted); }
   .checks label.ticked span { text-decoration: line-through; }
-  .text { font-size: 18px; line-height: 1.5; }
+  .text { font-size: var(--t); line-height: 1.5; }
   .wait p { margin: 0 0 10px; }
   .countdown { font-size: 44px; font-weight: 700; font-variant-numeric: tabular-nums; text-align: center; }
   .countdown.over { color: var(--orange); }

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import BookmarkInstall from './BookmarkInstall.svelte';
   import { app, canEdit, toast } from '../lib/state.svelte';
   import {
     addMember, emptyTrash, listMembers, loadTrash, purgeRecipe, removeMember, setDeleted, setMemberRole, validEmail,
@@ -133,6 +134,11 @@
   </section>
 
   {#if canEdit()}
+    <section class="stack" id="save-button">
+      <h2>Save from other sites</h2>
+      <BookmarkInstall />
+    </section>
+
     <section class="stack">
       <h2>Trash</h2>
       {#if trash === null && !loadError}

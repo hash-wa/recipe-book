@@ -39,15 +39,16 @@
     go(`#/r/${r.id}/edit`);
   }
 
-  function stepChips(i: number): string[] {
+  /** One quiet line of facts per step: what it waits for, the tools, oven and time. */
+  function stepFacts(i: number): { icon: string; text: string; label: string }[] {
     const st = s!.steps[i]!;
-    return [
-      st.after.length ? `After step${st.after.length > 1 ? 's' : ''} ${st.after.join(' and ')}` : '',
-      ...st.equipment,
-      st.oven ? `Oven ${st.oven.temp}°${st.oven.unit}` : '',
-      st.active_minutes ? `Hands-on ${fmtMinutes(st.active_minutes)}` : '',
-      st.wait_minutes ? `${st.wait_unattended ? 'Waiting' : 'Watching'} ${fmtMinutes(st.wait_minutes)}` : ''
-    ].filter(Boolean);
+    const f: { icon: string; text: string; label: string }[] = [];
+    if (st.after.length) f.push({ icon: '↳', text: `after ${st.after.join(', ')}`, label: 'Needs steps' });
+    for (const e of st.equipment) f.push({ icon: /bowl/i.test(e) ? '🥣' : '🍳', text: e, label: 'Equipment' });
+    if (st.oven) f.push({ icon: '🔥', text: `${st.oven.temp}°${st.oven.unit}`, label: 'Oven' });
+    if (st.active_minutes) f.push({ icon: '✋', text: fmtMinutes(st.active_minutes), label: 'Hands-on' });
+    if (st.wait_minutes) f.push({ icon: st.wait_unattended ? '⏳' : '👀', text: fmtMinutes(st.wait_minutes), label: st.wait_unattended ? 'Waiting, free to do other things' : 'Watching' });
+    return f;
   }
 </script>
 
@@ -63,19 +64,20 @@
   <main class="wrap stack">
     {#if app.photos.get(r.id)}<img class="hero" src={app.photos.get(r.id)} alt="" referrerpolicy="no-referrer" />{/if}
     <h1>{r.title}</h1>
-    <div class="chips">
-      {#if s?.yield_amount}<span class="chip">{s.yield_amount} {s.yield_unit ?? ''}</span>{/if}
-      {#if plan?.total}<span class="chip">Ready in {fmtMinutes(plan.total)}</span>{/if}
-      {#if totals?.bowls}<span class="chip">{totals.bowls} bowl{totals.bowls > 1 ? 's' : ''}</span>{/if}
-      {#if totals?.oven}<span class="chip">Oven {totals.oven.temp}°{totals.oven.unit}</span>{/if}
-      {#each r.tags as t (t)}<span class="chip green">{t}</span>{/each}
-    </div>
-    {#if links.length}
-      <ul class="links" aria-label="Original recipe links">
+    <p class="facts big">
+      {#if s?.yield_amount}<span>{s.yield_amount} {s.yield_unit ?? ''}</span>{/if}
+      {#if plan?.total}<span title="Ready in">⏱ {fmtMinutes(plan.total)}</span>{/if}
+      {#if totals?.active}<span title="Hands-on">✋ {fmtMinutes(totals.active)}</span>{/if}
+      {#if totals?.bowls}<span title="Bowls">🥣 {totals.bowls} bowl{totals.bowls > 1 ? 's' : ''}</span>{/if}
+      {#if totals?.oven}<span title="Oven">🔥 {totals.oven.temp}°{totals.oven.unit}</span>{/if}
+    </p>
+    {#if r.tags.length || links.length}
+      <div class="chips">
+        {#each r.tags as t (t)}<span class="chip green">{t}</span>{/each}
         {#each links as u (u)}
-          <li><a href={u} target="_blank" rel="noopener noreferrer">{linkLabel(u).kind === "video" ? "▶ Video" : "Original recipe"} <span class="muted">· {linkLabel(u).site}</span> ↗</a></li>
+          <a class="chip link" href={u} target="_blank" rel="noopener noreferrer" aria-label={`${linkLabel(u).kind === 'video' ? 'Video' : 'Original recipe'} on ${linkLabel(u).site}`}>{linkLabel(u).kind === 'video' ? '▶' : '↗'} {linkLabel(u).site}</a>
         {/each}
-      </ul>
+      </div>
     {/if}
     {#if chat}<ClaudeChat source={{ kind: "text", text: legacyText(r.title, r.ingredients, r.steps) }} onresult={fromChat} oncancel={() => (chat = false)} />{/if}
 
@@ -102,7 +104,7 @@
 
       <div class="tabs" role="tablist">
         <button role="tab" aria-selected={tab === 'steps'} onclick={() => (tab = 'steps')}>Steps</button>
-        <button role="tab" aria-selected={tab === 'ingredients'} onclick={() => (tab = 'ingredients')}>Ingredients ({list.length})</button>
+        <button role="tab" aria-selected={tab === 'ingredients'} onclick={() => (tab = 'ingredients')}>Ingredients</button>
         <button role="tab" aria-selected={tab === 'plan'} onclick={() => (tab = 'plan')}>Plan</button>
       </div>
 
@@ -111,7 +113,7 @@
           {#each s.steps as st, i (i)}
             <li class="card step">
               <div class="row"><span class="n">{i + 1}</span><h3 class="grow">{st.title ?? `Step ${i + 1}`}</h3></div>
-              {#if stepChips(i).length}<div class="chips">{#each stepChips(i) as c, j (j)}<span class="chip">{c}</span>{/each}</div>{/if}
+              {#if stepFacts(i).length}<p class="facts">{#each stepFacts(i) as f, j (j)}<span title={f.label}><span aria-hidden="true">{f.icon}</span> <span class="sr-only">{f.label}:</span>{f.text}</span>{/each}</p>{/if}
               {#if st.ingredients.length}
                 <ul class="ings">{#each st.ingredients as g, j (j)}<li>{ingredientLabel(g)}</li>{/each}</ul>
               {/if}
@@ -137,11 +139,14 @@
 {/if}
 
 <style>
-  .links { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; }
+  .facts { margin: 0; display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 14px; color: var(--muted); }
+  .facts.big { font-size: 15px; color: var(--ink); }
+  .link { text-decoration: none; color: var(--green-dark); background: var(--card); border: 1px solid var(--line); }
+  .link:hover { border-color: #CFC8BA; }
   .hero { width: 100%; max-height: 280px; object-fit: cover; border-radius: var(--radius); }
   .plain { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
   .tabs { display: grid; grid-template-columns: 1fr 1fr 1fr; background: var(--soft); border-radius: 12px; padding: 3px; }
-  .tabs button { height: 38px; border: none; border-radius: 9px; background: none; font-weight: 500; color: var(--muted); cursor: pointer; }
+  .tabs button { white-space: nowrap; height: 38px; border: none; border-radius: 9px; background: none; font-weight: 500; color: var(--muted); cursor: pointer; }
   .tabs button[aria-selected='true'] { background: var(--card); color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
   .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
   .step { padding: 14px; display: grid; gap: 10px; }

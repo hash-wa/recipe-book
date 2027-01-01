@@ -5,6 +5,14 @@
   --head: 'Bricolage Grotesque', system-ui, sans-serif; --body: Inter, system-ui, sans-serif;
   color-scheme: light;
 }
+/* Cook mode's dark look (set on <html> while cooking) */
+html.cook-dark {
+  --bg: #15130F; --card: #221F1A; --ink: #F3EFE7; --muted: #ABA498; --line: #37322A; --soft: #2C2821;
+  --green: #4E9C74; --green-dark: #7CC29C; --green-soft: #213A2D; --orange: #F0954A; --orange-soft: #3C2616; --red: #E0675E;
+  color-scheme: dark;
+}
+html.cook-dark .notice { color: #F6C9A0; }
+html.cook-dark .btn.primary { color: #0F1A14; } html.cook-dark .btn.primary:hover { background: var(--green-dark); color: #0F1A14; }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.45 var(--body); -webkit-text-size-adjust: 100%; }
 h1, h2, h3 { font-family: var(--head); font-weight: 700; line-height: 1.15; margin: 0; letter-spacing: -0.01em; }
