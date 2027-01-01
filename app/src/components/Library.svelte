@@ -1,7 +1,7 @@
 <script lang="ts">
   import { app, canEdit } from '../lib/state.svelte';
   import type { RecipeRow } from '../lib/data';
-  import { fmtMinutes, isStale, recipeTotals } from '../lib/model';
+  import { fmtMinutes, recipeTotals } from '../lib/model';
   import { planRecipe } from '../lib/schedule';
 
   let { onrefresh }: { onrefresh: () => Promise<void> } = $props();
@@ -21,7 +21,7 @@
       })
       .sort((a, b) => a.title.localeCompare(b.title));
   });
-  const unconverted = $derived(app.recipes.filter(r => !r.structured || isStale(r)).length);
+  const unconverted = $derived(app.recipes.filter(r => !r.structured).length);
 
   function summary(r: RecipeRow): string {
     if (!r.structured) return `${r.steps.length} steps · ${r.ingredients.length} ingredients`;
@@ -96,7 +96,6 @@
             <p class="small muted">{summary(r)}</p>
             <div class="chips">
               {#if !r.structured}<span class="chip">Not in steps yet</span>
-              {:else if isStale(r)}<span class="chip orange">Edited in the classic app</span>
               {:else if r.structured.to_confirm.length}<span class="chip orange">Check {r.structured.to_confirm.length}</span>{/if}
             </div>
           </div>

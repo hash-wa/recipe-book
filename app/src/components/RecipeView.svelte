@@ -6,7 +6,7 @@
   import PlanTimeline from './PlanTimeline.svelte';
   import ClaudeChat from './ClaudeChat.svelte';
   import type { StructuredRecipe } from '../lib/model';
-  import { recipeLinks, linkLabel, deriveIngredients, fmtMinutes, ingredientLabel, isStale, legacyText, recipeTotals } from '../lib/model';
+  import { recipeLinks, linkLabel, deriveIngredients, fmtMinutes, ingredientLabel, legacyText, recipeTotals } from '../lib/model';
 
   let { id }: { id: string } = $props();
   const r = $derived(app.recipes.find(x => x.id === id));
@@ -93,12 +93,6 @@
         <ol class="plain num">{#each r.steps as l, i (i)}<li>{l}</li>{/each}</ol>
       </section>
     {:else}
-      {#if isStale(r)}
-        <div class="notice">
-          <strong>Edited in the classic app since these steps were made.</strong> The steps below may be out of date.
-          {#if canEdit()}<div style="margin-top:10px"><button class="btn small" onclick={convert} disabled={converting}>{converting ? 'Converting…' : 'Redo the steps from the latest text'}</button> <button class="btn ghost small" onclick={() => (chat = !chat)}>Free: use my Claude.ai chat</button></div>{/if}
-        </div>
-      {/if}
       {#if s.to_confirm.length}
         <div class="notice">
           <strong>Worth checking:</strong>

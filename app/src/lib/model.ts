@@ -1,5 +1,5 @@
 // Working with structured recipes in the app: amounts, the derived ingredient
-// list, and the plain-text version the old app reads.
+// list, and the plain text kept for search.
 import type { Ingredient, Step, StructuredRecipe } from '../../../supabase/functions/_shared/recipe-schema.ts';
 export type { Ingredient, Step, StructuredRecipe };
 export { validateRecipe } from '../../../supabase/functions/_shared/recipe-schema.ts';
@@ -88,19 +88,18 @@ export function deriveIngredients(r: StructuredRecipe): IngredientTotal[] {
   });
 }
 
-// ── The old app's plain-text fields ──────────────────────────────────────────
-/** What the old single-page app reads: an ingredient list and one line per step */
-export function toLegacy(r: StructuredRecipe): { ingredients: string[]; steps: string[] } {
+// ── Plain-text fields ─────────────────────────────────────────────────────────
+// Every recipe row also has plain `ingredients` and `steps` text. Recipes not yet split into steps
+// have only that; for the others it's written on save and used by the library search.
+export function toPlainText(r: StructuredRecipe): { ingredients: string[]; steps: string[] } {
   return {
     ingredients: deriveIngredients(r).map(t => t.label),
     steps: r.steps.map(st => st.text || st.ingredients.map(ingredientLabel).join(', '))
   };
 }
 
-/** Fingerprint of the plain-text fields (FNV-1a). Saved with the structured version as
- *  `structured_src`; when the row's text no longer matches it, someone edited the recipe
- *  in the old app after it was structured. */
-export function legacyFingerprint(title: string, ingredients: string[], steps: string[]): string {
+/** A short fingerprint (FNV-1a) of a recipe's text, to notice when it changed. */
+export function fingerprint(title: string, ingredients: string[], steps: string[]): string {
   let h = 0x811c9dc5;
   for (const ch of JSON.stringify([title.trim(), ingredients, steps])) {
     h ^= ch.codePointAt(0)!;
@@ -109,12 +108,7 @@ export function legacyFingerprint(title: string, ingredients: string[], steps: s
   return h.toString(16).padStart(8, '0');
 }
 
-/** True when the plain-text fields changed since the structured version was made from them */
-export function isStale(row: { title: string; ingredients: string[]; steps: string[]; structured_src: string | null }): boolean {
-  return row.structured_src !== legacyFingerprint(row.title, row.ingredients, row.steps);
-}
-
-/** The old fields as text, to send for conversion */
+/** The plain-text fields as one text, to send for conversion */
 export function legacyText(title: string, ingredients: string[], steps: string[]): string {
   return [`# ${title}`, '', 'Ingredients:', ...ingredients.map(l => `- ${l}`), '', 'Steps:', ...steps.map((l, i) => `${i + 1}. ${l}`)].join('\n');
 }
@@ -206,15 +200,13 @@ export function fromLegacy(title: string, ingredients: string[], steps: string[]
 }
 
 // ── Recipe links (a video, a write-up, …) ─────────────────────────────────────
-// `source_links` holds them all; `source_url` (the classic app's single link) mirrors the first.
+// `source_links` holds them all. Older recipes have a single `source_url` instead; saving moves it
+// into `source_links` and clears it.
 
-/** The links to show for a row. A classic-app edit only changes source_url, so a
- *  source_url that isn't in the list replaces the first link. */
+/** The links to show for a row. */
 export function recipeLinks(row: { source_url: string | null; source_links?: string[] | null }): string[] {
   const list = row.source_links ?? [];
-  if (!list.length) return row.source_url ? [row.source_url] : [];
-  if (row.source_url && !list.includes(row.source_url)) return [row.source_url, ...list.slice(1)];
-  return list;
+  return list.length ? list : row.source_url ? [row.source_url] : [];
 }
 
 /** Trims, keeps only http(s) links, drops duplicates and blanks. */

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-  amountText, deriveIngredients, emptyStep, formatAmount, ingredientLabel, isStale, legacyFingerprint, legacyText,
-  parseAmount, recipeTotals, toLegacy, validateRecipe, type Ingredient, type StructuredRecipe,
+  amountText, deriveIngredients, emptyStep, formatAmount, fingerprint, ingredientLabel, legacyText,
+  parseAmount, recipeTotals, toPlainText, validateRecipe, type Ingredient, type StructuredRecipe,
   fromLegacy, moveIngredient, moveStep, parseIngredientLine, removeStep
 } from './model';
 import { RECIPE_JSON_SCHEMA } from '../../../supabase/functions/_shared/recipe-schema.ts';
@@ -73,22 +73,17 @@ describe('ingredient list from the steps', () => {
   });
 });
 
-describe('the old app', () => {
+describe('plain-text fields', () => {
   it('gets plain-text ingredients and steps', () => {
-    const l = toLegacy(muffins);
+    const l = toPlainText(muffins);
     expect(l.steps[0]).toBe('Whisk together.');
     expect(l.ingredients).toContain('1 cup sugar');
   });
-  it('notices edits made in the old app', () => {
-    const l = toLegacy(muffins);
-    const row = { title: muffins.title, ...l, structured_src: legacyFingerprint(muffins.title, l.ingredients, l.steps) };
-    expect(isStale(row)).toBe(false);
-    expect(isStale({ ...row, steps: [...l.steps.slice(0, 3), 'Bake 25 minutes.'] })).toBe(true);
-    expect(isStale({ ...row, title: 'Muffins' })).toBe(true);
-    expect(isStale({ ...row, structured_src: null })).toBe(true);
-    expect(legacyFingerprint(' Muffins ', ['a'], ['b'])).toBe(legacyFingerprint('Muffins', ['a'], ['b']));
+  it('fingerprints text, ignoring surrounding spaces in the title', () => {
+    expect(fingerprint(' Muffins ', ['a'], ['b'])).toBe(fingerprint('Muffins', ['a'], ['b']));
+    expect(fingerprint('Muffins', ['a'], ['b'])).not.toBe(fingerprint('Muffins', ['a'], ['c']));
   });
-  it('turns the old fields into text for conversion', () => {
+  it('turns the plain-text fields into text for conversion', () => {
     expect(legacyText('Pasta', ['400 g spaghetti'], ['Boil water.', 'Cook pasta.'])).toBe(
       '# Pasta\n\nIngredients:\n- 400 g spaghetti\n\nSteps:\n1. Boil water.\n2. Cook pasta.');
   });
@@ -225,11 +220,11 @@ describe('Claude.ai chat path', () => {
 
 import { cleanLinks, linkLabel, recipeLinks } from './model';
 describe('recipe links', () => {
-  it('reads old single links, lists, and classic-app edits', () => {
+  it('reads old single links and lists', () => {
     expect(recipeLinks({ source_url: null })).toEqual([]);
     expect(recipeLinks({ source_url: 'https://a.com/', source_links: [] })).toEqual(['https://a.com/']);
     expect(recipeLinks({ source_url: 'https://a.com/', source_links: ['https://a.com/', 'https://youtu.be/x'] })).toEqual(['https://a.com/', 'https://youtu.be/x']);
-    expect(recipeLinks({ source_url: 'https://new.com/', source_links: ['https://a.com/', 'https://youtu.be/x'] })).toEqual(['https://new.com/', 'https://youtu.be/x']);
+    expect(recipeLinks({ source_url: null, source_links: ['https://youtu.be/x'] })).toEqual(['https://youtu.be/x']);
   });
   it('cleans what was typed', () => {
     expect(cleanLinks([' https://a.com/r ', '', 'youtube.com/watch?v=1', 'https://a.com/r', 'not a link', 'javascript:alert(1)']))

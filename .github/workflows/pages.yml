@@ -1,5 +1,5 @@
-# Publishes the site: the app (app/) at /recipe-book/, the old classic app at /recipe-book/classic/,
-# and /recipe-book/next/ (the app's earlier address) as a redirect to the main address.
+# Publishes the app (app/) at /recipe-book/. /recipe-book/next/ (its earlier address) and
+# /recipe-book/classic/ (the old app, now removed) forward to it (moved.html).
 # To use it: repo Settings → Pages → Build and deployment → Source: "GitHub Actions".
 name: Deploy to GitHub Pages
 
@@ -38,8 +38,8 @@ jobs:
         run: |
           mkdir -p _site/classic _site/next
           cp -r app/dist/. _site/
-          cp classic/index.html _site/classic/
-          cp next/index.html _site/next/
+          cp moved.html _site/classic/index.html
+          cp moved.html _site/next/index.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

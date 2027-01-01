@@ -1,12 +1,12 @@
 <script lang="ts">
   import { app, canEdit } from '../lib/state.svelte';
   import { attachStructured, structureRecipe, type RecipeRow } from '../lib/data';
-  import { isStale, legacyText } from '../lib/model';
+  import { legacyText } from '../lib/model';
 
   let { onchanged }: { onchanged: () => Promise<void> } = $props();
 
   // The list is fixed when the screen opens, so it doesn't reshuffle as recipes are converted
-  const todo: RecipeRow[] = app.recipes.filter(r => !r.structured || isStale(r)).sort((a, b) => a.title.localeCompare(b.title));
+  const todo: RecipeRow[] = app.recipes.filter(r => !r.structured).sort((a, b) => a.title.localeCompare(b.title));
   let picked = $state<Record<string, boolean>>(Object.fromEntries(todo.map(r => [r.id, true])));
   let status = $state<Record<string, { state: 'waiting' | 'working' | 'done' | 'failed'; note?: string }>>({});
   let running = $state(false);
@@ -52,7 +52,7 @@
   {:else if !todo.length}
     <p class="notice green">Every recipe is already in steps.</p>
   {:else}
-    <p class="muted">Each recipe is split into steps with its ingredients, bowls and timings. The original text stays as it is, so the classic app is unaffected. Open each one afterwards to check it. Recipes with notes to check are marked in the list.</p>
+    <p class="muted">Each recipe is split into steps with its ingredients, bowls and timings. Open each one afterwards to check it. Recipes with notes to check are marked in the list.</p>
     <p class="small muted">About 30 seconds per recipe. There’s a daily limit per person (60 by default), counted across adding and converting.</p>
 
     <ul class="card list">
@@ -62,7 +62,7 @@
             <input type="checkbox" bind:checked={picked[r.id]} disabled={running || status[r.id]?.state === 'done'} />
             <span class="grow">
               <span class="t">{r.title}</span>
-              <span class="small muted">{!r.structured ? `${r.steps.length} steps as text` : 'Edited in the classic app since'}</span>
+              <span class="small muted">{r.steps.length} steps as text</span>
             </span>
           </label>
           <span class={['state small', { ok: status[r.id]?.state === 'done', bad: status[r.id]?.state === 'failed' }]}>

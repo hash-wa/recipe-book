@@ -1,6 +1,6 @@
 // Talking to Supabase: the book, its recipes, saving, photos and AI conversion.
 import { createClient, FunctionsHttpError, type User } from '@supabase/supabase-js';
-import { legacyFingerprint, toLegacy, validateRecipe, type StructuredRecipe } from './model';
+import { toPlainText, validateRecipe, type StructuredRecipe } from './model';
 
 // From Supabase → Project Settings → API. The publishable key is meant to be public:
 // row-level security (supabase/schema.sql) guards the data.
@@ -10,8 +10,6 @@ const PHOTO_BUCKET = 'recipe-photos';
 const PHOTO_LINK_TTL = 7 * 24 * 3600;
 
 export const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
-/** The old single-page app: the repo root on GitHub Pages, port 8000 in development */
-export const CLASSIC_URL = import.meta.env.DEV ? 'http://localhost:8000/classic/' : import.meta.env.BASE_URL + 'classic/';
 
 export type Role = 'owner' | 'editor' | 'viewer';
 export interface Book { id: string; name: string; owner_id: string }
@@ -26,11 +24,10 @@ export interface RecipeRow {
   steps: string[];
   tags: string[];
   structured: StructuredRecipe | null;
-  structured_src: string | null;
   created_at: string;
   updated_at: string;
 }
-const COLS = 'id,title,source_url,source_links,image_url,image_path,ingredients,steps,tags,structured,structured_src,created_at,updated_at';
+const COLS = 'id,title,source_url,source_links,image_url,image_path,ingredients,steps,tags,structured,created_at,updated_at';
 
 export class NeedsSchemaUpdate extends Error {}
 
@@ -88,14 +85,12 @@ export async function photoLinks(rows: RecipeRow[]): Promise<Map<string, string>
 export interface Draft { recipe: StructuredRecipe; tags: string[]; links: string[]; photo?: { image_path: string | null; image_url: string | null } }
 export class EditConflict extends Error {}
 
-/** Saves the structured recipe and the plain-text version the old app reads.
+/** Saves the recipe, with its plain text for search.
  *  When `base` is given, refuses (EditConflict) if someone else saved the recipe since it was opened. */
 export async function saveRecipe(bookId: string, d: Draft, id: string | null, base: string | null): Promise<string> {
-  const legacy = toLegacy(d.recipe);
   const row = {
-    title: d.recipe.title, ...legacy, tags: d.tags, source_url: d.links[0] ?? null, source_links: d.links,
-    structured: d.recipe, structured_src: legacyFingerprint(d.recipe.title, legacy.ingredients, legacy.steps),
-    ...(d.photo ?? {})
+    title: d.recipe.title, ...toPlainText(d.recipe), tags: d.tags, source_url: null, source_links: d.links,
+    structured: d.recipe, ...(d.photo ?? {})
   };
   if (id === null) {
     const { data, error } = await sb.from('recipes').insert({ ...row, book_id: bookId }).select('id');
@@ -118,7 +113,7 @@ export async function saveRecipe(bookId: string, d: Draft, id: string | null, ba
 /** Batch conversion: stores the structured version next to the original text, which is left as it is */
 export async function attachStructured(r: RecipeRow, recipe: StructuredRecipe): Promise<void> {
   const { data, error } = await sb.from('recipes')
-    .update({ structured: recipe, structured_src: legacyFingerprint(r.title, r.ingredients, r.steps) })
+    .update({ structured: recipe })
     .eq('id', r.id).eq('updated_at', r.updated_at).select('id');
   if (error) throw error;
   if (!data?.length) throw new EditConflict('Changed while converting; skipped.');

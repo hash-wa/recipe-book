@@ -1,6 +1,6 @@
 // Cook mode: the logic behind the step-by-step screen (no Svelte here, so it's testable).
 // Progress is kept per recipe in localStorage, so a reload or a locked phone loses nothing.
-import { formatAmount, ingredientLabel, legacyFingerprint, type Ingredient, type StructuredRecipe } from './model';
+import { fingerprint, formatAmount, ingredientLabel, type Ingredient, type StructuredRecipe } from './model';
 
 export interface Timer { step: number; endsAt: number; minutes: number }
 export interface CookProgress {
@@ -16,7 +16,7 @@ export interface CookProgress {
 
 export type StepStatus = 'done' | 'waiting' | 'ready' | 'blocked';
 
-export const recipeFingerprint = (r: StructuredRecipe) => legacyFingerprint(r.title, [], [JSON.stringify(r.steps)]);
+export const recipeFingerprint = (r: StructuredRecipe) => fingerprint(r.title, [], [JSON.stringify(r.steps)]);
 
 export function newProgress(r: StructuredRecipe): CookProgress {
   return { v: 1, fp: recipeFingerprint(r), scale: 1, current: -1, checked: [], done: [], timers: [], startedAt: null };

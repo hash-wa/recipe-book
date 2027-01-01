@@ -3,7 +3,7 @@
   import { app, canEdit, toast } from '../lib/state.svelte';
   import {
     addMember, emptyTrash, listMembers, loadTrash, purgeRecipe, removeMember, setDeleted, setMemberRole, validEmail,
-    CLASSIC_URL, sb, type Member, type MemberRole, type TrashRow
+    sb, type Member, type MemberRole, type TrashRow
   } from '../lib/data';
 
   let { onchanged }: { onchanged: () => Promise<void> } = $props();
@@ -139,7 +139,6 @@
     <p class="small muted">Signed in as {app.user?.email}.</p>
     <div class="row">
       <button class="btn" onclick={() => sb.auth.signOut()}>Sign out</button>
-      <a class="btn ghost" href={CLASSIC_URL}>Open the classic app</a>
     </div>
   </section>
 </main>

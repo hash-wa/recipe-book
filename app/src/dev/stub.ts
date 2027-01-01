@@ -2,7 +2,7 @@
 // Fakes the sign-in, the book, recipes (in memory, reset on reload), photo links and
 // the structure-recipe function. Never part of the production build (see main.ts).
 import { SUPABASE_URL } from '../lib/data';
-import { legacyFingerprint, toLegacy, type StructuredRecipe } from '../lib/model';
+import { toPlainText, type StructuredRecipe } from '../lib/model';
 
 const UID = '00000000-0000-4000-8000-000000000001';
 const now = () => new Date().toISOString();
@@ -33,20 +33,20 @@ const ROAST: StructuredRecipe = {
 };
 
 type Row = Record<string, unknown> & { id: string; updated_at: string; deleted_at: string | null };
-const legacyM = toLegacy(MUFFINS);
-const legacyR = toLegacy(ROAST);
+const legacyM = toPlainText(MUFFINS);
+const legacyR = toPlainText(ROAST);
 const rows: Row[] = [
   { id: 'r-muffins', book_id: 'b1', title: MUFFINS.title, source_url: 'https://example.com/muffins', source_links: ['https://example.com/muffins', 'https://www.youtube.com/watch?v=muffins'], image_url: null, image_path: null, tags: ['baking', 'breakfast'],
-    ...legacyM, structured: MUFFINS, structured_src: legacyFingerprint(MUFFINS.title, legacyM.ingredients, legacyM.steps), created_at: '2026-01-01T00:00:00Z', updated_at: '2026-01-01T00:00:00Z', deleted_at: null },
+    ...legacyM, structured: MUFFINS, created_at: '2026-01-01T00:00:00Z', updated_at: '2026-01-01T00:00:00Z', deleted_at: null },
   { id: 'r-roast', book_id: 'b1', title: ROAST.title, source_url: null, source_links: null, image_url: null, image_path: null, tags: ['dinner'],
-    ...legacyR, structured: ROAST, structured_src: legacyFingerprint(ROAST.title, legacyR.ingredients, legacyR.steps), created_at: '2026-01-04T00:00:00Z', updated_at: '2026-01-04T00:00:00Z', deleted_at: null },
+    ...legacyR, structured: ROAST, created_at: '2026-01-04T00:00:00Z', updated_at: '2026-01-04T00:00:00Z', deleted_at: null },
   { id: 'r-pancakes', book_id: 'b1', title: 'Weekend Pancakes', source_url: null, source_links: null, image_url: null, image_path: null, tags: ['breakfast'],
     ingredients: ['1 1/2 cups flour', '3 1/2 tsp baking powder', '1 tbsp sugar', '1 1/4 cups milk', '1 egg', '3 tbsp butter, melted'],
     steps: ['Whisk the flour, baking powder and sugar.', 'Make a well, pour in the milk, egg and butter; mix smooth.', 'Cook ¼ cup at a time on a hot griddle until bubbly, then flip.'],
-    structured: null, structured_src: null, created_at: '2026-01-02T00:00:00Z', updated_at: '2026-01-02T00:00:00Z', deleted_at: null },
+    structured: null, created_at: '2026-01-02T00:00:00Z', updated_at: '2026-01-02T00:00:00Z', deleted_at: null },
   { id: 'r-pasta', book_id: 'b1', title: 'Tomato Pasta', source_url: null, source_links: null, image_url: null, image_path: null, tags: ['dinner'],
     ingredients: ['400 g spaghetti', '2 cloves garlic, sliced', '1 can tomatoes', 'salt'], steps: ['Boil salted water.', 'Cook the pasta.', 'Fry garlic, add tomatoes, simmer 10 min.', 'Toss together.'],
-    structured: null, structured_src: null, created_at: '2026-01-03T00:00:00Z', updated_at: '2026-01-03T00:00:00Z', deleted_at: null }
+    structured: null, created_at: '2026-01-03T00:00:00Z', updated_at: '2026-01-03T00:00:00Z', deleted_at: null }
 ];
 
 const members: { book_id: string; email: string; role: string; added_at: string }[] = [
