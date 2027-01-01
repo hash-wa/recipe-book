@@ -6,3 +6,8 @@ if (import.meta.env.DEV && new URLSearchParams(location.search).has('stub')) (aw
 
 const { default: App } = await import('./App.svelte');
 mount(App, { target: document.getElementById('app')! });
+
+// Lets the phone install the app and open it offline (public/sw.js). Not in development, where it would get in the way.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => {});
+}
