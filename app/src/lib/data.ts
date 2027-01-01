@@ -75,6 +75,13 @@ export async function openBook(user: User): Promise<{ book: Book; role: Role; bo
 
 export function chooseBook(id: string) { localStorage.setItem(CHOSEN_BOOK, id); }
 
+/** Whether this person may start a book. Only the first book can be created (see
+ *  can_create_book in supabase/schema.sql); an older database without it allows it. */
+export async function canCreateBook(): Promise<boolean> {
+  const { data, error } = await sb.rpc('can_create_book');
+  return error ? true : data !== false;
+}
+
 export async function createBook(): Promise<void> {
   const { error } = await sb.from('books').insert({ name: 'My Recipe Book' });
   if (error) throw error;

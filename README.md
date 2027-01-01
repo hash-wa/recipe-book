@@ -9,7 +9,9 @@ the bowls and tools, oven temperature, hands-on and waiting time, and which earl
 needs. The ingredient list is built from the steps, so nothing can be left out. Adding a recipe from a
 link, pasted text or a photo sends it to Claude, which splits it into steps for you to check before saving.
 
-- **Owner:** whoever creates the book. They can add, edit and delete recipes, invite people and empty the trash.
+- **Owner:** the first person to sign in, who creates the book. There is only one book: everyone else
+  signs in and waits for an invitation, so strangers can't use your database or your AI import.
+  The owner can add, edit and delete recipes, invite people and empty the trash.
 - **Editors:** invited by email. They can add, edit and delete recipes.
 - **Viewers:** invited by email. They can only read.
 
@@ -77,7 +79,8 @@ server-side fallback, so a request the model declines is retried on a fallback m
 
 ### 4. First sign-in
 
-Open the app, sign in with Google and click **Create my recipe book**. In **Book settings** (⚙ in the
+Open the app, sign in with Google and click **Create my recipe book**. Do this yourself first: once a
+book exists, no one else can create one. In **Book settings** (⚙ in the
 library), invite people by their Google email as viewers or editors. No email is sent: after inviting,
 copy the message the app shows (or ✉ next to a person) and send it to them. Someone with more than one
 book (their own plus one shared with them) switches between them from the book name at the top of the library.

@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { app, route } from './lib/state.svelte';
-  import { chooseBook, createBook, loadRecipes, NeedsSchemaUpdate, openBook, photoLinks, sb, signIn } from './lib/data';
+  import { canCreateBook, chooseBook, createBook, loadRecipes, NeedsSchemaUpdate, openBook, photoLinks, sb, signIn } from './lib/data';
   import Library from './components/Library.svelte';
   import RecipeView from './components/RecipeView.svelte';
   import Editor from './components/Editor.svelte';
@@ -27,7 +27,7 @@
     app.status = 'loading';
     try {
       const opened = await openBook(app.user!);
-      if (!opened) { app.status = 'no-book'; return; }
+      if (!opened) { canCreate = await canCreateBook(); app.status = 'no-book'; return; }
       app.book = opened.book;
       app.role = opened.role;
       app.books = opened.books;
@@ -47,6 +47,8 @@
     });
     return () => data.subscription.unsubscribe();
   });
+
+  let canCreate = $state(true);
 
   async function switchBook(id: string) {
     chooseBook(id);
@@ -73,9 +75,15 @@
 {:else if app.status === 'no-book'}
   <div class="center">
     <div class="stack" style="max-width:360px">
-      <h2>No recipe book yet</h2>
-      <p class="muted">You’re signed in as <strong>{app.user?.email}</strong>. If someone shared a book with you, ask them to invite this email. Otherwise, start your own.</p>
-      <button class="btn primary block" onclick={newBook}>Create my recipe book</button>
+      {#if canCreate}
+        <h2>No recipe book yet</h2>
+        <p class="muted">You’re signed in as <strong>{app.user?.email}</strong>. If someone shared a book with you, ask them to invite this email. Otherwise, start your own.</p>
+        <button class="btn primary block" onclick={newBook}>Create my recipe book</button>
+      {:else}
+        <h2>You haven’t been invited yet</h2>
+        <p class="muted">You’re signed in as <strong>{app.user?.email}</strong>. Ask the book’s owner to invite this email, then tap Try again. If they invited a different address, use that account.</p>
+        <button class="btn primary block" onclick={start}>I’ve been invited: try again</button>
+      {/if}
       <button class="btn ghost block" onclick={() => sb.auth.signOut()}>Use another account</button>
     </div>
   </div>

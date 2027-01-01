@@ -7,6 +7,7 @@ import { toPlainText, type StructuredRecipe } from '../lib/model';
 const UID = '00000000-0000-4000-8000-000000000001';
 const OTHER = '00000000-0000-4000-8000-000000000002';
 const invited = new URLSearchParams(location.search).has('invited');
+const stranger = new URLSearchParams(location.search).has('stranger');   // signed in, not invited
 const now = () => new Date().toISOString();
 const ing = (amount: number | null, unit: string | null, item: string, prep: string | null = null, alt: string | null = null) =>
   ({ amount, amount_max: null, unit, item, prep, alt });
@@ -91,7 +92,8 @@ export function install() {
     if (url.pathname === '/auth/v1/user') return json(user);
     if (url.pathname === '/auth/v1/logout') { localStorage.clear(); return new Response(null, { status: 204 }); }
     // ?stub&invited: you own an empty book, and someone else's book is shared with you
-    if (url.pathname === '/rest/v1/books') return json(invited
+    if (url.pathname === '/rest/v1/rpc/can_create_book') return json(!stranger);
+    if (url.pathname === '/rest/v1/books') return json(stranger ? [] : invited
       ? [{ id: 'b1', name: 'Test Kitchen', owner_id: OTHER }, { id: 'b0', name: 'My Recipe Book', owner_id: UID }]
       : [{ id: 'b1', name: 'Test Kitchen', owner_id: UID }]);
     if (url.pathname === '/rest/v1/rpc/book_role') return json(invited && JSON.parse(body!).b === 'b1' ? 'editor' : null);

@@ -76,6 +76,16 @@ $$;
 revoke all on function public.book_role(uuid) from public;
 grant execute on function public.book_role(uuid) to authenticated;
 
+-- Only one book: the first person to sign in creates it, and everyone else
+-- joins by invitation. This stops strangers from making books of their own
+-- (and from using AI import, which the owner pays for).
+create or replace function public.can_create_book() returns boolean
+language sql stable security definer set search_path = public as $$
+  select not exists (select 1 from books)
+$$;
+revoke all on function public.can_create_book() from public;
+grant execute on function public.can_create_book() to authenticated;
+
 -- ── TABLE ACCESS ────────────────────────────────────────────────────────────
 -- Some projects don't expose new tables to the API automatically. Signed-in
 -- users get table access here; the policies below decide which rows.
@@ -96,7 +106,7 @@ drop policy if exists "books: delete" on public.books;
 create policy "books: read"   on public.books for select to authenticated
   using (owner_id = auth.uid() or public.book_role(id) is not null);
 create policy "books: create" on public.books for insert to authenticated
-  with check (owner_id = auth.uid());
+  with check (owner_id = auth.uid() and public.can_create_book());
 create policy "books: update" on public.books for update to authenticated
   using (owner_id = auth.uid()) with check (owner_id = auth.uid());
 create policy "books: delete" on public.books for delete to authenticated
