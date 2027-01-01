@@ -53,12 +53,12 @@
 {/if}
 
 <style>
-  .notes { padding: 12px 14px; border-radius: 14px; background: #FFFBEA; border: 1px solid #F3E7B8; display: grid; gap: 4px; }
+  .notes { padding: 12px 14px; border-radius: 14px; background: #FFF8DC; display: grid; gap: 4px; }
   .notes.editing { gap: 10px; }
   .head { display: flex; align-items: center; justify-content: space-between; margin: -4px -6px -2px 0; }
   .lbl { font-size: 13px; font-weight: 600; color: #7A6412; }
   .notes p { margin: 0; white-space: pre-line; font-size: 15px; }
-  .addnote { justify-self: start; border: 1px dashed var(--line); background: none; border-radius: 12px; height: 38px; padding: 0 14px; font-size: 13px; color: var(--muted); cursor: pointer; }
-  .addnote:hover { color: var(--ink); border-color: #ccc; }
+  .addnote { justify-self: start; border: 0; background: var(--soft); border-radius: 12px; height: 38px; padding: 0 14px; font-size: 13px; color: var(--muted); cursor: pointer; }
+  .addnote:hover { color: var(--ink); }
   .after { text-align: left; width: 100%; max-width: 420px; }
 </style>

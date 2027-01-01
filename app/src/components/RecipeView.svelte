@@ -175,7 +175,7 @@
         {#if reordered}<p class="small order">⚡ Quickest order: {order.map(x => x + 1).join(' → ')}. Cook mode follows it.</p>{/if}
         <ol class="steps">
           {#each v.steps as st, i (i)}
-            <li class="card step">
+            <li class="step">
               <div class="row"><span class="n">{i + 1}</span><h3 class="grow">{st.title ?? `Step ${i + 1}`}</h3></div>
               {#if stepFacts(i).length}<p class="facts">{#each stepFacts(i) as f, j (j)}<span title={f.label}><span aria-hidden="true">{f.icon}</span> <span class="sr-only">{f.label}:</span>{f.text}</span>{/each}</p>{/if}
               {#if st.ingredients.length}
@@ -189,13 +189,13 @@
       {:else if tab === 'plan' && plan}
         <section class="stack"><PlanTimeline {plan} recipes={[s]} /></section>
       {:else}
-        <ul class="card total">
+        <ul class="total">
           {#each list as t (t.item + t.unit)}
             <li><span class="grow">{t.label}</span><span class="small muted">step {t.uses.map(u => u.step).join(', ')}</span></li>
           {/each}
         </ul>
       {/if}
-      {#if s.notes}<div class="card notes"><h3>From the recipe</h3><p>{s.notes}</p></div>{/if}
+      {#if s.notes}<div class="notes"><h3>From the recipe</h3><p>{s.notes}</p></div>{/if}
       <div class="bottombar startbar"><div>
         <a class="btn dark start" href="#/r/{r.id}/cook"><span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6.5v11l9-5.5Z" /></svg></span>{hasProgress(r.id, s) ? 'Resume cooking' : 'Start cooking'}</a>
       </div></div>
@@ -205,7 +205,7 @@
 
 <style>
   .rtop { transition: background .15s; align-items: center; }
-  .rtop.solid { pointer-events: auto; background: color-mix(in srgb, #fff 95%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); max-width: none; }
+  .rtop.solid { pointer-events: auto; background: color-mix(in srgb, #fff 95%, transparent); backdrop-filter: blur(10px); box-shadow: 0 6px 18px rgba(0,0,0,.06); max-width: none; }
   .toptitle { font-weight: 600; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0; transition: opacity .15s; }
   .rtop.solid .toptitle { opacity: 1; }
   .tags { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 13px; color: var(--muted); margin-top: 8px; }
@@ -213,7 +213,7 @@
   .sources a { font-weight: 600; text-decoration: none; }
   .site { color: var(--muted); font-size: 12px; font-weight: 400; }
   .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
-  .stepper { display: flex; align-items: center; border: 1px solid var(--line); border-radius: 12px; height: 42px; }
+  .stepper { display: flex; align-items: center; background: var(--soft); border-radius: 12px; height: 42px; }
   .stepper button { width: 42px; height: 100%; border: 0; background: none; font-size: 20px; cursor: pointer; color: var(--ink); }
   .stepper button:disabled { color: #ccc; cursor: default; }
   .stepper span { min-width: 96px; text-align: center; font-weight: 600; font-size: 14px; }
@@ -223,15 +223,15 @@
   .hint { margin: -4px 0 0; }
   .checkchip { justify-self: start; height: 34px; padding: 0 12px; border-radius: 99px; border: 0; background: var(--orange-soft); color: var(--orange); font-weight: 600; font-size: 13px; cursor: pointer; }
   .checks { margin: 0; padding: 10px 14px 10px 30px; background: var(--orange-soft); border-radius: 14px; font-size: 14px; display: grid; gap: 4px; }
-  .ready { border: 1px solid var(--line); border-radius: 18px; padding: 14px 16px; display: grid; gap: 10px; }
+  .ready { background: linear-gradient(135deg, #FFF4EC, #FFF9F3); border-radius: 20px; padding: 16px; display: grid; gap: 10px; }
   .ready h2 { font-size: 16px; }
   .tools { display: flex; flex-wrap: wrap; gap: 6px; }
-  .tools > span { height: 32px; padding: 0 10px; border-radius: 10px; background: var(--soft); font-size: 13px; display: inline-flex; align-items: center; gap: 5px; }
+  .tools > span { height: 32px; padding: 0 10px; border-radius: 10px; background: #fff; font-size: 13px; display: inline-flex; align-items: center; gap: 5px; box-shadow: 0 1px 3px rgba(120,60,20,.08); }
   .readylist { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: 14px; }
   .linkbtn { border: 0; background: none; padding: 0; font: inherit; color: var(--green-dark); font-weight: 600; text-decoration: underline; cursor: pointer; }
-  .tabs { position: sticky; top: calc(56px + max(12px, env(safe-area-inset-top))); z-index: 4; background: var(--bg); }
-  .order { margin: 0; padding: 10px 12px; background: var(--green-soft); color: var(--green-dark); border-radius: 12px; }
-  .meanwhile { font-size: 14px; color: var(--green-dark) !important; background: var(--green-soft); padding: 8px 12px; border-radius: 10px; }
+  .tabs { position: sticky; top: calc(62px + max(12px, env(safe-area-inset-top))); z-index: 4; box-shadow: 0 0 0 6px var(--bg); }
+  .order { margin: 0; padding: 10px 14px; background: var(--green-soft); color: var(--green-dark); border-radius: 14px; font-weight: 500; }
+  .meanwhile { font-size: 14px; color: var(--green-dark) !important; background: var(--green-soft); padding: 9px 12px; border-radius: 12px; font-weight: 500; }
   .notes h3 { font-size: 14px; }
 
   .rtop { position: fixed; top: 0; left: 0; right: 0; z-index: 6; display: flex; padding: 12px 16px; padding-top: max(12px, env(safe-area-inset-top)); max-width: 720px; margin: 0 auto; pointer-events: none; }
@@ -243,26 +243,28 @@
   .sheet { position: relative; margin-top: -26px; background: var(--bg); border-radius: 26px 26px 0 0; padding-top: 22px; }
   .title { font-size: 24px; font-weight: 600; line-height: 1.25; }
   .pills { display: flex; flex-wrap: wrap; gap: 6px; }
-  .pill { height: 32px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--line); font-size: 13px; color: var(--muted); display: inline-flex; align-items: center; gap: 5px; }
+  .pill { height: 32px; padding: 0 11px; border-radius: 10px; background: var(--soft); font-size: 13px; color: #555; display: inline-flex; align-items: center; gap: 5px; }
   .pill svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
   .startbar > div { justify-content: center; }
   .start { height: 58px; padding: 0 26px 0 7px; gap: 14px; font-size: 16px; }
   .play { width: 44px; height: 44px; border-radius: 50%; background: var(--green); display: grid; place-items: center; }
   .play svg { width: 18px; height: 18px; fill: #fff; }
-  .facts { margin: 0; display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 14px; color: var(--muted); }
+  .facts { margin: 0; display: flex; flex-wrap: wrap; gap: 6px; font-size: 13px; color: #555; }
+  .facts > span { background: #fff; border-radius: 99px; padding: 4px 10px; }
   .plain { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
-  .tabs { display: grid; grid-template-columns: 1fr 1fr 1fr; border-bottom: 1px solid var(--line); }
-  .tabs button { white-space: nowrap; height: 46px; border: none; border-bottom: 2px solid transparent; margin-bottom: -1px; background: none; font-weight: 500; color: var(--muted); cursor: pointer; }
-  .tabs button[aria-selected='true'] { color: var(--ink); font-weight: 600; border-bottom-color: var(--green); }
-  .steps { list-style: none; margin: 0; padding: 0; display: grid; }
-  .step { padding: 16px 0; display: grid; gap: 8px; background: none; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; box-shadow: none; }
-  .step:last-child { border-bottom: 0; }
+  .tabs { display: grid; grid-template-columns: 1fr 1fr 1fr; background: var(--soft); border-radius: 14px; padding: 4px; }
+  .tabs button { white-space: nowrap; height: 40px; border: none; border-radius: 11px; background: none; font-weight: 500; color: var(--muted); cursor: pointer; }
+  .tabs button[aria-selected='true'] { color: var(--ink); font-weight: 600; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; counter-reset: none; }
+  .step { padding: 16px; display: grid; gap: 10px; background: #F8F7F4; border: 0; border-radius: 20px; box-shadow: none; }
+  
   .step p { margin: 0; color: #555; }
-  .n { width: 30px; height: 30px; border-radius: 9px; background: var(--soft); color: var(--ink); display: grid; place-items: center; font-weight: 600; font-size: 14px; flex: none; }
+  .n { width: 32px; height: 32px; border-radius: 10px; background: var(--green); color: #fff; display: grid; place-items: center; font-weight: 600; font-size: 14px; flex: none; }
   .ings { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
-  .ings li { padding: 7px 12px; background: var(--soft); border-radius: 10px; font-size: 15px; }
-  .total { list-style: none; margin: 0; padding: 4px 18px; }
-  .total li { display: flex; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); align-items: baseline; }
-  .total li:last-child { border: none; }
-  .notes { padding: 14px; } .notes p { margin: 6px 0 0; white-space: pre-line; }
+  .ings li { padding: 8px 12px; background: #fff; border-radius: 12px; font-size: 15px; display: flex; gap: 8px; align-items: center; }
+  .ings li::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--green); flex: none; }
+  .total { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; background: none; border: 0; box-shadow: none; }
+  .total li { display: flex; gap: 10px; padding: 12px 14px; background: #F8F7F4; border-radius: 14px; align-items: baseline; }
+  
+  .notes { padding: 16px; background: #F8F7F4; border: 0; box-shadow: none; border-radius: 20px; } .notes p { margin: 6px 0 0; white-space: pre-line; }
 </style>

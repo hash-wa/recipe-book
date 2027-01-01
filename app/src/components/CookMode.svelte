@@ -89,7 +89,37 @@
   function timer(i: number) { unlockSound(); alerted.delete(i); set(startTimer(p!, i, r!.steps[i]!.wait_minutes ?? 0)); }
   function more(i: number) { alerted.delete(i); set(addTime(p!, i, 5)); }
   function moveOn(i: number) { set({ ...p!, current: nextStep(r!, p!, i, order) }); scrollTo(0, 0); }
-  function exit() { go(`#/r/${id}`); }
+  function leave() { go(`#/r/${id}`); }
+  /** ✕: straight out when nothing is under way, otherwise ask whether to keep your place. */
+  let asking = $state(false);
+  function exit() {
+    if (look !== null || !p!.startedAt || p!.current === -1) return leave();
+    asking = true;
+  }
+  function stopCooking() { clearProgress(id); p = null; leave(); }
+
+  // ── Just looking: step through without timers, ticks or saved progress ─────
+  let look = $state<number | null>(null);          // position in the plan's order
+  const seq = $derived(order ?? (r ? r.steps.map((_, k) => k) : []));
+  function lookAt(k: number) { look = Math.min(seq.length - 1, Math.max(0, k)); scrollTo(0, 0); }
+  function cookFromHere() {
+    const i = seq[look ?? 0] ?? 0;
+    look = null; unlockSound();
+    set({ ...p!, startedAt: p!.startedAt ?? Date.now(), current: i });
+  }
+
+  // ── Swipe left/right between steps (doesn't tick anything off) ────────────
+  let sx = 0, sy = 0;
+  function swipeStart(e: PointerEvent) { sx = e.clientX; sy = e.clientY; }
+  function swipeEnd(e: PointerEvent) {
+    const dx = e.clientX - sx, dy = e.clientY - sy;
+    if (Math.abs(dx) < 70 || Math.abs(dy) > 50) return;
+    const dir = dx < 0 ? 1 : -1;
+    if (look !== null) return lookAt(look + dir);
+    if (!p || p.current < 0 || p.current >= r!.steps.length) return;
+    const at = seq.indexOf(p.current), to = seq[at + dir];
+    if (to !== undefined) jump(to);
+  }
   /** The step before this one in the plan's order. */
   function back(i: number) {
     const seq = order ?? r!.steps.map((_, k) => k);
@@ -117,67 +147,88 @@
 {#if !row || !r || !p}
   <main class="wrap stack"><p>This recipe isn’t in steps yet.</p><a class="btn" href="#/r/{id}">← Back</a></main>
 {:else}
-  <header class="topbar cook-top">
-    <button class="btn ghost small" onclick={exit} aria-label="Leave cook mode">✕</button>
-    <h1 class="grow">{r.title}</h1>
-    {#if p.current !== -1}<span class="chip">{formatAmount(p.scale)}×</span>{/if}
-    <div class="sizes" role="group" aria-label="Text size">
-      <button class="btn ghost small" onclick={() => resize(-1)} disabled={size === SIZES[0]} aria-label="Smaller text" title="Smaller text"><span class="aa">A−</span></button>
-      <button class="btn ghost small" onclick={() => resize(1)} disabled={size === SIZES[SIZES.length - 1]} aria-label="Bigger text" title="Bigger text"><span class="aa big-a">A+</span></button>
+  <header class="cook-top">
+    <button class="iconbtn" onclick={exit} aria-label="Leave cook mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button>
+    <div class="grow ttl">
+      <span class="small muted">{look !== null ? 'Just looking' : p.current >= 0 && p.current < r.steps.length ? `Step ${p.current + 1} of ${r.steps.length}` : 'Cook mode'}</span>
+      <h1>{r.title}</h1>
     </div>
-    <button class="btn ghost small" onclick={toggleDark} aria-pressed={dark} aria-label="Dark look" title={dark ? 'Light look' : 'Dark look'}>{dark ? '☀️' : '🌙'}</button>
+    <div class="tools" role="group" aria-label="Display">
+      <button onclick={() => resize(-1)} disabled={size === SIZES[0]} aria-label="Smaller text" title="Smaller text"><span class="aa">A</span></button>
+      <button onclick={() => resize(1)} disabled={size === SIZES[SIZES.length - 1]} aria-label="Bigger text" title="Bigger text"><span class="aa big-a">A</span></button>
+      <button onclick={toggleDark} aria-pressed={dark} aria-label="Dark look" title={dark ? 'Light look' : 'Dark look'}>
+        {#if dark}<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" /></svg>
+        {:else}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10Z" /></svg>{/if}
+      </button>
+    </div>
   </header>
 
-  {#if p.current !== -1}
-    <nav class="pills" aria-label="Steps">
-      {#each r.steps as _, i (i)}
-        <button class={['pill', status(i), p.current === i && 'here']} onclick={() => jump(i)}
-          aria-label={`Step ${i + 1}: ${stepName(i)}, ${status(i)}`} aria-current={p.current === i ? 'step' : undefined}>
-          {status(i) === 'done' ? '✓' : status(i) === 'waiting' ? '⏱' : i + 1}
-        </button>
+  {#if look !== null}
+    <nav class="bar" aria-label="Steps">
+      {#each seq as i, k (i)}<button class={['seg', k < look && 'done', k === look && 'here']} onclick={() => lookAt(k)} aria-label={`Step ${i + 1}: ${stepName(i)}`} aria-current={k === look ? 'step' : undefined}><span></span></button>{/each}
+    </nav>
+  {:else if p.current !== -1}
+    <nav class="bar" aria-label="Steps">
+      {#each seq as i (i)}
+        <button class={['seg', status(i), p.current === i && 'here']} onclick={() => jump(i)}
+          aria-label={`Step ${i + 1}: ${stepName(i)}, ${status(i)}`} aria-current={p.current === i ? 'step' : undefined}><span></span></button>
       {/each}
     </nav>
   {/if}
 
-  {#if p.timers.length}
+  {#if p.timers.length && look === null}
     <div class="timers" role="status">
       {#each p.timers as t (t.step)}
         <div class={['timer', t.endsAt <= now && 'over']}>
+          <span class="ring" aria-hidden="true" style:--f={Math.min(1, Math.max(0, 1 - (t.endsAt - now) / (t.minutes * 60_000)))}></span>
           <button class="tname" onclick={() => jump(t.step)}>{stepName(t.step)}</button>
           <span class="time">{t.endsAt <= now ? 'Time’s up' : countdown(t.endsAt - now)}</span>
           {#if t.endsAt <= now}
-            <button class="btn small" onclick={() => more(t.step)}>+5 min</button>
-            <button class="btn small primary" onclick={() => done(t.step)}>Done</button>
+            <button class="tbtn" onclick={() => more(t.step)}>+5 min</button>
+            <button class="tbtn go" onclick={() => done(t.step)}>Done</button>
           {/if}
         </div>
       {/each}
     </div>
   {/if}
 
-  <main class={['wrap stack cook', `size-${size}`]}>
-    {#if p.current === -1}
-      <h2>Before you start</h2>
-      <div class="card pad stack">
-        <div>
-          <span class="label">How much?</span>
-          <div class="scales" role="radiogroup" aria-label="Scale the recipe">
-            {#each SCALES as k (k)}
-              <button role="radio" aria-checked={p.scale === k} class={['btn small', p.scale === k && 'primary']} onclick={() => set({ ...p!, scale: k })}>{formatAmount(k)}×</button>
-            {/each}
+  <main class={['wrap stack cook', `size-${size}`]} onpointerdown={swipeStart} onpointerup={swipeEnd}>
+    {#if look !== null}
+      {@render lookView(seq[look]!)}
+
+    {:else if p.current === -1}
+      <section class="intro">
+        <h2>Before you start</h2>
+        <div class="stats">
+          {#if plan?.total}<div><strong>{fmtMinutes(plan.total)}</strong><span>ready in</span></div>{/if}
+          {#if plan?.handsOn}<div><strong>{fmtMinutes(plan.handsOn)}</strong><span>hands-on</span></div>{/if}
+          <div><strong>{r.steps.length}</strong><span>steps</span></div>
+        </div>
+      </section>
+      <section class="block">
+        <span class="label">How much?</span>
+        <div class="scales" role="radiogroup" aria-label="Scale the recipe">
+          {#each SCALES as k (k)}
+            <button role="radio" aria-checked={p.scale === k} class={{ on: p.scale === k }} onclick={() => set({ ...p!, scale: k })}>{formatAmount(k)}×</button>
+          {/each}
+        </div>
+        {#if r.yield_amount}<p class="small muted">Makes {formatAmount(r.yield_amount * p.scale)} {r.yield_unit ?? ''}</p>{/if}
+      </section>
+      {#if gather?.equipment.length || gather?.oven}
+        <section class="block">
+          <span class="label">Get out</span>
+          <div class="chipset">
+            {#each gather?.equipment ?? [] as e (e)}<span>{toolIcon(e)} {e}</span>{/each}
+            {#if gather?.oven}<span class="hot">🔥 Oven {oven(gather.oven).temp}°{oven(gather.oven).unit} · step {r.steps.findIndex(s => s.oven) + 1}</span>{/if}
           </div>
-          {#if plan?.total}<p><strong>Ready in about {fmtMinutes(plan.total)}</strong> <span class="muted">({fmtMinutes(plan.handsOn)} hands-on). Steps come in the order of the plan.</span></p>{/if}
-          {#if r.yield_amount}<p class="small muted">Makes {formatAmount(r.yield_amount * p.scale)} {r.yield_unit ?? ''}</p>{/if}
-        </div>
-        {#if gather?.oven}<p><strong>Oven:</strong> {oven(gather.oven).temp}°{oven(gather.oven).unit}. Step {r.steps.findIndex(s => s.oven) + 1} tells you when to turn it on.</p>{/if}
-        {#if gather?.equipment.length}
-          <div><span class="label">Get out</span><p>{gather.equipment.join(' · ')}</p></div>
-        {/if}
-        <div>
-          <span class="label">Ingredients ({scaledAll.length})</span>
-          <ul class="plain">{#each scaledAll as g (g.item + (g.unit ?? ''))}<li>{g.label}</li>{/each}</ul>
-        </div>
-      </div>
-      <div class="bottombar"><div>
+        </section>
+      {/if}
+      <section class="block">
+        <span class="label">Ingredients ({scaledAll.length})</span>
+        <ul class="inglist">{#each scaledAll as g (g.item + (g.unit ?? ''))}<li>{g.label}</li>{/each}</ul>
+      </section>
+      <div class="bottombar cookbar"><div>
+        <button class="btn" onclick={() => lookAt(0)}>👀 Just look</button>
         {#if p.startedAt}<button class="btn" onclick={restart}>Start over</button>{/if}
         <button class="btn primary grow" onclick={begin}>{p.startedAt ? `Resume at step ${Math.max(0, nextStep(r, p, -1, order)) + 1}` : 'Start cooking'}</button>
       </div></div>
@@ -197,7 +248,7 @@
         {#if row}<CookNotes r={row} mode="after" />{/if}
         <div class="row">
           <button class="btn" onclick={() => { restart(); }}>Cook again</button>
-          <button class="btn primary" onclick={() => { clearProgress(id); exit(); }}>Back to the recipe</button>
+          <button class="btn primary" onclick={() => { clearProgress(id); leave(); }}>Back to the recipe</button>
         </div>
       </div>
 
@@ -207,20 +258,58 @@
   </main>
 {/if}
 
+{#if asking}
+  <div class="backdrop" onclick={() => (asking = false)} aria-hidden="true"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="leave-h">
+    <h2 id="leave-h">Leave cook mode?</h2>
+    <p class="muted">You’re on step {(p?.current ?? 0) + 1}{p?.timers.length ? ` with ${p.timers.length} timer${p.timers.length > 1 ? 's' : ''} running` : ''}.</p>
+    <button class="btn primary block" onclick={leave}>Keep my place</button>
+    <button class="btn block danger" onclick={stopCooking}>Stop cooking</button>
+    <button class="btn ghost block" onclick={() => (asking = false)}>Stay</button>
+  </div>
+{/if}
+
+{#snippet lookView(i: number)}
+  <p class="looknote">👀 Just looking: nothing is ticked off or timed. Swipe or use the arrows.</p>
+  {@render stepBody(i, r!.steps[i]!)}
+  <p class="text">{r!.steps[i]!.text}</p>
+  {#if r!.steps[i]!.wait_minutes}
+    <div class="waitcard"><p><strong>{fmtMinutes(r!.steps[i]!.wait_minutes ?? 0)}</strong> {r!.steps[i]!.wait_unattended ? 'of waiting, no need to watch' : 'of waiting; keep an eye on it'}. When you cook, a timer starts here.</p></div>
+  {/if}
+  <div class="bottombar cookbar"><div>
+    <button class="btn back" onclick={() => lookAt(look! - 1)} disabled={look === 0} aria-label="Previous step">◀</button>
+    {#if look! < seq.length - 1}
+      <button class="btn grow" onclick={() => lookAt(look! + 1)}>Next step ▶</button>
+    {:else}
+      <button class="btn grow" onclick={() => { look = null; }}>Back to the start</button>
+    {/if}
+    <button class="btn primary" onclick={cookFromHere} title="Start cooking at this step">Cook</button>
+  </div></div>
+{/snippet}
+
+{#snippet stepBody(i: number, s: Step)}
+  <div class="stephead">
+    <span class="num">{i + 1}</span>
+    <h2 class="step-title">{s.title ?? s.text.split(/[.!]/)[0]}</h2>
+  </div>
+  {#if s.equipment.length || s.oven || s.active_minutes || s.wait_minutes}
+    <p class="facts">
+      {#each s.equipment as e (e)}<span>{toolIcon(e)} {e}</span>{/each}
+      {#if s.oven}<span class="oven">🔥 {oven(s.oven).temp}°{oven(s.oven).unit}</span>{/if}
+      {#if s.active_minutes}<span>✋ {fmtMinutes(s.active_minutes)}</span>{/if}
+      {#if s.wait_minutes}<span>{s.wait_unattended ? '⏳' : '👀'} {fmtMinutes(s.wait_minutes)}</span>{/if}
+    </p>
+  {/if}
+  {#if s.ingredients.length && look !== null}
+    <ul class="inglist">{#each s.ingredients as g, k (k)}<li>{show(g, p!.scale)}</li>{/each}</ul>
+  {/if}
+{/snippet}
+
 {#snippet stepView(i: number, s: Step, st: StepStatus, t: Timer | null, others: number[])}
-  <p class="small muted">Step {i + 1} of {r!.steps.length}</p>
-  <h2 class="step-title">{s.title ?? s.text.split(/[.!]/)[0]}</h2>
+  {@render stepBody(i, s)}
   {#if st === 'blocked'}
     <p class="notice">Usually done after {s.after.map(n => `step ${n} (${stepName(n - 1)})`).join(' and ')}.</p>
   {/if}
-  {#if s.equipment.length || s.oven || s.active_minutes}
-    <p class="facts">
-      {#each s.equipment as e (e)}<span>{toolIcon(e)} {e}</span>{/each}
-      {#if s.oven}<span class="oven">🔥 Oven {oven(s.oven).temp}°{oven(s.oven).unit}</span>{/if}
-      {#if s.active_minutes}<span>✋ {fmtMinutes(s.active_minutes)}</span>{/if}
-    </p>
-  {/if}
-
   {#if s.ingredients.length}
     <ul class="checks" aria-label="Ingredients for this step">
       {#each s.ingredients as g, k (k)}
@@ -238,13 +327,15 @@
   <p class="text">{s.text}</p>
 
   {#if s.wait_minutes && st !== 'done'}
-    <div class="card pad wait">
+    <div class="waitcard">
       {#if t}
-        <p class={['countdown', t.endsAt <= now && 'over']}>{t.endsAt <= now ? 'Time’s up' : countdown(t.endsAt - now)}</p>
+        <div class={['bigring', t.endsAt <= now && 'over']} style:--f={Math.min(1, Math.max(0, 1 - (t.endsAt - now) / (t.minutes * 60_000)))}>
+          <p class="countdown">{t.endsAt <= now ? 'Time’s up' : countdown(t.endsAt - now)}</p>
+        </div>
         {#if t.endsAt > now && s.wait_unattended}
           {#if others.length}
             <p class="small"><strong>While it waits</strong>, you can do:</p>
-            <div class="row">{#each others.slice(0, 3) as o (o)}<button class="btn small" onclick={() => jump(o)}>Step {o + 1}: {stepName(o)}</button>{/each}</div>
+            <div class="row">{#each others.slice(0, 3) as o (o)}<button class="btn small soft" onclick={() => jump(o)}>Step {o + 1}: {stepName(o)}</button>{/each}</div>
           {/if}
         {/if}
       {:else}
@@ -270,55 +361,104 @@
 {/snippet}
 
 <style>
-  .cook-top h1 { font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-  .pills { display: flex; gap: 6px; overflow-x: auto; padding: 4px 16px 8px; max-width: 720px; margin: 0 auto; }
-  .pill { flex: none; width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--card); font-weight: 600; font-size: 14px; color: var(--muted); cursor: pointer; }
-  .pill.done { background: var(--green-soft); border-color: var(--green-soft); color: var(--green-dark); }
-  .pill.waiting { background: var(--orange-soft); border-color: var(--orange-soft); color: var(--orange); }
-  .pill.blocked { opacity: .6; }
-  .pill.here { border-color: var(--green); color: var(--ink); box-shadow: 0 0 0 2px var(--green-soft); }
-  .timers { position: sticky; top: 56px; z-index: 4; display: grid; gap: 6px; padding: 0 16px 8px; max-width: 720px; margin: 0 auto; }
-  .timer { display: flex; align-items: center; gap: 8px; padding: 6px 8px 6px 12px; border-radius: 12px; background: var(--ink); color: #fff; }
+  /* Top: close, title, display buttons */
+  .cook-top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 10px; padding: 10px 16px; padding-top: max(10px, env(safe-area-inset-top)); background: var(--bg); max-width: 720px; margin: 0 auto; }
+  .cook-top .iconbtn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  .ttl { display: grid; min-width: 0; line-height: 1.2; }
+  .ttl h1 { font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tools { display: flex; background: var(--soft); border-radius: 14px; padding: 3px; }
+  .tools button { width: 38px; height: 38px; border: 0; border-radius: 11px; background: none; color: var(--ink); display: grid; place-items: center; cursor: pointer; }
+  .tools button:disabled { opacity: .35; cursor: default; }
+  .tools button:hover:not(:disabled) { background: var(--card); }
+  .tools svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .aa { font-weight: 700; font-size: 13px; } .big-a { font-size: 19px; }
+
+  /* Progress: one segment per step, in plan order */
+  .bar { display: flex; gap: 4px; padding: 0 16px 10px; max-width: 720px; margin: 0 auto; position: sticky; top: calc(58px + max(10px, env(safe-area-inset-top))); z-index: 5; background: var(--bg); }
+  .seg { flex: 1; height: 22px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; align-items: center; }
+  .seg span { display: block; height: 6px; border-radius: 6px; background: var(--soft); transition: background .2s; }
+  .seg.done span { background: var(--green); }
+  .seg.waiting span { background: repeating-linear-gradient(90deg, var(--orange) 0 6px, var(--orange-soft) 6px 10px); }
+  .seg.blocked span { opacity: .5; }
+  .seg.here span { background: var(--ink); height: 8px; }
+
+  /* Running timers */
+  .timers { position: sticky; top: calc(90px + max(10px, env(safe-area-inset-top))); z-index: 4; display: grid; gap: 6px; padding: 0 16px 8px; max-width: 720px; margin: 0 auto; }
+  .timer { display: flex; align-items: center; gap: 10px; padding: 6px 8px 6px 8px; border-radius: 16px; background: var(--ink); color: #fff; box-shadow: 0 6px 18px rgba(0,0,0,.15); }
+  :global(html.cook-dark) .timer { background: #3A342C; }
   .timer.over { background: var(--orange); animation: pulse 1s ease-in-out infinite alternate; }
-  .timer .btn { background: #fff; color: var(--ink); border-color: #fff; }
-  .timer .btn.primary { background: var(--green); color: #fff; border-color: var(--green); }
+  .ring { width: 30px; height: 30px; border-radius: 50%; flex: none; background: conic-gradient(var(--green) calc(var(--f) * 360deg), rgba(255,255,255,.18) 0); -webkit-mask: radial-gradient(circle, transparent 9px, #000 10px); mask: radial-gradient(circle, transparent 9px, #000 10px); }
   .tname { flex: 1; min-width: 0; text-align: left; background: none; border: 0; color: inherit; font: inherit; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; padding: 0; }
   .time { font-variant-numeric: tabular-nums; font-weight: 700; }
-  @keyframes pulse { to { opacity: .8; } }
+  .tbtn { height: 34px; padding: 0 12px; border-radius: 10px; border: 0; background: #fff; color: #1B1B1B; font-weight: 600; font-size: 13px; cursor: pointer; }
+  .tbtn.go { background: #1B1B1B; color: #fff; }
+  @keyframes pulse { to { opacity: .85; } }
   @media (prefers-reduced-motion: reduce) { .timer.over { animation: none; } }
-  .pad { padding: 14px; }
-  .label { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
-  .scales, .row { display: flex; flex-wrap: wrap; gap: 6px; }
-  .step-title { font-size: 28px; }
-  .facts { margin: 0; display: flex; flex-wrap: wrap; gap: 2px 16px; color: var(--muted); font-size: 15px; }
+
+  /* Before you start */
+  .intro { background: linear-gradient(135deg, var(--green), #F08A55); color: #fff; border-radius: 24px; padding: 20px; display: grid; gap: 14px; }
+  .intro h2 { font-size: 22px; }
+  .stats { display: flex; gap: 10px; }
+  .stats div { flex: 1; background: rgba(255,255,255,.18); border-radius: 16px; padding: 10px 12px; display: grid; }
+  .stats strong { font-size: 20px; } .stats span { font-size: 12px; opacity: .9; }
+  .block { background: var(--soft); border-radius: 20px; padding: 14px 16px; display: grid; gap: 10px; }
+  .block p { margin: 0; }
+  .label { font-size: 13px; font-weight: 600; color: var(--muted); }
+  .scales { display: flex; gap: 6px; }
+  .scales button { flex: 1; height: 44px; border: 0; border-radius: 12px; background: var(--card); font-weight: 600; font-size: 15px; cursor: pointer; color: var(--ink); }
+  .scales button.on { background: var(--ink); color: var(--bg); }
+  .chipset { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chipset span { background: var(--card); border-radius: 10px; padding: 7px 11px; font-size: 14px; }
+  .chipset .hot { color: var(--orange); font-weight: 600; }
+  .inglist { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: var(--t); }
+  .inglist li { background: var(--soft); border-radius: 12px; padding: 10px 14px; line-height: 1.35; }
+  .block .inglist li { background: var(--card); }
+  .block .inglist { font-size: 16px; }
+
+  /* A step */
+  .stephead { display: flex; gap: 14px; align-items: flex-start; }
+  .num { width: 44px; height: 44px; border-radius: 14px; background: var(--green); color: #fff; font-weight: 700; font-size: 20px; display: grid; place-items: center; flex: none; }
+  .step-title { font-size: 28px; line-height: 1.15; padding-top: 4px; }
+  .facts { margin: 0; display: flex; flex-wrap: wrap; gap: 6px; font-size: 15px; }
+  .facts > span { background: var(--soft); border-radius: 99px; padding: 6px 12px; }
   .facts .oven { color: var(--orange); font-weight: 600; }
-  .sizes { display: flex; } .sizes .btn { padding: 0 9px; }
-  .aa { font-weight: 700; font-size: 14px; } .big-a { font-size: 18px; }
-  /* Text size: the step, its ingredients and the countdown grow together */
-  .cook { --t: 20px; }
-  .cook.size-s { --t: 17px; }
-  .cook.size-s .step-title { font-size: 24px; }
-  .cook.size-l { --t: 24px; }
-  .cook.size-xl { --t: 29px; }
-  .cook.size-xxl { --t: 35px; }
-  .cook.size-xxl .step-title { font-size: 44px; }
-  .cook.size-xxl .facts { font-size: 19px; }
-  .cook.size-l .step-title { font-size: 32px; }
-  .cook.size-xl .step-title { font-size: 38px; }
-  .cook.size-xl .facts, .cook.size-l .facts { font-size: 17px; }
-  /* Big buttons you can hit with a floury knuckle */
-  .cookbar .btn { height: 64px; font-size: 18px; border-radius: 16px; }
-  .cookbar .back { width: 64px; padding: 0; flex: none; font-size: 20px; }
+  .looknote { margin: 0; padding: 10px 14px; border-radius: 14px; background: var(--green-soft); color: var(--green-dark); font-size: 14px; font-weight: 500; }
+  .row { display: flex; flex-wrap: wrap; gap: 6px; }
   .checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-  .checks label { display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 10px 14px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; font-size: var(--t); line-height: 1.3; cursor: pointer; }
+  .checks label { display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 10px 16px; background: var(--soft); border-radius: 16px; font-size: var(--t); line-height: 1.3; cursor: pointer; transition: background .15s; }
   .checks input { width: 28px; height: 28px; accent-color: var(--green); flex: none; }
-  .checks label.ticked { background: var(--green-soft); border-color: var(--green-soft); color: var(--muted); }
+  .checks label.ticked { background: var(--green-soft); color: var(--muted); }
   .checks label.ticked span { text-decoration: line-through; }
-  .text { font-size: var(--t); line-height: 1.5; }
-  .wait p { margin: 0 0 10px; }
-  .countdown { font-size: 44px; font-weight: 700; font-variant-numeric: tabular-nums; text-align: center; }
-  .countdown.over { color: var(--orange); }
+  .text { font-size: var(--t); line-height: 1.55; margin: 0; }
+  .waitcard { background: var(--soft); border-radius: 20px; padding: 16px; display: grid; gap: 10px; }
+  .waitcard p { margin: 0; }
+  .bigring { width: 200px; height: 200px; margin: 4px auto; border-radius: 50%; display: grid; place-items: center; position: relative;
+    background: conic-gradient(var(--green) calc(var(--f) * 360deg), var(--card) 0); }
+  .bigring::before { content: ''; position: absolute; inset: 12px; border-radius: 50%; background: var(--soft); }
+  .bigring.over { background: var(--orange); }
+  .countdown { position: relative; font-size: 40px; font-weight: 700; font-variant-numeric: tabular-nums; margin: 0; }
+  .bigring.over .countdown { color: var(--orange); font-size: 26px; }
+  .btn.soft { background: var(--card); border-color: transparent; }
+
+  /* Text size: the step, its ingredients and the countdown grow together */
+  .cook { --t: 20px; touch-action: pan-y; }
+  .cook.size-s { --t: 17px; } .cook.size-s .step-title { font-size: 24px; }
+  .cook.size-l { --t: 24px; } .cook.size-l .step-title { font-size: 32px; }
+  .cook.size-xl { --t: 29px; } .cook.size-xl .step-title { font-size: 38px; }
+  .cook.size-xxl { --t: 35px; } .cook.size-xxl .step-title { font-size: 44px; }
+  .cook.size-xl .facts, .cook.size-l .facts { font-size: 17px; } .cook.size-xxl .facts { font-size: 19px; }
+
+  /* Big buttons you can hit with a floury knuckle */
+  .cookbar .btn { height: 64px; font-size: 18px; border-radius: 20px; }
+  .cookbar .back { width: 64px; padding: 0; flex: none; font-size: 20px; }
   .center { text-align: center; padding-top: 40px; }
   .center .row { justify-content: center; }
   .big { font-size: 48px; margin: 0; }
+
+  /* Leave? */
+  .backdrop { position: fixed; inset: 0; z-index: 30; background: rgba(0,0,0,.4); }
+  .sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 31; max-width: 520px; margin: 0 auto; background: var(--card); border-radius: 24px 24px 0 0; padding: 22px 20px calc(18px + env(safe-area-inset-bottom)); display: grid; gap: 10px; animation: up .2s ease-out; }
+  .sheet p { margin: 0 0 6px; }
+  .sheet .btn { height: 52px; }
+  @keyframes up { from { transform: translateY(100%); } }
 </style>

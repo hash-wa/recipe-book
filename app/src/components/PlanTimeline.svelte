@@ -60,15 +60,15 @@
 
 <style>
   .summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 8px; }
-  .summary div { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+  .summary div { background: #F8F7F4; border-radius: 14px; padding: 10px 12px; }
   .summary strong { display: block; font-family: var(--head); font-size: 20px; }
   .summary span { font-size: 13px; color: var(--muted); }
   .ready { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
   .ready li { display: flex; align-items: center; gap: 8px; font-size: 14px; }
   .tips { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 14px; }
-  .tips li { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; }
+  .tips li { background: #F8F7F4; border-radius: 12px; padding: 8px 12px; }
   .timeline { list-style: none; margin: 0; padding: 0; }
-  .timeline li { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .timeline li { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 10px; padding: 8px 0; }
   .t { font-variant-numeric: tabular-nums; font-weight: 600; font-size: 14px; color: var(--muted); padding-top: 1px; }
   .what { display: grid; gap: 4px; min-width: 0; }
   .name { font-weight: 600; display: flex; align-items: center; gap: 6px; }
