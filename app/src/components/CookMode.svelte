@@ -205,7 +205,7 @@
           <div><strong>{r.steps.length}</strong><span>steps</span></div>
         </div>
       </section>
-      <section class="block">
+      <section class="panel">
         <span class="label">How much?</span>
         <div class="scales" role="radiogroup" aria-label="Scale the recipe">
           {#each SCALES as k (k)}
@@ -215,7 +215,7 @@
         {#if r.yield_amount}<p class="small muted">Makes {formatAmount(r.yield_amount * p.scale)} {r.yield_unit ?? ''}</p>{/if}
       </section>
       {#if gather?.equipment.length || gather?.oven}
-        <section class="block">
+        <section class="panel">
           <span class="label">Get out</span>
           <div class="chipset">
             {#each gather?.equipment ?? [] as e (e)}<span>{toolIcon(e)} {e}</span>{/each}
@@ -223,7 +223,7 @@
           </div>
         </section>
       {/if}
-      <section class="block">
+      <section class="panel">
         <span class="label">Ingredients ({scaledAll.length})</span>
         <ul class="inglist">{#each scaledAll as g (g.item + (g.unit ?? ''))}<li>{g.label}</li>{/each}</ul>
       </section>
@@ -401,8 +401,8 @@
   .stats { display: flex; gap: 10px; }
   .stats div { flex: 1; background: rgba(255,255,255,.18); border-radius: 16px; padding: 10px 12px; display: grid; }
   .stats strong { font-size: 20px; } .stats span { font-size: 12px; opacity: .9; }
-  .block { background: var(--soft); border-radius: 20px; padding: 14px 16px; display: grid; gap: 10px; }
-  .block p { margin: 0; }
+  .panel { background: var(--soft); border-radius: 20px; padding: 14px 16px; display: grid; gap: 10px; }
+  .panel p { margin: 0; }
   .label { font-size: 13px; font-weight: 600; color: var(--muted); }
   .scales { display: flex; gap: 6px; }
   .scales button { flex: 1; height: 44px; border: 0; border-radius: 12px; background: var(--card); font-weight: 600; font-size: 15px; cursor: pointer; color: var(--ink); }
@@ -412,8 +412,8 @@
   .chipset .hot { color: var(--orange); font-weight: 600; }
   .inglist { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: var(--t); }
   .inglist li { background: var(--soft); border-radius: 12px; padding: 10px 14px; line-height: 1.35; }
-  .block .inglist li { background: var(--card); }
-  .block .inglist { font-size: 16px; }
+  .panel .inglist li { background: var(--card); }
+  .panel .inglist { font-size: 16px; }
 
   /* A step */
   .stephead { display: flex; gap: 14px; align-items: flex-start; }
@@ -426,7 +426,13 @@
   .row { display: flex; flex-wrap: wrap; gap: 6px; }
   .checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
   .checks label { display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 10px 16px; background: var(--soft); border-radius: 16px; font-size: var(--t); line-height: 1.3; cursor: pointer; transition: background .15s; }
-  .checks input { width: 28px; height: 28px; accent-color: var(--green); flex: none; }
+  .checks input { appearance: none; -webkit-appearance: none; margin: 0; width: 30px; height: 30px; flex: none; border-radius: 50%; cursor: pointer;
+    background: var(--card); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--muted) 45%, transparent); display: grid; place-items: center; transition: background .18s, box-shadow .18s, transform .12s; }
+  .checks input::after { content: ''; width: 14px; height: 8px; border-left: 3px solid #fff; border-bottom: 3px solid #fff; transform: translateY(-2px) rotate(-45deg) scale(0); transition: transform .18s cubic-bezier(.3,1.6,.6,1); }
+  .checks input:checked { background: var(--green); box-shadow: none; }
+  .checks input:checked::after { transform: translateY(-2px) rotate(-45deg) scale(1); }
+  .checks input:active { transform: scale(.9); }
+  .checks input:focus-visible { outline: 3px solid color-mix(in srgb, var(--green) 55%, transparent); outline-offset: 2px; }
   .checks label.ticked { background: var(--green-soft); color: var(--muted); }
   .checks label.ticked span { text-decoration: line-through; }
   .text { font-size: var(--t); line-height: 1.55; margin: 0; }

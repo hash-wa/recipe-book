@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tick } from 'svelte';
   import { app, canEdit, go, toast } from '../lib/state.svelte';
   import { structureRecipe } from '../lib/data';
   import { SCALES, gatherList, hasProgress, loadProgress, saveProgress } from '../lib/cook';
@@ -34,6 +35,17 @@
   const list = $derived(v ? deriveIngredients(v) : []);
   const gather = $derived(v ? gatherList(v) : null);
   let tab = $state<'steps' | 'ingredients' | 'plan'>('steps');
+  let tabsEl: HTMLDivElement | undefined = $state();
+  let tabsMark: HTMLDivElement | undefined = $state();
+  /** Switching tabs keeps your place: if the tabs are pinned at the top, the new tab starts right under them. */
+  async function pick(t: typeof tab, jump = false) {
+    if (t === tab && !jump) return;
+    const top = tabsEl ? parseFloat(getComputedStyle(tabsEl).top) || 0 : 0;
+    const pinned = !!tabsMark && tabsMark.getBoundingClientRect().top < top;
+    tab = t;
+    await tick();
+    if ((pinned || jump) && tabsMark) scrollTo({ top: tabsMark.getBoundingClientRect().top + window.scrollY - top, behavior: 'instant' });
+  }
   const plan = $derived(s ? planRecipe(s) : null);
   let converting = $state(false);
   let showChecks = $state(false);
@@ -161,15 +173,17 @@
             <li>🥣 <strong>{plan.bowls.atOnce} bowl{plan.bowls.atOnce === 1 ? '' : 's'}</strong> at once{plan.bowls.listed > plan.bowls.atOnce ? ` (${plan.bowls.listed} listed)` : ''}.</li>
             {#each plan.bowls.reuse as b, i (i)}<li class="muted">↻ Wash the {b.free} after step {b.freeAfterStep + 1} and use it for step {b.forStep + 1} instead of the {b.use}.</li>{/each}
           {/if}
-          <li>🧂 <button class="linkbtn" onclick={() => (tab = 'ingredients')}>{list.length} ingredient{list.length === 1 ? '' : 's'}</button> to set out.</li>
+          <li>🧂 <button class="linkbtn" onclick={() => pick('ingredients', true)}>{list.length} ingredient{list.length === 1 ? '' : 's'}</button> to set out.</li>
         </ul>
       </section>
 
-      <div class="tabs" role="tablist">
-        <button role="tab" aria-selected={tab === 'steps'} onclick={() => (tab = 'steps')}>Steps</button>
-        <button role="tab" aria-selected={tab === 'ingredients'} onclick={() => (tab = 'ingredients')}>Ingredients</button>
-        <button role="tab" aria-selected={tab === 'plan'} onclick={() => (tab = 'plan')}>Plan</button>
+      <div class="mark" bind:this={tabsMark} aria-hidden="true"></div>
+      <div class="tabs" role="tablist" bind:this={tabsEl}>
+        <button role="tab" aria-selected={tab === 'steps'} onclick={() => pick('steps')}>Steps</button>
+        <button role="tab" aria-selected={tab === 'ingredients'} onclick={() => pick('ingredients')}>Ingredients</button>
+        <button role="tab" aria-selected={tab === 'plan'} onclick={() => pick('plan')}>Plan</button>
       </div>
+      <div class="tabpanel">
 
       {#if tab === 'steps'}
         {#if reordered}<p class="small order">⚡ Quickest order: {order.map(x => x + 1).join(' → ')}. Cook mode follows it.</p>{/if}
@@ -195,6 +209,7 @@
           {/each}
         </ul>
       {/if}
+      </div>
       {#if s.notes}<div class="notes"><h3>From the recipe</h3><p>{s.notes}</p></div>{/if}
       <div class="bottombar startbar"><div>
         <a class="btn dark start" href="#/r/{r.id}/cook"><span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6.5v11l9-5.5Z" /></svg></span>{hasProgress(r.id, s) ? 'Resume cooking' : 'Start cooking'}</a>
@@ -233,6 +248,10 @@
   .order { margin: 0; padding: 10px 14px; background: var(--green-soft); color: var(--green-dark); border-radius: 14px; font-weight: 500; }
   .meanwhile { font-size: 14px; color: var(--green-dark) !important; background: var(--green-soft); padding: 9px 12px; border-radius: 12px; font-weight: 500; }
   .notes h3 { font-size: 14px; }
+  .mark { height: 0; }
+  .mark + .tabs { margin-top: 0; }
+  /* Tall enough that a short tab doesn't pull the page back up */
+  .tabpanel { min-height: calc(100vh - 150px); display: grid; gap: 12px; align-content: start; }
 
   .rtop { position: fixed; top: 0; left: 0; right: 0; z-index: 6; display: flex; padding: 12px 16px; padding-top: max(12px, env(safe-area-inset-top)); max-width: 720px; margin: 0 auto; pointer-events: none; }
   .rtop { gap: 8px; }
