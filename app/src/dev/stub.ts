@@ -5,6 +5,8 @@ import { SUPABASE_URL } from '../lib/data';
 import { toPlainText, type StructuredRecipe } from '../lib/model';
 
 const UID = '00000000-0000-4000-8000-000000000001';
+const OTHER = '00000000-0000-4000-8000-000000000002';
+const invited = new URLSearchParams(location.search).has('invited');
 const now = () => new Date().toISOString();
 const ing = (amount: number | null, unit: string | null, item: string, prep: string | null = null, alt: string | null = null) =>
   ({ amount, amount_max: null, unit, item, prep, alt });
@@ -88,7 +90,11 @@ export function install() {
 
     if (url.pathname === '/auth/v1/user') return json(user);
     if (url.pathname === '/auth/v1/logout') { localStorage.clear(); return new Response(null, { status: 204 }); }
-    if (url.pathname === '/rest/v1/books') return json([{ id: 'b1', name: 'Test Kitchen', owner_id: UID }]);
+    // ?stub&invited: you own an empty book, and someone else's book is shared with you
+    if (url.pathname === '/rest/v1/books') return json(invited
+      ? [{ id: 'b1', name: 'Test Kitchen', owner_id: OTHER }, { id: 'b0', name: 'My Recipe Book', owner_id: UID }]
+      : [{ id: 'b1', name: 'Test Kitchen', owner_id: UID }]);
+    if (url.pathname === '/rest/v1/rpc/book_role') return json(invited && JSON.parse(body!).b === 'b1' ? 'editor' : null);
     if (url.pathname.startsWith('/storage/v1/object/sign/')) return json([]);
     if (url.pathname.startsWith('/storage/v1/object/recipe-photos/') && req.method === 'POST') {
       const path = decodeURIComponent(url.pathname.slice('/storage/v1/object/recipe-photos/'.length));
@@ -114,10 +120,12 @@ export function install() {
       return new Response(null, { status: 204 });
     }
     if (url.pathname === '/rest/v1/recipes') {
-      const live = rows.filter(r => !r.deleted_at);
+      const inBook = rows.filter(r => !eq('book_id') || r.book_id === eq('book_id'));
+      const live = inBook.filter(r => !r.deleted_at);
+      if (req.method === 'HEAD') return new Response(null, { status: 200, headers: { 'content-range': `*/${live.length}` } });
       if (req.method === 'GET') {
         const id = eq('id');
-        const found = id ? rows.filter(r => r.id === id) : p.get('deleted_at') === 'not.is.null' ? rows.filter(r => r.deleted_at) : live;
+        const found = id ? rows.filter(r => r.id === id) : p.get('deleted_at') === 'not.is.null' ? inBook.filter(r => r.deleted_at) : live;
         return (req.headers.get('accept') ?? '').includes('vnd.pgrst.object') ? json(found[0] ?? null) : json(found);
       }
       if (req.method === 'POST') {

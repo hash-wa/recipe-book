@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { app, route } from './lib/state.svelte';
-  import { createBook, loadRecipes, NeedsSchemaUpdate, openBook, photoLinks, sb, signIn } from './lib/data';
+  import { chooseBook, createBook, loadRecipes, NeedsSchemaUpdate, openBook, photoLinks, sb, signIn } from './lib/data';
   import Library from './components/Library.svelte';
   import RecipeView from './components/RecipeView.svelte';
   import Editor from './components/Editor.svelte';
@@ -30,6 +30,7 @@
       if (!opened) { app.status = 'no-book'; return; }
       app.book = opened.book;
       app.role = opened.role;
+      app.books = opened.books;
       await refresh();
     } catch (e) {
       app.status = 'error';
@@ -46,6 +47,12 @@
     });
     return () => data.subscription.unsubscribe();
   });
+
+  async function switchBook(id: string) {
+    chooseBook(id);
+    location.hash = '#/';
+    await start();
+  }
 
   async function newBook() {
     try { await createBook(); await start(); } catch (e) { app.error = (e as Error).message; app.status = 'error'; }
@@ -108,7 +115,7 @@
     {:else if route.current.name === 'convert'}
       <ConvertAll onchanged={refresh} />
     {:else}
-      <Library onrefresh={refresh} />
+      <Library onrefresh={refresh} onswitch={switchBook} />
     {/if}
   {/key}
 {/if}

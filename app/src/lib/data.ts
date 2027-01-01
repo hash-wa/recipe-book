@@ -39,16 +39,41 @@ export async function signIn() {
   if (error) throw error;
 }
 
-export async function openBook(user: User): Promise<{ book: Book; role: Role } | null> {
+export interface BookChoice { book: Book; role: Role }
+const CHOSEN_BOOK = 'rb-book';
+
+/** Every book this person can open, theirs first. */
+export async function listBooks(user: User): Promise<BookChoice[]> {
   const { data, error } = await sb.from('books').select('id,name,owner_id').order('created_at');
   if (error) throw error;
-  const book = (data as Book[]).find(b => b.owner_id === user.id) ?? (data as Book[])[0];
-  if (!book) return null;
-  if (book.owner_id === user.id) return { book, role: 'owner' };
-  const { data: role, error: rErr } = await sb.rpc('book_role', { b: book.id });
-  if (rErr) throw rErr;
-  return { book, role: role as Role };
+  const books = data as Book[];
+  const out: BookChoice[] = [];
+  for (const book of books) {
+    if (book.owner_id === user.id) { out.push({ book, role: 'owner' }); continue; }
+    const { data: role, error: rErr } = await sb.rpc('book_role', { b: book.id });
+    if (rErr) throw rErr;
+    if (role) out.push({ book, role: role as Role });
+  }
+  return out.sort((a, b) => Number(b.role === 'owner') - Number(a.role === 'owner'));
 }
+
+/** Which book to open: the one picked last time; else a shared book if the person's
+ *  own book is still empty (they made it before being invited); else their own. */
+export async function openBook(user: User): Promise<{ book: Book; role: Role; books: BookChoice[] } | null> {
+  const books = await listBooks(user);
+  if (!books.length) return null;
+  const saved = books.find(b => b.book.id === localStorage.getItem(CHOSEN_BOOK));
+  let pick: BookChoice = saved ?? books[0]!;
+  const shared = books.find(b => b.role !== 'owner');
+  if (!saved && pick.role === 'owner' && shared) {
+    const { count, error } = await sb.from('recipes').select('id', { count: 'exact', head: true }).eq('book_id', pick.book.id);
+    if (error) throw error;
+    if (!count) pick = shared;
+  }
+  return { ...pick, books };
+}
+
+export function chooseBook(id: string) { localStorage.setItem(CHOSEN_BOOK, id); }
 
 export async function createBook(): Promise<void> {
   const { error } = await sb.from('books').insert({ name: 'My Recipe Book' });

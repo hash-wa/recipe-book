@@ -4,7 +4,7 @@
   import { fmtMinutes, recipeTotals } from '../lib/model';
   import { planRecipe } from '../lib/schedule';
 
-  let { onrefresh }: { onrefresh: () => Promise<void> } = $props();
+  let { onrefresh, onswitch }: { onrefresh: () => Promise<void>; onswitch: (id: string) => Promise<void> } = $props();
   let q = $state('');
   let tag = $state<string | null>(null);
   let refreshing = $state(false);
@@ -41,7 +41,15 @@
 </script>
 
 <header class="topbar">
-  <h1 class="grow">{app.book?.name ?? 'Recipes'}</h1>
+  {#if app.books.length > 1}
+    <select class="booksel grow" value={app.book?.id} aria-label="Which recipe book" onchange={e => onswitch(e.currentTarget.value)}>
+      {#each app.books as b (b.book.id)}
+        <option value={b.book.id}>{b.book.name}{b.role === 'owner' ? ' (yours)' : ' (shared with you)'}</option>
+      {/each}
+    </select>
+  {:else}
+    <h1 class="grow">{app.book?.name ?? 'Recipes'}</h1>
+  {/if}
   <button class="btn ghost small" onclick={refresh} disabled={refreshing} aria-label="Refresh">{refreshing ? '…' : '↻'}</button>
   <a class="btn ghost small" href="#/book" aria-label="Book settings: people, trash, account">⚙</a>
 </header>
@@ -123,4 +131,5 @@
   .tagbtn { border: none; cursor: pointer; }
   .tagbtn.on { background: var(--ink); color: #fff; }
   .empty { padding: 24px; text-align: center; display: grid; gap: 10px; justify-items: center; }
+  .booksel { font: inherit; font-size: 20px; font-weight: 700; color: var(--ink); background: none; border: 0; padding: 4px 0; min-width: 0; max-width: 100%; cursor: pointer; }
 </style>

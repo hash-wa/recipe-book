@@ -46,6 +46,9 @@ Access is enforced in the database with row-level security (`supabase/schema.sql
    - **Redirect URLs:** the same URL, plus `http://localhost:5173/` for development.
 5. Recommended: under **Sign In / Providers**, disable **Email** so Google is the only way to sign in.
    Invitations match on the signed-in email, and Google emails are always verified.
+6. In Google Cloud Console, open **Google Auth Platform → Audience**. While the app is in **Testing**,
+   only the listed test users can sign in; everyone else sees "access blocked". Click **Publish app**
+   (it asks only for email and profile, so no Google review is needed), or add each person as a test user.
 
 ### 3. Turning on AI import (optional)
 
@@ -75,7 +78,9 @@ server-side fallback, so a request the model declines is retried on a fallback m
 ### 4. First sign-in
 
 Open the app, sign in with Google and click **Create my recipe book**. In **Book settings** (⚙ in the
-library), invite people by their Google email as viewers or editors. No email is sent, so tell them the link.
+library), invite people by their Google email as viewers or editors. No email is sent: after inviting,
+copy the message the app shows (or ✉ next to a person) and send it to them. Someone with more than one
+book (their own plus one shared with them) switches between them from the book name at the top of the library.
 
 ### Publishing
 

@@ -1,12 +1,14 @@
 // App-wide state (Svelte 5 runes) and hash routing.
 import type { User } from '@supabase/supabase-js';
-import type { Book, Draft, RecipeRow, Role } from './data';
+import type { Book, BookChoice, Draft, RecipeRow, Role } from './data';
 import { readImport, type Imported } from './importer';
 
 export const app = $state({
   user: null as User | null,
   book: null as Book | null,
   role: null as Role | null,
+  /** Every book this person can open (their own and ones shared with them). */
+  books: [] as BookChoice[],
   recipes: [] as RecipeRow[],
   photos: new Map<string, string>(),
   status: 'loading' as 'loading' | 'signed-out' | 'no-book' | 'ready' | 'error' | 'needs-schema',

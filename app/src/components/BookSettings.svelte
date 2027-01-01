@@ -15,6 +15,15 @@
   let role = $state<MemberRole>('editor');
   let busy = $state(false);
   let loadError = $state('');
+  /** The person just invited: the app sends no email, so offer a message to send them. */
+  let invited = $state<string | null>(null);
+  const appLink = location.origin + location.pathname;
+  const inviteText = (e: string) =>
+    `I've shared my recipe book with you. Open ${appLink} and sign in with Google as ${e}.`;
+  async function copyInvite(e: string) {
+    try { await navigator.clipboard.writeText(inviteText(e)); toast('Message copied. Paste it into a text or email.'); }
+    catch { toast('Couldn’t copy. Select the message and copy it yourself.', 'error'); }
+  }
 
   async function load() {
     if (!app.book) return;
@@ -37,7 +46,7 @@
     if (e === app.user?.email?.toLowerCase()) throw new Error('You’re already the owner.');
     await addMember(app.book!.id, e, role);
     email = '';
-    toast(`${e} can now open your recipe book`);
+    invited = e;
     members = await listMembers(app.book!.id);
   });
   const changeRole = (m: Member, r: MemberRole) => run(async () => {
@@ -95,6 +104,7 @@
               <option value="viewer">Can view</option>
               <option value="editor">Can edit</option>
             </select>
+            <button class="btn ghost small" disabled={busy} onclick={() => copyInvite(m.email)} aria-label={`Copy an invite message for ${m.email}`} title="Copy invite message">✉</button>
             <button class="btn ghost small danger" disabled={busy} onclick={() => remove(m)} aria-label={`Remove ${m.email}`}>✕</button>
           </li>
         {/each}
@@ -105,7 +115,18 @@
         <select class="input sel" bind:value={role} aria-label="Access"><option value="editor">Can edit</option><option value="viewer">Can view</option></select>
         <button class="btn primary" disabled={busy || !email.trim()}>Invite</button>
       </form>
-      <p class="small muted">They sign in with Google using that email. Editors can add, change and delete recipes; viewers can read and cook.</p>
+      {#if invited}
+        <div class="notice stack" role="status">
+          <strong>{invited} can now open your book.</strong>
+          <span class="small">The app doesn’t email them. Send them this:</span>
+          <p class="msg">{inviteText(invited)}</p>
+          <div class="row">
+            <button class="btn small" onclick={() => copyInvite(invited!)}>Copy message</button>
+            <a class="btn ghost small" href={`mailto:${invited}?subject=${encodeURIComponent('My recipe book')}&body=${encodeURIComponent(inviteText(invited))}`}>Email it</a>
+          </div>
+        </div>
+      {/if}
+      <p class="small muted">The app doesn’t send an email: tell them to open this site and sign in with Google using that email. Editors can add, change and delete recipes; viewers can read and cook.</p>
     {:else}
       <p class="muted">This book is shared with you ({app.role === 'editor' ? 'you can edit' : 'view only'}). Only its owner can change who has access.</p>
     {/if}
@@ -153,4 +174,5 @@
   .invite { display: flex; gap: 6px; flex-wrap: wrap; }
   .invite .input[type='email'] { min-width: 180px; }
   .row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .msg { margin: 0; padding: 8px 10px; background: #fff; border-radius: 8px; font-size: 14px; user-select: all; }
 </style>
