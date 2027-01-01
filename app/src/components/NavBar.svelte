@@ -11,7 +11,8 @@
 <nav class="nav" aria-label="Main">
   <div class="pill">
     {#each items as it (it.id)}
-      <a href={it.href} class={['item', { on: here === it.id }]} aria-current={here === it.id ? 'page' : undefined} aria-label={it.label}>
+      <a href={it.href} class={['item', { on: here === it.id }]} aria-current={here === it.id ? 'page' : undefined} aria-label={it.label}
+        onclick={e => { if (here === it.id && it.id === 'home') { e.preventDefault(); scrollTo({ top: 0, behavior: 'smooth' }); } }}>
         <span class="ic" aria-hidden="true">
           {#if it.id === 'home'}
             <svg viewBox="0 0 24 24"><path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1Z" /></svg>

@@ -50,6 +50,8 @@
   let converting = $state(false);
   let showChecks = $state(false);
   let scrollY = $state(0);
+  /** When the sliding page reaches the top buttons, the bar turns solid (sooner when there's no photo, since that header is shorter). */
+  const solidAt = $derived(app.photos.get(id) ? 204 : 94);
 
   /** Steps the plan fits into this step's wait, so the quickest order shows in the list too. */
   function meanwhile(i: number): number[] {
@@ -99,9 +101,9 @@
 </script>
 
 <svelte:window bind:scrollY />
-<header class={['rtop', { solid: scrollY > 220 }]}>
+<header class={['rtop', { solid: scrollY > solidAt }]}>
   <a class="iconbtn" href="#/" aria-label="Back to recipes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6 8.5 12l6 6"/></svg></a>
-  <span class="grow toptitle" aria-hidden={scrollY <= 220}>{r?.title ?? ''}</span>
+  <span class="grow toptitle" aria-hidden={scrollY <= solidAt}>{r?.title ?? ''}</span>
   {#if r}<Heart {r} cls="top" />{/if}
   {#if r && canEdit()}<a class="iconbtn" href="#/r/{r.id}/edit" aria-label="Edit recipe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 19.5h4l10-10a2.8 2.8 0 0 0-4-4l-10 10Z" /><path d="m13 7 4 4" /></svg></a>{/if}
 </header>
@@ -257,9 +259,10 @@
   .rtop { gap: 8px; }
   .rtop :global(.heart.top) { pointer-events: auto; width: 44px; height: 44px; border-radius: 14px; }
   .rtop .iconbtn { pointer-events: auto; background: rgba(255,255,255,.85); border-color: rgba(255,255,255,.6); backdrop-filter: blur(8px); }
-  :global(.rhero) { height: 300px; max-width: 720px; margin: 0 auto; }
+  /* The photo stays put while the recipe slides up over it */
+  :global(.rhero) { height: 300px; max-width: 720px; margin: 0 auto; position: sticky; top: 0; z-index: 0; }
   :global(.rhero.short) { height: 190px; }
-  .sheet { position: relative; margin-top: -26px; background: var(--bg); border-radius: 26px 26px 0 0; padding-top: 22px; }
+  .sheet { position: relative; z-index: 1; margin-top: -26px; background: var(--bg); border-radius: 26px 26px 0 0; padding-top: 22px; }
   .title { font-size: 24px; font-weight: 600; line-height: 1.25; }
   .pills { display: flex; flex-wrap: wrap; gap: 6px; }
   .pill { height: 32px; padding: 0 11px; border-radius: 10px; background: var(--soft); font-size: 13px; color: #555; display: inline-flex; align-items: center; gap: 5px; }
