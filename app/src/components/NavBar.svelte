@@ -28,7 +28,7 @@
 
 <style>
   .nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; background: color-mix(in srgb, #fff 94%, transparent); backdrop-filter: blur(10px);
-    border-top: 1px solid var(--line); padding: 8px 16px calc(8px + env(safe-area-inset-bottom)); }
+    box-shadow: 0 -1px 0 rgba(0,0,0,.03), 0 -8px 24px rgba(0,0,0,.05); padding: 8px 16px calc(8px + env(safe-area-inset-bottom)); }
   .pill { max-width: 480px; margin: 0 auto; display: flex; justify-content: space-around; }
   .item { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 14px; color: #1B1B1B; }
   .item:hover { color: #1B1B1B; background: var(--soft); }

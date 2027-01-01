@@ -62,7 +62,7 @@
               <input class="input unit" aria-label="Unit" placeholder="cups" value={g.unit ?? ''} oninput={e => (g.unit = text(e.currentTarget.value))} />
               <input class="input item" aria-label="Ingredient" placeholder="flour" bind:value={g.item} />
               <details class="more">
-                <summary aria-label="More for {ingredientLabel(g) || 'this ingredient'}">⋯</summary>
+                <summary class="plain" aria-label="More for {ingredientLabel(g) || 'this ingredient'}">⋯</summary>
                 <div class="pop stack">
                   <label class="field"><span>Preparation</span><input class="input" placeholder="melted, finely chopped" value={g.prep ?? ''} oninput={e => (g.prep = text(e.currentTarget.value))} /></label>
                   <label class="field"><span>Other measure</span><input class="input" placeholder="233 g" value={g.alt ?? ''} oninput={e => (g.alt = text(e.currentTarget.value))} /></label>
@@ -150,13 +150,13 @@
   .ing { display: grid; grid-template-columns: 64px 76px 1fr 40px; gap: 6px; align-items: center; }
   .ing .input { min-height: 40px; padding: 8px; min-width: 0; }
   .grid > *, .grid .input { min-width: 0; }
-  .amt.bad { border-color: var(--red); }
+  .amt.bad { box-shadow: 0 0 0 2px var(--red); }
   .err { color: var(--red); }
   .more { position: relative; }
   .more summary { list-style: none; height: 40px; display: grid; place-items: center; border-radius: 10px; cursor: pointer; color: var(--muted); font-weight: 700; }
   .more summary::-webkit-details-marker { display: none; }
   .more[open] summary { background: var(--soft); }
-  .pop { position: absolute; right: 0; top: 44px; z-index: 3; width: 260px; padding: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.12); }
+  .pop { position: absolute; right: 0; top: 44px; z-index: 3; width: 260px; padding: 12px; background: var(--card); border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,.14); }
   .grid { display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 8px; }
   .u { width: 64px; flex: none; }
   .check { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; }

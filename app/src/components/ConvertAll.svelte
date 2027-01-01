@@ -88,10 +88,8 @@
 {/if}
 
 <style>
-  .list { list-style: none; margin: 0; padding: 4px 14px; }
-  .list li { display: flex; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
-  .list li:last-child { border: none; }
-  .list input { width: 20px; height: 20px; accent-color: var(--green); flex: none; }
+  .list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; background: none; box-shadow: none; }
+  .list li { display: flex; gap: 10px; align-items: center; padding: 12px 14px; background: var(--soft); border-radius: 16px; }
   .t { display: block; font-weight: 600; }
   .t + .small { display: block; }
   .state { text-align: right; max-width: 45%; color: var(--muted); }

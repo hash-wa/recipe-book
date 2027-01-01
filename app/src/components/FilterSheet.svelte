@@ -73,7 +73,7 @@
   input[type=range] { width: 100%; accent-color: var(--green); height: 28px; margin: 0; }
   .ticks { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-top: -4px; }
   .seg { display: flex; gap: 6px; flex-wrap: wrap; }
-  .seg button { flex: 1 1 auto; height: 40px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line); background: #fff; font-size: 13px; font-weight: 500; cursor: pointer; white-space: nowrap; }
+  .seg button { flex: 1 1 auto; height: 40px; padding: 0 12px; border-radius: 12px; border: 0; background: var(--soft); font-size: 13px; font-weight: 500; cursor: pointer; white-space: nowrap; }
   .seg button.on { background: var(--ink); border-color: var(--ink); color: #fff; }
   .sheet p { margin: -6px 0 0; }
   .show { height: 52px; }

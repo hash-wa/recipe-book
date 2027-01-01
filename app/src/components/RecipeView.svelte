@@ -140,9 +140,9 @@
       </div>
       <section class="stack">
         <h2>Ingredients</h2>
-        <ul class="plain">{#each r.ingredients as l, i (i)}<li>{l}</li>{/each}</ul>
+        <ul class="total">{#each r.ingredients as l, i (i)}<li><span class="grow">{l}</span></li>{/each}</ul>
         <h2>Steps</h2>
-        <ol class="plain num">{#each r.steps as l, i (i)}<li>{l}</li>{/each}</ol>
+        <ol class="legacy">{#each r.steps as l, i (i)}<li><span class="num">{i + 1}</span><span class="grow">{l}</span></li>{/each}</ol>
       </section>
     {:else if v}
       <div class="controls">
@@ -270,7 +270,9 @@
   .play svg { width: 18px; height: 18px; fill: #fff; }
   .facts { margin: 0; display: flex; flex-wrap: wrap; gap: 6px; font-size: 13px; color: #555; }
   .facts > span { background: #fff; border-radius: 99px; padding: 4px 10px; }
-  .plain { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+  .legacy { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .legacy li { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; background: #F8F7F4; border-radius: 20px; line-height: 1.5; }
+  .legacy .num { width: 26px; height: 26px; flex: none; border-radius: 9px; background: var(--green); color: #fff; display: grid; place-items: center; font-weight: 600; font-size: 13px; margin-top: 1px; }
   .tabs { display: grid; grid-template-columns: 1fr 1fr 1fr; background: var(--soft); border-radius: 14px; padding: 4px; }
   .tabs button { white-space: nowrap; height: 40px; border: none; border-radius: 11px; background: none; font-weight: 500; color: var(--muted); cursor: pointer; }
   .tabs button[aria-selected='true'] { color: var(--ink); font-weight: 600; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.08); }

@@ -200,12 +200,15 @@
   .more summary { cursor: pointer; color: var(--muted); font-weight: 600; font-size: 15px; padding: 6px 0; }
   .more summary:hover { color: var(--ink); }
   .more[open] summary { margin-bottom: 8px; }
-  .free { display: grid; gap: 6px; padding: 12px; border: 1px dashed var(--line); border-radius: 12px; }
+  .free { display: grid; gap: 6px; padding: 14px 16px; background: var(--soft); border-radius: 18px; }
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .free .two { grid-template-columns: 1fr; }
+  .free .btn { background: var(--card); justify-self: stretch; }
+  .free .btn:hover { background: color-mix(in srgb, var(--ink) 6%, var(--card)); }
   .bar { height: 4px; background: var(--soft); border-radius: 4px; overflow: hidden; }
   .bar div { height: 100%; background: var(--green); transition: width 1s linear; }
   .steps { list-style: none; margin: 0; padding: 4px 14px; }
-  .steps li { display: flex; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .steps li { display: flex; gap: 12px; align-items: center; padding: 12px 14px; background: var(--soft); border-radius: 14px; }
   .steps li:last-child { border: none; }
   .steps strong, .steps .small { display: block; }
   .n { width: 26px; height: 26px; border-radius: 50%; background: var(--green-soft); color: var(--green-dark); display: grid; place-items: center; font-weight: 600; font-size: 13px; flex: none; }

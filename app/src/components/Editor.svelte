@@ -140,7 +140,7 @@
 <header class="topbar">
   <button class="btn ghost small" onclick={cancel}>Cancel</button>
   <h1 class="grow" style="text-align:center">{id ? 'Edit recipe' : 'New recipe'}</h1>
-  <button class="btn primary small" onclick={() => save()} disabled={saving || !canEdit()}>{saving ? 'Saving…' : 'Save'}</button>
+  <span style="width:64px"></span>
 </header>
 
 <main class="wrap stack">
@@ -172,7 +172,7 @@
   <div class="field">
     <span>Photo</span>
     <div class="photo">
-      {#if shownPhoto}<img src={shownPhoto} alt="" referrerpolicy="no-referrer" />{:else}<div class="ph" aria-hidden="true">📷</div>{/if}
+      {#if shownPhoto}<img src={shownPhoto} alt="" referrerpolicy="no-referrer" />{:else}<div class="ph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.2l1.3-2h6l1.3 2h1.2A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.5"/></svg></div>{/if}
       <div class="photo-btns">
         <button type="button" class="btn small" onclick={() => photoInput?.click()} disabled={photo.preparing || !canEdit()}>
           {photo.preparing ? 'Preparing…' : shownPhoto ? 'Replace photo' : 'Add a photo'}
@@ -196,7 +196,7 @@
 
   <div class="tabs" role="tablist">
     <button role="tab" aria-selected={tab === 'steps'} onclick={() => (tab = 'steps')}>Steps ({recipe.steps.length})</button>
-    <button role="tab" aria-selected={tab === 'ingredients'} onclick={() => (tab = 'ingredients')}>Ingredients (from steps)</button>
+    <button role="tab" aria-selected={tab === 'ingredients'} onclick={() => (tab = 'ingredients')}>Ingredients</button>
   </div>
 
   {#if tab === 'steps'}
@@ -213,7 +213,7 @@
   {:else}
     <p class="small muted">Built from the steps, so nothing can be left out. Change amounts on the step that uses them.</p>
     {#if list.length}
-      <ul class="card total">
+      <ul class="total">
         {#each list as t (t.item + t.unit)}
           <li><span class="grow">{t.label}</span><span class="small muted">step {t.uses.map(u => u.step).join(', ')}</span></li>
         {/each}
@@ -253,9 +253,10 @@
 
 <style>
   .photo { display: flex; gap: 12px; align-items: center; }
-  .photo img, .ph { width: 96px; height: 72px; border-radius: 12px; object-fit: cover; flex: none; background: var(--soft); display: grid; place-items: center; font-size: 24px; }
+  .photo img, .ph { width: 96px; height: 72px; border-radius: 16px; object-fit: cover; flex: none; background: var(--soft); display: grid; place-items: center; color: var(--muted); }
+  .ph svg { width: 28px; height: 28px; }
   .photo-btns { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-  .trash-row { padding-top: 8px; border-top: 1px solid var(--line); }
+  .trash-row { padding-top: 8px; }
   .links { border: none; padding: 0; margin: 0; min-width: 0; display: grid; gap: 6px; }
   .links legend { padding: 0; margin-bottom: 4px; font-size: 13px; font-weight: 600; color: var(--muted); }
   .link-row { display: flex; gap: 6px; align-items: center; }
@@ -265,11 +266,10 @@
   .big { font: 700 20px var(--head); }
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   @media (max-width: 480px) { .two { grid-template-columns: 1fr; } }
-  .tabs { display: grid; grid-template-columns: 1fr 1fr; background: var(--soft); border-radius: 12px; padding: 3px; }
-  .tabs button { height: 38px; border: none; border-radius: 9px; background: none; font-weight: 500; color: var(--muted); cursor: pointer; font-size: 14px; }
+  .tabs { display: grid; grid-template-columns: 1fr 1fr; background: var(--soft); border-radius: 16px; padding: 4px; }
+  .tabs button { height: 40px; border: none; border-radius: 12px; background: none; font-weight: 500; color: var(--muted); cursor: pointer; font-size: 14px; }
   .tabs button[aria-selected='true'] { background: var(--card); color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
   .steps { margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
-  .total { list-style: none; margin: 0; padding: 4px 14px; }
-  .total li { display: flex; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); align-items: baseline; }
-  .total li:last-child { border: none; }
+  .total { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .total li { display: flex; gap: 10px; padding: 12px 14px; background: var(--soft); border-radius: 14px; align-items: baseline; }
 </style>

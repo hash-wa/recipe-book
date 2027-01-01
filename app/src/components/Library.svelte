@@ -228,13 +228,13 @@
   @keyframes grow { from { transform: scaleX(.3); opacity: 0; } }
   .filters { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; align-items: center; }
   .filters::-webkit-scrollbar { display: none; }
-  .fbtn { position: relative; flex: none; width: 40px; height: 38px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); display: grid; place-items: center; cursor: pointer; color: var(--ink); }
+  .fbtn { position: relative; flex: none; width: 40px; height: 38px; border-radius: 12px; border: 0; background: var(--soft); display: grid; place-items: center; cursor: pointer; color: var(--ink); }
   .fbtn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   .fbtn.on { background: var(--ink); border-color: var(--ink); color: #fff; }
   .heartf.on { background: var(--green); border-color: var(--green); } .heartf.on svg { fill: currentColor; }
   .badge { position: absolute; top: -5px; right: -5px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 99px; background: var(--green); color: #fff; font-size: 11px; font-weight: 600; display: grid; place-items: center; border: 2px solid #fff; }
   .sep { flex: none; width: 1px; height: 24px; background: var(--line); }
-  .tagbtn { flex: none; height: 38px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font-weight: 500; font-size: 13px; cursor: pointer; white-space: nowrap; user-select: none; -webkit-touch-callout: none; }
+  .tagbtn { flex: none; height: 38px; padding: 0 14px; border-radius: 12px; border: 0; background: var(--soft); color: var(--ink); font-weight: 500; font-size: 13px; cursor: pointer; white-space: nowrap; user-select: none; -webkit-touch-callout: none; }
   .tagbtn.on { background: var(--green); border-color: var(--green); color: #fff; }
   .tagbtn span { margin-left: 4px; font-size: 11px; opacity: .85; }
   .linkbtn { border: 0; background: none; padding: 0; color: var(--green-dark); font: inherit; text-decoration: underline; cursor: pointer; }
@@ -243,8 +243,9 @@
   .count { font-size: 18px; } .count span { font-weight: 400; font-size: 14px; margin-left: 4px; }
   .grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
   .tile { display: flex; flex-direction: column; gap: 2px; height: 100%; padding: 6px 6px 10px; border-radius: 18px; text-decoration: none; color: inherit;
-    background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow); }
-  .tile:hover { color: inherit; border-color: #DADADA; }
+    background: var(--card); box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 6px 22px rgba(0,0,0,.07); transition: transform .15s, box-shadow .15s; }
+  .tile:hover { color: inherit; box-shadow: 0 2px 4px rgba(0,0,0,.05), 0 10px 28px rgba(0,0,0,.10); }
+  .tile:active { transform: scale(.98); }
   .picwrap { position: relative; margin-bottom: 6px; }
   .tile :global(.pic) { aspect-ratio: 4 / 3; border-radius: 13px; }
   .name { font-size: 14px; font-weight: 600; line-height: 1.3; padding: 0 4px; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -253,12 +254,12 @@
   .sub svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
   .check { position: absolute; top: 7px; left: 7px; height: 24px; padding: 0 9px; border-radius: 99px; background: #fff; color: var(--orange); font-size: 11px; font-weight: 600; display: grid; place-items: center; box-shadow: 0 1px 4px rgba(0,0,0,.12); }
   .me { position: relative; flex: none; display: block; border-radius: 50%; }
-  .gear { position: absolute; right: -3px; bottom: -3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; border: 1px solid var(--line); display: grid; place-items: center; color: var(--ink); }
+  .gear { position: absolute; right: -3px; bottom: -3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.18); display: grid; place-items: center; color: var(--ink); }
   .gear svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
   .counthead { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
   .counthead .count { flex: 1; margin: 0; }
   .cell { position: relative; }
   .cell :global(.onpic) { position: absolute; top: 13px; right: 13px; z-index: 1; }
   .empty { padding: 24px; text-align: center; display: grid; gap: 10px; justify-items: center; }
-  .booksel { font: inherit; font-size: 14px; font-weight: 500; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 9px 14px; max-width: 100%; cursor: pointer; }
+  .booksel { font: inherit; font-size: 14px; font-weight: 500; color: var(--ink); background: var(--soft); border: 0; border-radius: 12px; padding: 9px 14px; max-width: 100%; cursor: pointer; }
 </style>

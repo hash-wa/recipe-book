@@ -59,9 +59,9 @@
 </ol>
 
 <style>
-  .summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 8px; }
+  .summary { display: grid; grid-template-columns: 1.35fr 1fr 1fr; gap: 8px; }
   .summary div { background: #F8F7F4; border-radius: 14px; padding: 10px 12px; }
-  .summary strong { display: block; font-family: var(--head); font-size: 20px; }
+  .summary strong { display: block; font-family: var(--head); font-size: 18px; white-space: nowrap; }
   .summary span { font-size: 13px; color: var(--muted); }
   .ready { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
   .ready li { display: flex; align-items: center; gap: 8px; font-size: 14px; }
@@ -75,10 +75,10 @@
   .track { position: relative; height: 8px; background: var(--soft); border-radius: 4px; overflow: hidden; }
   .track span { position: absolute; top: 0; bottom: 0; }
   .active { background: var(--green); border-radius: 4px; }
-  .wait { background: repeating-linear-gradient(45deg, var(--green-soft), var(--green-soft) 4px, #cfe0d6 4px, #cfe0d6 8px); }
+  .wait { background: repeating-linear-gradient(45deg, var(--green-soft), var(--green-soft) 4px, color-mix(in srgb, var(--green) 30%, white) 4px, color-mix(in srgb, var(--green) 30%, white) 8px); }
   .done .name { color: var(--green-dark); }
   .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--c); flex: none; }
-  .r0 { --c: #2F6B4E; } .r1 { --c: #B4530F; } .r2 { --c: #3D5A99; } .r3 { --c: #8A3D7A; }
+  .r0 { --c: #E4642B; } .r1 { --c: #2F7A5B; } .r2 { --c: #3D5A99; } .r3 { --c: #8A3D7A; }
   li[class^='r'] .active { background: var(--c); }
   li[class^='r'] .wait { background: repeating-linear-gradient(45deg, color-mix(in srgb, var(--c) 18%, white), color-mix(in srgb, var(--c) 18%, white) 4px, color-mix(in srgb, var(--c) 32%, white) 4px, color-mix(in srgb, var(--c) 32%, white) 8px); }
 </style>

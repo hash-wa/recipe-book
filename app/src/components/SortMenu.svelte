@@ -29,10 +29,10 @@
 
 <style>
   .sort { position: relative; }
-  .trigger { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: #fff; font-size: 13px; font-weight: 500; cursor: pointer; color: var(--ink); }
+  .trigger { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: 10px; border: 0; background: var(--soft); font-size: 13px; font-weight: 500; cursor: pointer; color: var(--ink); }
   .trigger:hover, .trigger[aria-expanded='true'] { background: var(--soft); }
   svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-  .menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; list-style: none; margin: 0; padding: 6px; min-width: 210px; background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 12px 30px rgba(0,0,0,.12); }
+  .menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; list-style: none; margin: 0; padding: 6px; min-width: 210px; background: #fff; border-radius: 16px; box-shadow: 0 12px 34px rgba(0,0,0,.16); }
   .menu button { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 10px; height: 40px; padding: 0 12px; border: 0; border-radius: 9px; background: none; font-size: 14px; cursor: pointer; text-align: left; color: var(--ink); }
   .menu button:hover { background: var(--soft); }
   .menu button.on { font-weight: 600; color: var(--green-dark); }
