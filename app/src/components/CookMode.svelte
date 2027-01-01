@@ -95,10 +95,13 @@
   const isFirst = (i: number) => (order ?? [0])[0] === i;
 
   // ── Kitchen view: text size and a dark look, remembered on this device ─────
-  const SIZES = ['m', 'l', 'xl'] as const;
+  const SIZES = ['s', 'm', 'l', 'xl', 'xxl'] as const;
   let size = $state<(typeof SIZES)[number]>((SIZES as readonly string[]).includes(localStorage.getItem('rb-cook-size') ?? '') ? localStorage.getItem('rb-cook-size') as 'm' : 'm');
   let dark = $state(localStorage.getItem('rb-cook-dark') ? localStorage.getItem('rb-cook-dark') === '1' : matchMedia('(prefers-color-scheme: dark)').matches);
-  function bigger() { size = SIZES[(SIZES.indexOf(size) + 1) % SIZES.length]!; localStorage.setItem('rb-cook-size', size); }
+  function resize(by: 1 | -1) {
+    const i = Math.min(SIZES.length - 1, Math.max(0, SIZES.indexOf(size) + by));
+    size = SIZES[i]!; localStorage.setItem('rb-cook-size', size);
+  }
   function toggleDark() { dark = !dark; localStorage.setItem('rb-cook-dark', dark ? '1' : '0'); }
   $effect(() => {
     document.documentElement.classList.toggle('cook-dark', dark);
@@ -113,9 +116,10 @@
     <button class="btn ghost small" onclick={exit} aria-label="Leave cook mode">✕</button>
     <h1 class="grow">{r.title}</h1>
     {#if p.current !== -1}<span class="chip">{formatAmount(p.scale)}×</span>{/if}
-    <button class="btn ghost small" onclick={bigger} aria-label={`Text size: ${size === 'm' ? 'normal' : size === 'l' ? 'large' : 'extra large'}. Tap for bigger`} title="Text size">
-      <span class="aa">A<span>A</span></span>
-    </button>
+    <div class="sizes" role="group" aria-label="Text size">
+      <button class="btn ghost small" onclick={() => resize(-1)} disabled={size === SIZES[0]} aria-label="Smaller text" title="Smaller text"><span class="aa">A−</span></button>
+      <button class="btn ghost small" onclick={() => resize(1)} disabled={size === SIZES[SIZES.length - 1]} aria-label="Bigger text" title="Bigger text"><span class="aa big-a">A+</span></button>
+    </div>
     <button class="btn ghost small" onclick={toggleDark} aria-pressed={dark} aria-label="Dark look" title={dark ? 'Light look' : 'Dark look'}>{dark ? '☀️' : '🌙'}</button>
   </header>
 
@@ -282,11 +286,17 @@
   .step-title { font-size: 28px; }
   .facts { margin: 0; display: flex; flex-wrap: wrap; gap: 2px 16px; color: var(--muted); font-size: 15px; }
   .facts .oven { color: var(--orange); font-weight: 600; }
-  .aa { font-weight: 700; font-size: 13px; } .aa span { font-size: 18px; }
+  .sizes { display: flex; } .sizes .btn { padding: 0 9px; }
+  .aa { font-weight: 700; font-size: 14px; } .big-a { font-size: 18px; }
   /* Text size: the step, its ingredients and the countdown grow together */
   .cook { --t: 20px; }
+  .cook.size-s { --t: 17px; }
+  .cook.size-s .step-title { font-size: 24px; }
   .cook.size-l { --t: 24px; }
   .cook.size-xl { --t: 29px; }
+  .cook.size-xxl { --t: 35px; }
+  .cook.size-xxl .step-title { font-size: 44px; }
+  .cook.size-xxl .facts { font-size: 19px; }
   .cook.size-l .step-title { font-size: 32px; }
   .cook.size-xl .step-title { font-size: 38px; }
   .cook.size-xl .facts, .cook.size-l .facts { font-size: 17px; }

@@ -41,9 +41,9 @@
 </script>
 
 <header class="topbar">
-  <a class="btn ghost small" href="#/">← Recipes</a>
+  <a class="iconbtn" href="#/" aria-label="Back to recipes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6 8.5 12l6 6"/></svg></a>
   <h1 class="grow" style="text-align:center">Convert my recipes</h1>
-  <span style="width:90px"></span>
+  <span style="width:44px"></span>
 </header>
 
 <main class="wrap stack">

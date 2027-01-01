@@ -139,7 +139,7 @@
 
 <style>
   li.card { list-style: none; }
-  li.card.open { border-color: #CFC8BA; box-shadow: 0 2px 10px rgba(0,0,0,.05); }
+  li.card.open { background: var(--card); box-shadow: 0 2px 10px rgba(0,0,0,.05); }
   .head { display: flex; gap: 12px; align-items: center; width: 100%; padding: 14px; background: none; border: none; text-align: left; cursor: pointer; }
   .head strong { display: block; }
   .sum { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

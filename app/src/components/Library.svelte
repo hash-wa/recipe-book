@@ -3,6 +3,9 @@
   import type { RecipeRow } from '../lib/data';
   import { fmtMinutes, recipeTotals } from '../lib/model';
   import { planRecipe } from '../lib/schedule';
+  import { greeting } from '../lib/look';
+  import Dish from './Dish.svelte';
+  import NavBar from './NavBar.svelte';
 
   let { onrefresh, onswitch }: { onrefresh: () => Promise<void>; onswitch: (id: string) => Promise<void> } = $props();
   let q = $state('');
@@ -40,27 +43,52 @@
   });
   const unconverted = $derived(app.recipes.filter(r => !r.structured).length);
 
+  const meta_ = $derived((app.user?.user_metadata ?? {}) as { full_name?: string; name?: string; avatar_url?: string; picture?: string });
+  const firstName = $derived((meta_.full_name ?? meta_.name ?? '').split(' ')[0] ?? '');
+  const avatar = $derived(meta_.avatar_url ?? meta_.picture ?? '');
   async function refresh() {
     refreshing = true;
     try { await onrefresh(); } finally { refreshing = false; }
   }
 </script>
 
-<header class="topbar">
+<header class="hello">
+  {#if avatar}<img class="avatar" src={avatar} alt="" referrerpolicy="no-referrer" />{:else}<span class="avatar" aria-hidden="true">{(firstName || '?')[0]}</span>{/if}
+  <div class="grow">
+    <strong>{greeting()}{firstName ? `, ${firstName}` : ''}</strong>
+    <span class="small muted">What shall we cook?</span>
+  </div>
+  <button class="iconbtn" onclick={refresh} disabled={refreshing} aria-label="Refresh">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class={{ spin: refreshing }}><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4.5v4h-4" /></svg>
+  </button>
+</header>
+
+<div class="sticky">
+  <label class="search">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4 4" /></svg>
+    <input type="search" placeholder="Search recipes or ingredients" bind:value={q} aria-label="Search" />
+  </label>
+  {#if app.recipes.length}
+    <div class="filters" role="group" aria-label="Filter recipes">
+      <button class={['tagbtn', { on: !quick && !tag }]} aria-pressed={!quick && !tag} onclick={() => { quick = null; tag = null; }}>All</button>
+      {#each QUICK as f (f.id)}
+        <button class={['tagbtn', { on: quick === f.id }]} aria-pressed={quick === f.id} onclick={() => (quick = quick === f.id ? null : f.id)}>{f.label}</button>
+      {/each}
+      {#each tags as t (t)}
+        <button class={['tagbtn', { on: tag === t }]} aria-pressed={tag === t} onclick={() => (tag = tag === t ? null : t)}>{t}</button>
+      {/each}
+    </div>
+  {/if}
+</div>
+
+<main class="wrap stack">
   {#if app.books.length > 1}
-    <select class="booksel grow" value={app.book?.id} aria-label="Which recipe book" onchange={e => onswitch(e.currentTarget.value)}>
+    <select class="booksel" value={app.book?.id} aria-label="Which recipe book" onchange={e => onswitch(e.currentTarget.value)}>
       {#each app.books as b (b.book.id)}
         <option value={b.book.id}>{b.book.name}{b.role === 'owner' ? ' (yours)' : ' (shared with you)'}</option>
       {/each}
     </select>
-  {:else}
-    <h1 class="grow">{app.book?.name ?? 'Recipes'}</h1>
   {/if}
-  <button class="btn ghost small" onclick={refresh} disabled={refreshing} aria-label="Refresh">{refreshing ? '…' : '↻'}</button>
-  <a class="btn ghost small" href="#/book" aria-label="Book settings: people, trash, account">⚙</a>
-</header>
-
-<main class="wrap stack">
   {#if app.role !== 'owner'}
     <p class="small muted">Shared with you · {app.role === 'editor' ? 'you can edit' : 'view only'}</p>
   {/if}
@@ -75,18 +103,8 @@
     </a>
   {/if}
 
-  <input class="input" type="search" placeholder="Search recipes or ingredients" bind:value={q} aria-label="Search" />
   {#if app.recipes.length}
-    <div class="filters" role="group" aria-label="Filter recipes">
-      {#each QUICK as f (f.id)}
-        <button class={['chip tagbtn', { on: quick === f.id }]} aria-pressed={quick === f.id} onclick={() => (quick = quick === f.id ? null : f.id)}>{f.label}</button>
-      {/each}
-      {#if tags.length}<span class="sep" aria-hidden="true"></span>{/if}
-      {#each tags as t (t)}
-        <button class={['chip tagbtn', { on: tag === t }]} aria-pressed={tag === t} onclick={() => (tag = tag === t ? null : t)}>{t}</button>
-      {/each}
-    </div>
-    <p class="small muted count">{shown.length === app.recipes.length ? `${app.recipes.length} recipe${app.recipes.length === 1 ? '' : 's'}` : `${shown.length} of ${app.recipes.length} recipes`}</p>
+    <h2 class="count">{shown.length === app.recipes.length ? 'All recipes' : 'Matching recipes'} <span class="muted">{shown.length}</span></h2>
   {/if}
 
   {#if !app.recipes.length}
@@ -99,61 +117,61 @@
     <p class="muted">No recipes match.</p>
   {/if}
 
-  <ul class="list">
+  <ul class="grid">
     {#each shown as r (r.id)}
       <li>
-        <a class="card item" href="#/r/{r.id}">
-          {#if app.photos.get(r.id)}
-            <img src={app.photos.get(r.id)} alt="" loading="lazy" referrerpolicy="no-referrer" />
-          {:else}
-            <div class="ph" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11h18a9 9 0 0 1-18 0Z"/><path d="M8 7c0-1.5 1-2 1-3.5M12 7c0-1.5 1-2 1-3.5M16 7c0-1.5 1-2 1-3.5"/></svg>
-            </div>
-          {/if}
-          <div class="grow">
-            <h3>{r.title}</h3>
-            {#if r.structured}
-              <p class="meta">
-                {#if mt(r).total}<span title="Ready in">⏱ {fmtMinutes(mt(r).total ?? 0)}</span>{/if}
-                {#if mt(r).handsOn}<span title="Hands-on">✋ {fmtMinutes(mt(r).handsOn ?? 0)}</span>{/if}
-                {#if mt(r).bowls}<span title="Bowls">🥣 {mt(r).bowls}</span>{/if}
-                {#if r.structured.to_confirm.length}<span class="chip orange">Check {r.structured.to_confirm.length}</span>{/if}
-              </p>
-            {:else}
-              <p class="meta"><span class="chip">Not in steps yet</span></p>
-            {/if}
+        <a class="tile" href="#/r/{r.id}">
+          <div class="picwrap">
+            <Dish id={r.id} src={app.photos.get(r.id)} cls="pic" />
+            {#if r.structured?.to_confirm.length}<span class="check" title="Things to check">Check {r.structured.to_confirm.length}</span>{/if}
           </div>
+          <span class="name">{r.title}</span>
+          <span class="sub">
+            {#if !r.structured}Not in steps yet
+            {:else}
+              {#if mt(r).total}<span title="Ready in"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></svg>{fmtMinutes(mt(r).total ?? 0)}</span>{/if}
+              {#if mt(r).bowls}<span title="Bowls"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11h17a8.5 8.5 0 0 1-17 0Z" /><path d="M9 20h6" /></svg>{mt(r).bowls}</span>{/if}
+            {/if}
+          </span>
         </a>
       </li>
     {/each}
   </ul>
-
 </main>
 
-{#if canEdit()}
-  <div class="bottombar"><div><a class="btn" href="#/meal">🍽 Plan a meal</a><a class="btn primary grow" href="#/add">+ Add a recipe</a></div></div>
-{/if}
+<NavBar here="home" />
 
 <style>
+  .hello { display: flex; align-items: center; gap: 12px; max-width: 720px; margin: 0 auto; padding: max(16px, env(safe-area-inset-top)) 16px 6px; }
+  .hello div { display: grid; line-height: 1.3; }
+  .hello strong { font-size: 16px; font-weight: 600; }
+  .avatar { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; flex: none; display: grid; place-items: center; background: var(--green-soft); color: var(--green-dark); font-weight: 600; }
+  .spin { animation: spin .8s linear infinite; }
+  .sticky { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, #fff 94%, transparent); backdrop-filter: blur(10px);
+    padding: 10px 16px 10px; padding-top: max(10px, env(safe-area-inset-top)); display: grid; gap: 10px; }
+  .sticky > * { width: 100%; max-width: 688px; margin: 0 auto; }
   .convert { display: block; text-decoration: none; }
   .convert span { display: block; margin-top: 2px; }
-  .list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-  .item { display: flex; gap: 12px; padding: 8px; text-decoration: none; color: inherit; align-items: center; }
-  .item:hover { border-color: #CFC8BA; color: inherit; }
-  .item h3 { margin-bottom: 2px; }
-  .item h3 { font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .meta { margin: 0; display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; font-size: 14px; color: var(--muted); }
-  .meta .chip { height: 22px; font-size: 12px; }
-  img, .ph { width: 52px; height: 52px; border-radius: 10px; object-fit: cover; flex: none; }
-  .ph { display: grid; place-items: center; background: var(--green-soft); color: var(--green); }
-  .list { gap: 8px; }
-  .filters { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin-left: -16px; margin-right: -16px; padding: 0 16px; }
+  .search { display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 16px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); }
+  .search:focus-within { border-color: var(--green); box-shadow: 0 0 0 3px var(--green-soft); }
+  .search svg { width: 19px; height: 19px; color: var(--muted); flex: none; }
+  .search input { flex: 1; min-width: 0; border: 0; background: none; outline: none; height: 100%; font-size: 14px; }
+  .filters { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
   .filters::-webkit-scrollbar { display: none; }
-  .filters .chip { flex: none; height: 32px; }
-  .sep { flex: none; width: 1px; background: var(--line); margin: 4px 2px; }
-  .count { margin-top: 8px; }
-  .tagbtn { border: none; cursor: pointer; }
-  .tagbtn.on { background: var(--ink); color: #fff; }
+  .tagbtn { flex: none; height: 38px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font-weight: 500; font-size: 13px; cursor: pointer; white-space: nowrap; }
+  .tagbtn.on { background: var(--green); border-color: var(--green); color: #fff; }
+  .count { font-size: 18px; margin-top: 6px; } .count span { font-weight: 400; font-size: 14px; margin-left: 4px; }
+  .grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+  .tile { display: flex; flex-direction: column; gap: 2px; height: 100%; padding: 6px 6px 10px; border-radius: 18px; text-decoration: none; color: inherit;
+    background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow); }
+  .tile:hover { color: inherit; border-color: #DADADA; }
+  .picwrap { position: relative; margin-bottom: 6px; }
+  .tile :global(.pic) { aspect-ratio: 4 / 3; border-radius: 13px; }
+  .name { font-size: 14px; font-weight: 600; line-height: 1.3; padding: 0 4px; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .sub { display: flex; flex-wrap: wrap; gap: 2px 10px; padding: 0 4px; font-size: 12px; color: var(--muted); }
+  .sub > span { display: inline-flex; align-items: center; gap: 3px; }
+  .sub svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .check { position: absolute; top: 7px; right: 7px; height: 24px; padding: 0 9px; border-radius: 99px; background: #fff; color: var(--orange); font-size: 11px; font-weight: 600; display: grid; place-items: center; box-shadow: 0 1px 4px rgba(0,0,0,.12); }
   .empty { padding: 24px; text-align: center; display: grid; gap: 10px; justify-items: center; }
-  .booksel { font: inherit; font-size: 20px; font-weight: 700; color: var(--ink); background: none; border: 0; padding: 4px 0; min-width: 0; max-width: 100%; cursor: pointer; }
+  .booksel { font: inherit; font-size: 14px; font-weight: 500; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 9px 14px; max-width: 100%; cursor: pointer; }
 </style>
