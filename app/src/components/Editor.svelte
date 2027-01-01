@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { visibleTags } from '../lib/favorite';
   import { onMount } from 'svelte';
   import { app, canEdit, go, toast } from '../lib/state.svelte';
   import { EditConflict, removePhotos, saveRecipe, setDeleted, shrinkPhoto, uploadPhoto, type Draft } from '../lib/data';
@@ -19,7 +20,7 @@
     ?? (row ? fromLegacy(row.title, row.ingredients, row.steps) : { ...fromLegacy('', [], []), steps: [emptyStep()] });
 
   let recipe = $state<StructuredRecipe>(start);
-  let tags = $state((fromDraft?.tags ?? row?.tags ?? []).join(', '));
+  let tags = $state(visibleTags(fromDraft?.tags ?? row?.tags ?? []).join(', '));
   const startLinks = fromDraft?.links ?? (row ? recipeLinks(row) : []);
   let links = $state<string[]>(startLinks.length ? [...startLinks] : ['']);
   let badLinks = $state<string[]>([]);
@@ -109,7 +110,7 @@
       else if (fromDraft?.photo) photoChange = fromDraft.photo;
       const saved = await saveRecipe(app.book.id, {
         recipe: cleaned.recipe,
-        tags: [...new Set(tags.split(',').map(t => t.trim().toLowerCase()).filter(Boolean))],
+        tags: [...new Set(tags.split(',').map(t => t.trim().toLowerCase()).filter(t => t && t !== '*'))],
         links: lk.links,
         photo: photoChange
       }, id, force ? null : base);

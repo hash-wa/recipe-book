@@ -4,8 +4,7 @@
   const items = $derived([
     { id: 'home', href: '#/', label: 'Recipes' },
     { id: 'meal', href: '#/meal', label: 'Plan' },
-    ...(canEdit() ? [{ id: 'add', href: '#/add', label: 'Add' }] : []),
-    { id: 'book', href: '#/book', label: 'Book' }
+    ...(canEdit() ? [{ id: 'add', href: '#/add', label: 'Add' }] : [])
   ]);
 </script>
 
@@ -20,8 +19,6 @@
             <svg viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14" rx="2.5" /><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4" /></svg>
           {:else if it.id === 'add'}
             <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>
-          {:else}
-            <svg viewBox="0 0 24 24"><path d="M5 4.5h10.5A3.5 3.5 0 0 1 19 8v11.5H8.5A3.5 3.5 0 0 1 5 16Z" /><path d="M5 16a3.5 3.5 0 0 1 3.5-3.5H19" /></svg>
           {/if}
         </span>
       </a>

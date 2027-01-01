@@ -39,15 +39,15 @@ type Row = Record<string, unknown> & { id: string; updated_at: string; deleted_a
 const legacyM = toPlainText(MUFFINS);
 const legacyR = toPlainText(ROAST);
 const rows: Row[] = [
-  { id: 'r-muffins', book_id: 'b1', title: MUFFINS.title, source_url: 'https://example.com/muffins', source_links: ['https://example.com/muffins', 'https://www.youtube.com/watch?v=muffins'], image_url: null, image_path: null, tags: ['baking', 'breakfast'],
+  { id: 'r-muffins', book_id: 'b1', title: MUFFINS.title, source_url: 'https://example.com/muffins', source_links: ['https://example.com/muffins', 'https://www.youtube.com/watch?v=muffins'], image_url: null, image_path: null, tags: ['baking', 'Breakfast'], favorite: true,
     ...legacyM, structured: MUFFINS, created_at: '2026-01-01T00:00:00Z', updated_at: '2026-01-01T00:00:00Z', deleted_at: null },
-  { id: 'r-roast', book_id: 'b1', title: ROAST.title, source_url: null, source_links: null, image_url: null, image_path: null, tags: ['dinner'],
+  { id: 'r-roast', book_id: 'b1', title: ROAST.title, source_url: null, source_links: null, image_url: null, image_path: null, tags: ['dinner'], favorite: false,
     ...legacyR, structured: ROAST, created_at: '2026-01-04T00:00:00Z', updated_at: '2026-01-04T00:00:00Z', deleted_at: null },
-  { id: 'r-pancakes', book_id: 'b1', title: 'Weekend Pancakes', source_url: null, source_links: null, image_url: null, image_path: null, tags: ['breakfast'],
+  { id: 'r-pancakes', book_id: 'b1', title: 'Weekend Pancakes', source_url: null, source_links: null, image_url: null, image_path: null, tags: ['breakfast'], favorite: false,
     ingredients: ['1 1/2 cups flour', '3 1/2 tsp baking powder', '1 tbsp sugar', '1 1/4 cups milk', '1 egg', '3 tbsp butter, melted'],
     steps: ['Whisk the flour, baking powder and sugar.', 'Make a well, pour in the milk, egg and butter; mix smooth.', 'Cook ¼ cup at a time on a hot griddle until bubbly, then flip.'],
     structured: null, created_at: '2026-01-02T00:00:00Z', updated_at: '2026-01-02T00:00:00Z', deleted_at: null },
-  { id: 'r-pasta', book_id: 'b1', title: 'Tomato Pasta', source_url: null, source_links: null, image_url: null, image_path: null, tags: ['dinner'],
+  { id: 'r-pasta', book_id: 'b1', title: 'Tomato Pasta', source_url: null, source_links: null, image_url: null, image_path: null, tags: ['Dinner', 'quick'], favorite: true,
     ingredients: ['400 g spaghetti', '2 cloves garlic, sliced', '1 can tomatoes', 'salt'], steps: ['Boil salted water.', 'Cook the pasta.', 'Fry garlic, add tomatoes, simmer 10 min.', 'Toss together.'],
     structured: null, created_at: '2026-01-03T00:00:00Z', updated_at: '2026-01-03T00:00:00Z', deleted_at: null }
 ];
@@ -131,7 +131,7 @@ export function install() {
         return (req.headers.get('accept') ?? '').includes('vnd.pgrst.object') ? json(found[0] ?? null) : json(found);
       }
       if (req.method === 'POST') {
-        const r = { image_url: null, image_path: null, ...JSON.parse(body!), id: `r-${Math.random().toString(36).slice(2, 8)}`, created_at: now(), updated_at: now(), deleted_at: null };
+        const r = { image_url: null, image_path: null, favorite: false, ...JSON.parse(body!), id: `r-${Math.random().toString(36).slice(2, 8)}`, created_at: now(), updated_at: now(), deleted_at: null };
         rows.push(r);
         return json([{ id: r.id }], 201);
       }
@@ -139,7 +139,7 @@ export function install() {
         const r = rows.find(x => x.id === eq('id') && (p.get('deleted_at') !== 'is.null' || !x.deleted_at));
         if (!r || (p.has('updated_at') && r.updated_at !== eq('updated_at'))) return json([]);
         Object.assign(r, JSON.parse(body!), { updated_at: now() });
-        return json([{ id: r.id }]);
+        return json([{ id: r.id, updated_at: r.updated_at }]);
       }
       if (req.method === 'DELETE') {
         const gone = rows.filter(r => r.deleted_at && (eq('id') ? r.id === eq('id') : true));

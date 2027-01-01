@@ -213,6 +213,17 @@ alter table public.recipes add column if not exists structured jsonb;
 alter table public.recipes add column if not exists structured_src text;
 -- All of a recipe's links (the write-up, a video…). source_url mirrors the first one for the old app.
 alter table public.recipes add column if not exists source_links text[];
+-- Favourites (the heart). Recipes tagged "*" become favourites and lose that tag.
+alter table public.recipes add column if not exists favorite boolean not null default false;
+update public.recipes set favorite = true
+  where not favorite and exists (select 1 from unnest(tags) t where btrim(t) = '*');
+-- Tags are lowercase, so "Dinner" and "dinner" are one tag. Keeps their order; drops "*" and blanks.
+update public.recipes r set tags = c.clean
+  from (select id, coalesce(array(
+          select t from (select lower(btrim(x)) t, min(o) o from unnest(tags) with ordinality u(x, o)
+                         where btrim(x) not in ('', '*') group by 1) q order by o), '{}') clean
+        from public.recipes) c
+  where c.id = r.id and r.tags is distinct from c.clean;
 
 -- One row per AI conversion, for the daily per-person limit in the
 -- structure-recipe Edge Function. People see and add only their own.

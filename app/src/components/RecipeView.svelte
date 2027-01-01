@@ -5,6 +5,8 @@
   import { planRecipe } from '../lib/schedule';
   import PlanTimeline from './PlanTimeline.svelte';
   import Dish from './Dish.svelte';
+  import Heart from './Heart.svelte';
+  import { visibleTags } from '../lib/favorite';
   import ClaudeChat from './ClaudeChat.svelte';
   import type { StructuredRecipe } from '../lib/model';
   import { recipeLinks, linkLabel, deriveIngredients, fmtMinutes, ingredientLabel, legacyText, recipeTotals } from '../lib/model';
@@ -56,6 +58,7 @@
 <header class="rtop">
   <a class="iconbtn" href="#/" aria-label="Back to recipes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6 8.5 12l6 6"/></svg></a>
   <span class="grow"></span>
+  {#if r}<Heart {r} cls="top" />{/if}
   {#if r && canEdit()}<a class="iconbtn" href="#/r/{r.id}/edit" aria-label="Edit recipe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 19.5h4l10-10a2.8 2.8 0 0 0-4-4l-10 10Z" /><path d="m13 7 4 4" /></svg></a>{/if}
 </header>
 
@@ -72,9 +75,9 @@
       {#if totals?.oven}<span class="pill" title="Oven">🔥 {totals.oven.temp}°{totals.oven.unit}</span>{/if}
       {#if s?.yield_amount}<span class="pill" title="Makes">{s.yield_amount} {s.yield_unit ?? ''}</span>{/if}
     </div>
-    {#if r.tags.length || links.length}
+    {#if visibleTags(r.tags).length || links.length}
       <div class="chips">
-        {#each r.tags as t (t)}<span class="chip green">{t}</span>{/each}
+        {#each visibleTags(r.tags) as t (t)}<span class="chip green">{t}</span>{/each}
         {#each links as u (u)}
           <a class="chip link" href={u} target="_blank" rel="noopener noreferrer" aria-label={`${linkLabel(u).kind === 'video' ? 'Video' : 'Original recipe'} on ${linkLabel(u).site}`}>{linkLabel(u).kind === 'video' ? '▶' : '↗'} {linkLabel(u).site}</a>
         {/each}
@@ -141,6 +144,8 @@
 
 <style>
   .rtop { position: fixed; top: 0; left: 0; right: 0; z-index: 6; display: flex; padding: 12px 16px; padding-top: max(12px, env(safe-area-inset-top)); max-width: 720px; margin: 0 auto; pointer-events: none; }
+  .rtop { gap: 8px; }
+  .rtop :global(.heart.top) { pointer-events: auto; width: 44px; height: 44px; border-radius: 14px; }
   .rtop .iconbtn { pointer-events: auto; background: rgba(255,255,255,.85); border-color: rgba(255,255,255,.6); backdrop-filter: blur(8px); }
   :global(.rhero) { height: 300px; max-width: 720px; margin: 0 auto; }
   :global(.rhero.short) { height: 190px; }
