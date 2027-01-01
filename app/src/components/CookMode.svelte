@@ -2,10 +2,12 @@
   import { onMount } from 'svelte';
   import { app, go } from '../lib/state.svelte';
   import { planOrder, planRecipe } from '../lib/schedule';
-  import { deriveIngredients, fmtMinutes, formatAmount, type Step } from '../lib/model';
+  import { deriveIngredients, fmtMinutes, formatAmount, ingredientLabel, type Step } from '../lib/model';
+  import { convertIngredient, convertOven, loadUnits } from '../lib/units';
+  import CookNotes from './CookNotes.svelte';
   import {
     SCALES, addTime, clearProgress, countdown, finishStep, gatherList, loadProgress, newProgress, nextStep,
-    readySteps, saveProgress, scaleIngredient, scaledLabel, startTimer, stepStatus, type CookProgress, type StepStatus, type Timer
+    readySteps, saveProgress, scaleIngredient, startTimer, stepStatus, type CookProgress, type StepStatus, type Timer
   } from '../lib/cook';
 
   let { id }: { id: string } = $props();
@@ -24,8 +26,11 @@
   const cur = $derived(p && r && p.current >= 0 && p.current < r.steps.length ? r.steps[p.current]! : null);
   const timerFor = (i: number) => p?.timers.find(t => t.step === i) ?? null;
   const overTimers = $derived(p ? p.timers.filter(t => t.endsAt <= now) : []);
+  const units = loadUnits();   // as chosen on the recipe page
+  const show = (g: Parameters<typeof scaleIngredient>[0], k: number) => ingredientLabel(convertIngredient(scaleIngredient(g, k), units));
+  const oven = (o: Step['oven']) => convertOven(o, units)!;
   const gather = $derived(r ? gatherList(r) : null);
-  const scaledAll = $derived(r && p ? deriveIngredients({ ...r, steps: r.steps.map(s => ({ ...s, ingredients: s.ingredients.map(g => scaleIngredient(g, p!.scale)) })) }) : []);
+  const scaledAll = $derived(r && p ? deriveIngredients({ ...r, steps: r.steps.map(s => ({ ...s, ingredients: s.ingredients.map(g => convertIngredient(scaleIngredient(g, p!.scale), units)) })) }) : []);
   const plan = $derived(r ? planRecipe(r) : null);
   const order = $derived(plan ? planOrder(plan) : undefined);
   const stepName = (i: number) => r!.steps[i]!.title ?? `Step ${i + 1}`;
@@ -163,7 +168,7 @@
           {#if plan?.total}<p><strong>Ready in about {fmtMinutes(plan.total)}</strong> <span class="muted">({fmtMinutes(plan.handsOn)} hands-on). Steps come in the order of the plan.</span></p>{/if}
           {#if r.yield_amount}<p class="small muted">Makes {formatAmount(r.yield_amount * p.scale)} {r.yield_unit ?? ''}</p>{/if}
         </div>
-        {#if gather?.oven}<p><strong>Oven:</strong> {gather.oven.temp}°{gather.oven.unit}. Step {r.steps.findIndex(s => s.oven) + 1} tells you when to turn it on.</p>{/if}
+        {#if gather?.oven}<p><strong>Oven:</strong> {oven(gather.oven).temp}°{oven(gather.oven).unit}. Step {r.steps.findIndex(s => s.oven) + 1} tells you when to turn it on.</p>{/if}
         {#if gather?.equipment.length}
           <div><span class="label">Get out</span><p>{gather.equipment.join(' · ')}</p></div>
         {/if}
@@ -189,6 +194,7 @@
         <p class="big">🎉</p>
         <h2>All done</h2>
         {#if p.startedAt}<p class="muted">Took {fmtMinutes((now - p.startedAt) / 60_000)}.</p>{/if}
+        {#if row}<CookNotes r={row} mode="after" />{/if}
         <div class="row">
           <button class="btn" onclick={() => { restart(); }}>Cook again</button>
           <button class="btn primary" onclick={() => { clearProgress(id); exit(); }}>Back to the recipe</button>
@@ -210,7 +216,7 @@
   {#if s.equipment.length || s.oven || s.active_minutes}
     <p class="facts">
       {#each s.equipment as e (e)}<span>{toolIcon(e)} {e}</span>{/each}
-      {#if s.oven}<span class="oven">🔥 Oven {s.oven.temp}°{s.oven.unit}</span>{/if}
+      {#if s.oven}<span class="oven">🔥 Oven {oven(s.oven).temp}°{oven(s.oven).unit}</span>{/if}
       {#if s.active_minutes}<span>✋ {fmtMinutes(s.active_minutes)}</span>{/if}
     </p>
   {/if}
@@ -221,7 +227,7 @@
         <li>
           <label class={[p!.checked.includes(`${i}:${k}`) && 'ticked']}>
             <input type="checkbox" checked={p!.checked.includes(`${i}:${k}`)} onchange={() => toggle(`${i}:${k}`)} />
-            <span>{scaledLabel(g, p!.scale)}</span>
+            <span>{show(g, p!.scale)}</span>
           </label>
         </li>
       {/each}

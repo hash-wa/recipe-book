@@ -39,7 +39,7 @@ type Row = Record<string, unknown> & { id: string; updated_at: string; deleted_a
 const legacyM = toPlainText(MUFFINS);
 const legacyR = toPlainText(ROAST);
 const rows: Row[] = [
-  { id: 'r-muffins', book_id: 'b1', title: MUFFINS.title, source_url: 'https://example.com/muffins', source_links: ['https://example.com/muffins', 'https://www.youtube.com/watch?v=muffins'], image_url: null, image_path: null, tags: ['baking', 'Breakfast'], favorite: true,
+  { id: 'r-muffins', book_id: 'b1', title: MUFFINS.title, source_url: 'https://example.com/muffins', source_links: ['https://example.com/muffins', 'https://www.youtube.com/watch?v=muffins'], image_url: null, image_path: null, tags: ['baking', 'Breakfast'], favorite: true, cook_notes: 'Needed 2 more minutes in my oven.',
     ...legacyM, structured: MUFFINS, created_at: '2026-01-01T00:00:00Z', updated_at: '2026-01-01T00:00:00Z', deleted_at: null },
   { id: 'r-roast', book_id: 'b1', title: ROAST.title, source_url: null, source_links: null, image_url: null, image_path: null, tags: ['dinner'], favorite: false,
     ...legacyR, structured: ROAST, created_at: '2026-01-04T00:00:00Z', updated_at: '2026-01-04T00:00:00Z', deleted_at: null },
@@ -131,7 +131,7 @@ export function install() {
         return (req.headers.get('accept') ?? '').includes('vnd.pgrst.object') ? json(found[0] ?? null) : json(found);
       }
       if (req.method === 'POST') {
-        const r = { image_url: null, image_path: null, favorite: false, ...JSON.parse(body!), id: `r-${Math.random().toString(36).slice(2, 8)}`, created_at: now(), updated_at: now(), deleted_at: null };
+        const r = { image_url: null, image_path: null, favorite: false, cook_notes: null, ...JSON.parse(body!), id: `r-${Math.random().toString(36).slice(2, 8)}`, created_at: now(), updated_at: now(), deleted_at: null };
         rows.push(r);
         return json([{ id: r.id }], 201);
       }

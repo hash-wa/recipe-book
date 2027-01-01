@@ -24,11 +24,13 @@ export interface RecipeRow {
   steps: string[];
   tags: string[];
   favorite: boolean;
+  /** The cook's own notes for next time (not part of the recipe text) */
+  cook_notes: string | null;
   structured: StructuredRecipe | null;
   created_at: string;
   updated_at: string;
 }
-const COLS = 'id,title,source_url,source_links,image_url,image_path,ingredients,steps,tags,favorite,structured,created_at,updated_at';
+const COLS = 'id,title,source_url,source_links,image_url,image_path,ingredients,steps,tags,favorite,cook_notes,structured,created_at,updated_at';
 
 export class NeedsSchemaUpdate extends Error {}
 
@@ -91,7 +93,7 @@ export async function createBook(): Promise<void> {
 export async function loadRecipes(bookId: string): Promise<RecipeRow[]> {
   const { data, error } = await sb.from('recipes').select(COLS).eq('book_id', bookId).is('deleted_at', null).order('created_at');
   if (error) {
-    if (/structured|source_links|favorite/.test(error.message)) throw new NeedsSchemaUpdate(error.message);
+    if (/structured|source_links|favorite|cook_notes/.test(error.message)) throw new NeedsSchemaUpdate(error.message);
     throw error;
   }
   // A structured version saved by an older or broken client is ignored rather than trusted
@@ -117,6 +119,14 @@ export async function photoLinks(rows: RecipeRow[]): Promise<Map<string, string>
 /** photo: undefined = leave as is; otherwise the new image_path / image_url (null to clear). */
 export interface Draft { recipe: StructuredRecipe; tags: string[]; links: string[]; photo?: { image_path: string | null; image_url: string | null } }
 export class EditConflict extends Error {}
+
+/** Saves the notes for next time. Returns the new updated_at (see setFavorite). */
+export async function setCookNotes(id: string, notes: string): Promise<string | null> {
+  const { data, error } = await sb.from('recipes').update({ cook_notes: notes.trim() || null }).eq('id', id).select('id,updated_at');
+  if (error) throw error;
+  if (!data?.length) throw new Error('You can’t change recipes in this book.');
+  return (data[0] as { updated_at?: string }).updated_at ?? null;
+}
 
 /** Marks or unmarks a favourite. Returns the new updated_at, so a later edit isn't mistaken for a conflict. */
 export async function setFavorite(id: string, favorite: boolean): Promise<string | null> {

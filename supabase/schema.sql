@@ -215,6 +215,8 @@ alter table public.recipes add column if not exists structured_src text;
 alter table public.recipes add column if not exists source_links text[];
 -- Favourites (the heart). Recipes tagged "*" become favourites and lose that tag.
 alter table public.recipes add column if not exists favorite boolean not null default false;
+-- The cook's own notes for next time ("needed 5 more minutes"), kept apart from the recipe's notes.
+alter table public.recipes add column if not exists cook_notes text;
 update public.recipes set favorite = true
   where not favorite and exists (select 1 from unnest(tags) t where btrim(t) = '*');
 -- Tags are lowercase, so "Dinner" and "dinner" are one tag. Keeps their order; drops "*" and blanks.
