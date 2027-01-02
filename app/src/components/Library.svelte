@@ -223,6 +223,11 @@
 {#if app.recipes.length}
   <div class={['fbar', { under: searching, stuck: scrollY > 64 }]}>
     <div class="filters" role="group" aria-label="Filter recipes">
+      {#if !searching && scrollY > 64}
+        <button class="fbtn findbtn" onclick={openSearch} aria-label="Search recipes" title="Search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4 4" /></svg>
+        </button>
+      {/if}
       <button class={['fbtn', { on: panelCount() }]} onclick={() => (sheetOpen = true)} aria-haspopup="dialog" aria-label={`Filters${panelCount() ? `, ${panelCount()} set` : ''}`}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" /><circle cx="16" cy="7" r="2" /><circle cx="10" cy="17" r="2" /></svg>
         {#if panelCount()}<span class="badge">{panelCount()}</span>{/if}
@@ -372,6 +377,8 @@
   .fbar.under { top: calc(max(12px, env(safe-area-inset-top)) + 50px); }
   .fbar.stuck { box-shadow: 0 8px 18px -10px rgba(0,0,0,.14); }
   .fbar > * { max-width: 720px; margin: 0 auto; padding: 0 16px; }
+  .findbtn { animation: pop .18s ease-out; }
+  @keyframes pop { from { transform: scale(.6); opacity: 0; } }
   .multi { display: flex; gap: 8px; align-items: center; color: var(--green-dark); margin-top: 8px; font-weight: 500; }
   .multi .linkbtn { margin-left: auto; }
   .refreshbtn { display: grid; }
@@ -387,7 +394,7 @@
   .spin { animation: spin .8s linear infinite; }
   .search { flex: 1; display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 6px 0 16px; border-radius: 14px; background: var(--card); border: 1px solid var(--green); box-shadow: 0 0 0 3px var(--green-soft); animation: grow .18s ease-out; transform-origin: right; }
   .search > svg { width: 19px; height: 19px; color: var(--muted); flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
-  .search input { flex: 1; min-width: 0; border: 0; background: none; outline: none; height: 100%; font-size: 15px; }
+  .search input { flex: 1; min-width: 0; border: 0; background: none; outline: none; height: 100%; font-size: 16px; }
   .search input::-webkit-search-cancel-button { display: none; }
   .x { width: 36px; height: 36px; border: 0; border-radius: 10px; background: var(--soft); display: grid; place-items: center; cursor: pointer; flex: none; }
   .x svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }

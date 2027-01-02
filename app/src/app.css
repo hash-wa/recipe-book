@@ -14,11 +14,14 @@ html.cook-dark {
 html.cook-dark .notice { color: #F6C9A0; }
 html.cook-dark .btn.primary { color: #1A0F0A; } html.cook-dark .btn.primary:hover { background: var(--green-dark); color: #1A0F0A; }
 * { box-sizing: border-box; }
+html, body { overflow-x: clip; }   /* nothing can make the page scroll sideways */
 html, body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.45 var(--body); -webkit-text-size-adjust: 100%; }
 h1, h2, h3 { font-family: var(--head); font-weight: 600; line-height: 1.2; margin: 0; letter-spacing: -0.01em; }
 h1 { font-size: 28px; } h2 { font-size: 20px; } h3 { font-size: 17px; }
 a { color: var(--green); } a:hover { color: var(--green-dark); }
 button, input, textarea, select { font: inherit; color: inherit; }
+/* Phones zoom in on any text field under 16px when it's tapped, which pans the page sideways */
+@media (pointer: coarse) { input, textarea, select { font-size: max(16px, 1em); } }
 :focus-visible { outline: 3px solid color-mix(in srgb, var(--green) 55%, transparent); outline-offset: 2px; }
 .wrap { max-width: 720px; margin: 0 auto; padding: 16px 16px calc(96px + env(safe-area-inset-bottom)); }
 .muted { color: var(--muted); }

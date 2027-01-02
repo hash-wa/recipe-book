@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { lockScroll } from '../lib/scrollLock';
   import { onMount } from 'svelte';
   import { app, go } from '../lib/state.svelte';
   import { planOrder, planRecipe } from '../lib/schedule';
@@ -92,6 +93,7 @@
   function leave() { go(`#/r/${id}`); }
   /** ✕: straight out when nothing is under way, otherwise ask whether to keep your place. */
   let asking = $state(false);
+  $effect(() => { if (asking) return lockScroll(); });
   function exit() {
     if (look !== null || !p!.startedAt || p!.current === -1) return leave();
     asking = true;

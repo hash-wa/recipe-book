@@ -1,6 +1,7 @@
 <script lang="ts">
   import { clearPanel, filters } from '../lib/filters.svelte';
   import { fmtMinutes } from '../lib/model';
+  import { lockScroll } from '../lib/scrollLock';
   let { count, onclose }: { count: number; onclose: () => void } = $props();
 
   // Slider stops; the last one means "any"
@@ -11,6 +12,7 @@
 
   let sheet: HTMLDivElement | undefined = $state();
   $effect(() => { sheet?.querySelector<HTMLElement>('input, button')?.focus(); });
+  $effect(() => lockScroll());   // the recipes behind stay put while the panel is open
   function key(e: KeyboardEvent) { if (e.key === 'Escape') onclose(); }
 </script>
 
@@ -60,7 +62,8 @@
 </div>
 
 <style>
-  .backdrop { position: fixed; inset: 0; z-index: 30; background: rgba(0,0,0,.32); animation: fade .15s; }
+  .sheet { overscroll-behavior: contain; }
+  .backdrop { touch-action: none; position: fixed; inset: 0; z-index: 30; background: rgba(0,0,0,.32); animation: fade .15s; }
   .sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 31; max-width: 560px; margin: 0 auto; background: #fff; border-radius: 24px 24px 0 0;
     padding: 8px 20px calc(18px + env(safe-area-inset-bottom)); display: grid; gap: 18px; box-shadow: 0 -10px 40px rgba(0,0,0,.15); animation: up .2s ease-out; max-height: 88vh; overflow-y: auto; }
   .grab { width: 40px; height: 4px; border-radius: 4px; background: var(--line); margin: 0 auto; }
