@@ -129,17 +129,34 @@
 {/if}
 
 {#if app.toast}
-  <div class={['toast', { error: app.toast.kind === 'error' }]} role="status" aria-live="polite">
-    {app.toast.text}
-    {#if app.toast.action}<button class="undo" onclick={() => { const a = app.toast?.action; app.toast = null; a?.run(); }}>{app.toast.action.label}</button>{/if}
-  </div>
+  {#key app.toast}
+    <div class={['toast', { error: app.toast.kind === 'error', act: app.toast.action }]} role="status" aria-live="polite">
+      <span class="tic" aria-hidden="true">
+        {#if app.toast.kind === 'error'}<svg viewBox="0 0 24 24"><path d="M12 7.5v5.5M12 16.5v.01" /></svg>
+        {:else}<svg viewBox="0 0 24 24"><path d="m6.5 12.5 3.5 3.5 7.5-8" /></svg>{/if}
+      </span>
+      <span class="ttext">{app.toast.text}</span>
+      {#if app.toast.action}<button class="undo" onclick={() => { const a = app.toast?.action; app.toast = null; a?.run(); }}>{app.toast.action.label}</button>{/if}
+      {#if app.toast.action}<span class="tleft" aria-hidden="true"></span>{/if}
+    </div>
+  {/key}
 {/if}
 
 <style>
-  .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 20;
-    background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 12px; font-size: 14px; max-width: calc(100vw - 32px); box-shadow: 0 6px 20px rgba(0,0,0,.18); }
-  .toast.error { background: var(--red); }
-  .toast { display: flex; align-items: center; gap: 12px; }
-  .undo { background: none; border: 0; color: #9FD3B5; font: inherit; font-weight: 700; cursor: pointer; padding: 4px; }
+  .toast { position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 40; width: max-content; max-width: min(420px, calc(100vw - 32px));
+    display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 10px; border-radius: 18px; overflow: hidden;
+    background: #1F1D1A; color: #fff; font-size: 14px; font-weight: 500; line-height: 1.35;
+    box-shadow: 0 12px 32px -8px rgba(0,0,0,.35), 0 2px 6px rgba(0,0,0,.12); transform: translateX(-50%); animation: tin .25s cubic-bezier(.2,.9,.3,1.2); }
+  .toast:not(.act) { padding-right: 16px; }
+  @keyframes tin { from { transform: translate(-50%, 16px) scale(.96); opacity: 0; } }
+  .tic { width: 28px; height: 28px; flex: none; border-radius: 50%; background: var(--green); display: grid; place-items: center; }
+  .toast.error .tic { background: var(--red); }
+  .tic svg { width: 16px; height: 16px; fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+  .ttext { flex: 1; min-width: 0; padding: 4px 0; }
+  .undo { flex: none; height: 36px; padding: 0 14px; border: 0; border-radius: 12px; background: rgba(255,255,255,.12); color: #FFB48C; font: inherit; font-weight: 600; cursor: pointer; }
+  .undo:hover { background: rgba(255,255,255,.2); }
+  /* How long is left to undo */
+  .tleft { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: var(--green); transform-origin: left; animation: tleft 7s linear forwards; }
+  @keyframes tleft { to { transform: scaleX(0); } }
   code { background: var(--soft); padding: 1px 5px; border-radius: 5px; font-size: 14px; }
 </style>

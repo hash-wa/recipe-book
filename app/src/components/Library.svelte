@@ -123,7 +123,6 @@
     pickTag(t, add);
   }
 
-  const unconverted = $derived(app.recipes.filter(r => !r.structured).length);
 
   // ── Continue cooking: recipes left with "Keep my place" ───────────────────────
   interface Going { r: RecipeRow; p: CookProgress; n: number; timer: 'running' | 'done' | null }
@@ -144,7 +143,7 @@
   function stopCooking(g: Going) {
     const saved = $state.snapshot(g.p) as CookProgress;
     clearProgress(g.r.id); progressTick++;
-    toast(`Stopped cooking ${g.r.title}`, 'ok', { label: 'Undo', run: () => { saveProgress(g.r.id, saved); progressTick++; } });
+    toast('Cooking stopped', 'ok', { label: 'Undo', run: () => { saveProgress(g.r.id, saved); progressTick++; } });
   }
   const stepLabel = (g: Going) => (g.p.current < 0 ? 'Ready to start' : `Step ${g.p.current + 1} of ${g.n}`);
 
@@ -295,9 +294,6 @@
         {/if}
       </button>
     </div>
-    {#if canEdit() && unconverted && !anyFilter()}
-      <a class="toconvert small" href="#/convert"><span class="cdot" aria-hidden="true"></span>{unconverted} recipe{unconverted === 1 ? ' isn’t' : 's aren’t'} in steps yet <strong>Convert →</strong></a>
-    {/if}
   {/if}
 
   {#if !app.recipes.length}
@@ -413,9 +409,6 @@
   .linkbtn { border: 0; background: none; padding: 0; color: var(--green-dark); font: inherit; text-decoration: underline; cursor: pointer; }
   .convert { display: block; text-decoration: none; }
   .convert span { display: block; margin-top: 2px; }
-  .toconvert { display: flex; align-items: center; gap: 8px; margin-top: -4px !important; color: var(--muted); text-decoration: none; }
-  .toconvert strong { color: var(--green-dark); font-weight: 600; margin-left: auto; }
-  .cdot { width: 8px; height: 8px; border-radius: 50%; background: var(--orange); flex: none; }
   .viewbtn { width: 34px; height: 34px; flex: none; border: 0; border-radius: 10px; background: var(--soft); display: grid; place-items: center; cursor: pointer; color: var(--ink); }
   .viewbtn svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   .going { position: relative; }

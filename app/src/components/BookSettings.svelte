@@ -82,6 +82,7 @@
   });
 
   const when = (d: string) => new Date(d).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+  const unconverted = $derived(app.recipes.filter(r => !r.structured).length);
   const initial = (e?: string | null) => (e ?? '?').trim().charAt(0) || '?';
 </script>
 
@@ -144,6 +145,16 @@
   </section>
 
   {#if canEdit()}
+    {#if unconverted}
+      <section class="stack">
+        <h2>Recipes not in steps yet</h2>
+        <a class="convertrow" href="#/convert">
+          <span class="grow who"><span class="em">{unconverted} recipe{unconverted === 1 ? '' : 's'} still as plain text</span><span class="small muted">Converting splits each into steps with its ingredients, bowls and timings.</span></span>
+          <span class="btn small light">Convert</span>
+        </a>
+      </section>
+    {/if}
+
     <section class="stack" id="save-button">
       <h2>Save from other sites</h2>
       <BookmarkInstall />
@@ -197,6 +208,8 @@
   .iconbtn.sm svg { width: 17px; height: 17px; }
   .iconbtn.danger:hover { color: var(--red); }
   .btn.light { background: var(--card); }
+  .convertrow { display: flex; align-items: center; gap: 12px; padding: 12px 10px 12px 14px; background: var(--soft); border-radius: 18px; text-decoration: none; color: inherit; }
+  .convertrow:hover { color: inherit; }
   .invite { display: grid; gap: 8px; }
   .row { display: flex; flex-wrap: wrap; gap: 8px; }
   .msg { margin: 0; padding: 10px 12px; background: var(--card); border-radius: 12px; font-size: 14px; user-select: all; }
